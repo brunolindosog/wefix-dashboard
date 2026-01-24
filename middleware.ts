@@ -5,10 +5,7 @@ import { createServerClient } from '@supabase/ssr';
 // Função auxiliar para garantir uso do domínio correto em redirecionamentos
 function getSafeRedirectUrl(requestUrl: string, path: string): URL {
   try {
-    const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
-    if (baseUrl) {
-      return new URL(path, baseUrl);
-    }
+    // SEMPRE usar a URL da requisição atual para evitar redirect entre ambientes
     return new URL(path, requestUrl);
   } catch (error) {
     console.error("[MIDDLEWARE_ERROR] Erro ao criar URL segura:", error);
@@ -22,6 +19,7 @@ const allowedOrigins = [
   'http://localhost:3001',
   'https://localhost:3000', 
   'https://localhost:3001', 
+  'https://wefixdashboard.vercel.app',
   'https://dashboard.lojapersonalprime.com',
   'http://dashboard.lojapersonalprime.com',
 ];
@@ -121,7 +119,26 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
+  let user = null;
+  
+  try {
+    const { data: { user: authUser }, error } = await supabase.auth.getUser();
+    
+    if (error) {
+      console.error('[Middleware] Erro ao buscar usuário:', error.message);
+      // Se o erro for de refresh token, limpar sessão e tratar como não autenticado
+      if (error.message?.includes('refresh_token') || error.message?.includes('Refresh Token')) {
+        user = null;
+      } else {
+        user = authUser;
+      }
+    } else {
+      user = authUser;
+    }
+  } catch (error) {
+    console.error('[Middleware] Erro inesperado ao buscar usuário:', error);
+    user = null;
+  }
 
   // Se está autenticado e está em /auth, redirecionar para dashboard
   if (user && isAuthRoute) {
@@ -136,8 +153,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(getSafeRedirectUrl(request.url, "/auth"));
   }
 
-  // Se está autenticado, verificar role simplificado
-  if (user && !isAuthRoute) {
+  // Se está autenticado e NÃO está em rota de auth, verificar role
+  if (user && !isAuthRoute && (isDashboardRoute || isAdminRoute || pathname === "/")) {
     try {
       // Buscar role do usuário na tabela users
       const { data: userData, error } = await supabase
@@ -146,16 +163,12 @@ export async function middleware(request: NextRequest) {
         .eq('id', user.id)
         .single();
 
+      // Se der erro ao buscar role, assumir role 'user' e permitir acesso
+      const userRole = error ? 'user' : (userData?.role || 'user');
+      
       if (error) {
-        console.error('[Middleware] Erro ao buscar role do usuário:', error);
-        // Se não conseguir buscar role, redirecionar para vendas (padrão seguro)
-        if (isDashboardRoute || isAdminRoute) {
-          return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard/vendas"));
-        }
-        return NextResponse.next();
+        console.error('[Middleware] Erro ao buscar role, usando role padrão "user":', error);
       }
-
-      const userRole = userData?.role || 'user';
 
       // Redirecionar raiz para dashboard apropriado
       if (pathname === "/") {
@@ -184,22 +197,16 @@ export async function middleware(request: NextRequest) {
       // Vendedores só podem acessar dashboard-vendedores
       if (userRole === 'vendedor' && 
           !pathname.startsWith('/dashboard-vendedores') && 
-          !isAuthRoute &&
           !pathname.startsWith('/api')) {
         return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard-vendedores"));
       }
 
     } catch (error) {
-      console.error('[Middleware] Erro ao verificar role:', error);
-      if (!isAuthRoute) {
-        return NextResponse.redirect(getSafeRedirectUrl(request.url, "/auth"));
-      }
+      console.error('[Middleware] Erro inesperado ao verificar role:', error);
+      // Em caso de erro inesperado, permitir acesso
+      return NextResponse.next();
     }
   }
-
-  // NÃO redirecionar automaticamente usuários logados que estão em /auth
-  // Deixar o componente AuthRedirect fazer isso no client-side
-  // Isso evita loops de redirect
 
   return NextResponse.next();
 }

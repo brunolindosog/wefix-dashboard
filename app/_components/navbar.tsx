@@ -234,12 +234,12 @@ export function Navbar() {
               />
             </div>
             <span className="text-xl font-semibold hidden sm:inline-flex text-foreground">
-              Painel de Indicadores | Personal Prime
+              Painel de Indicadores | WeFix
             </span>
           </Link>
           
           {/* Menu Dashboards para desktop */}
-          <div className="relative hidden md:block">
+          <div className="relative block">
             <Button 
               ref={buttonRef}
               variant={isDashboardActive ? "secondary" : "ghost"} 
@@ -248,7 +248,7 @@ export function Navbar() {
               onClick={() => setMenuOpen(!menuOpen)}
             >
               <LayoutDashboard className="h-4 w-4 mr-1" />
-              Dashboards
+              <span className="hidden sm:inline">Dashboards</span>
               <ChevronDown className="h-3.5 w-3.5 ml-1 opacity-70" />
             </Button>
             

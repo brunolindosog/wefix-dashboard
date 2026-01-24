@@ -57,7 +57,7 @@ export function useAuth() {
 
     // Escutar mudanças na autenticação
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      async (event: any, session: any) => {
         if (!mounted) return;
 
         if (event === 'SIGNED_IN' && session?.user) {

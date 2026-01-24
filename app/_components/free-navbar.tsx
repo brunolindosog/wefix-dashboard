@@ -158,7 +158,7 @@ export function Navbar() {
               />
             </div>
             <span className="text-xl font-semibold hidden sm:inline-flex text-foreground">
-              Painel de Indicadores | Personal Prime
+              Painel de Indicadores | WeFix
             </span>
           </Link>
           
