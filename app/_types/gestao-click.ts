@@ -251,4 +251,90 @@ export interface GestaoClickImportResult {
     status: 'imported' | 'error' | 'skipped';
     error?: string;
   }>;
+}
+
+/**
+ * Interface para Situação de Ordem de Serviço
+ */
+export interface GestaoClickSituacaoOrdemServico {
+  id: string;
+  codigo: string;
+  nome: string;
+  descricao: string;
+  padrao: string; // "0" ou "1"
+  tipo_lancamento: number; // 0 = Não lança, 1 = Lança estoque e financeiro, 2 = Somente estoque, 3 = Somente financeiro
+  metadata?: Record<string, any>;
+}
+
+/**
+ * Interface para Ordem de Serviço completa do Gestão Click
+ */
+export interface GestaoClickOrdemServico {
+  id: string;
+  codigo: string;
+  data: string;
+  data_entrada?: string;
+  data_saida?: string;
+  data_previsao?: string;
+  cliente_id: string;
+  nome_cliente: string;
+  valor_total: string;
+  situacao_id: string;
+  nome_situacao: string;
+  vendedor_id?: string;
+  nome_vendedor?: string;
+  tecnico_id?: string;
+  nome_tecnico?: string;
+  centro_custo_id?: string;
+  nome_centro_custo?: string;
+  loja_id?: string;
+  nome_loja?: string;
+  
+  // Informações do equipamento/serviço
+  equipamento?: string;
+  marca?: string;
+  modelo?: string;
+  numero_serie?: string;
+  defeito_reclamado?: string;
+  defeito_constatado?: string;
+  solucao?: string;
+  
+  // Dados financeiros
+  valor_mao_obra?: string;
+  valor_pecas?: string;
+  valor_desconto?: string;
+  valor_frete?: string;
+  tipo_desconto?: string; // "R$" ou "%"
+  desconto_valor?: string;
+  desconto_porcentagem?: string;
+  condicao_pagamento?: string; // "a_vista" ou "parcelado"
+  
+  // Observações
+  observacoes?: string;
+  observacoes_internas?: string;
+  
+  // Arrays
+  servicos?: Array<GestaoClickServico | any>;
+  produtos?: Array<GestaoClickProduto | any>;
+  pagamentos?: Array<GestaoClickPagamento | any>;
+  
+  // Campos extras
+  campos_extras?: Record<string, any>;
+  metadata?: Record<string, any>;
+}
+
+/**
+ * Interface para filtros de ordens de serviço do Gestão Click
+ */
+export interface GestaoClickOrdemServicoFiltros {
+  data_inicio?: string;
+  data_fim?: string;
+  cliente_id?: string;
+  situacao_id?: string;
+  centro_custo_id?: string;
+  loja_id?: string;
+  codigo?: string;
+  nome?: string;
+  page?: number;
+  limit?: number;
 } 
