@@ -123,6 +123,11 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
+  // Se está autenticado e está em /auth, redirecionar para dashboard
+  if (user && isAuthRoute) {
+    return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard/vendas"));
+  }
+
   // Se não está autenticado e está tentando acessar área protegida
   const isDashboardRoute = pathname.startsWith("/dashboard");
   const isAdminRoute = pathname.startsWith("/admin");
@@ -132,7 +137,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Se está autenticado, verificar role simplificado
-  if (user) {
+  if (user && !isAuthRoute) {
     try {
       // Buscar role do usuário na tabela users
       const { data: userData, error } = await supabase
@@ -143,9 +148,9 @@ export async function middleware(request: NextRequest) {
 
       if (error) {
         console.error('[Middleware] Erro ao buscar role do usuário:', error);
-        // Se não conseguir buscar role, permitir acesso às rotas de auth
-        if (!isAuthRoute) {
-          return NextResponse.redirect(getSafeRedirectUrl(request.url, "/auth"));
+        // Se não conseguir buscar role, redirecionar para vendas (padrão seguro)
+        if (isDashboardRoute || isAdminRoute) {
+          return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard/vendas"));
         }
         return NextResponse.next();
       }
