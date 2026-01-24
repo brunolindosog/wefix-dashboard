@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthSession } from '@/app/_lib/auth';
 import { prisma } from '@/app/_lib/prisma';
 import { suggestReconciliation } from '@/app/_lib/groq';
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {

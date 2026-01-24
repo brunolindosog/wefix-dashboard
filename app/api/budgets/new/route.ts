@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthSession } from "@/app/_lib/auth";
 import { prisma } from "@/app/_lib/prisma";
 import { z } from "zod";
+export const dynamic = 'force-dynamic';
 
 // Schema de validação para criação de orçamentos a partir de sugestões
 const suggestedBudgetSchema = z.object({

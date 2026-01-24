@@ -4,6 +4,7 @@ import { prisma } from '@/app/_lib/prisma';
 import { generateFinancialAnalysis } from '@/app/_lib/groq';
 import { format, endOfMonth, startOfMonth, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale/pt-BR';
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {

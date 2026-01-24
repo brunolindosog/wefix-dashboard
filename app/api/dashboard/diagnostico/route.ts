@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { BetelTecnologiaService } from '@/app/_services/betelTecnologia';
+export const dynamic = 'force-dynamic';
 
 /**
  * Endpoint para diagnóstico da conexão com a API externa

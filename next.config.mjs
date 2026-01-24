@@ -56,6 +56,8 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true
   },
+  // Configuração para output standalone (melhor para Vercel)
+  output: 'standalone',
   // Desativar geração de ETags para melhorar desempenho
   generateEtags: false,
   // Adicionar configuração para rotas de API e favicons

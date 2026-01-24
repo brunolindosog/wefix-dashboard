@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BetelTecnologiaService } from '@/app/_services/betelTecnologia';
+export const dynamic = 'force-dynamic';
 
 // Tipos para os dados do Gestão Click
 interface GestaoClickVenda {

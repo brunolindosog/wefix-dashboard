@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { prisma } from "@/app/_lib/prisma";
+export const dynamic = 'force-dynamic';
 
 // Schema de validação para contribuição
 const contributionSchema = z.object({

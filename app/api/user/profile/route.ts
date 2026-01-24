@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { createClient } from "@/app/_lib/supabase-server";
+export const dynamic = 'force-dynamic';
 
 // Função que gera dados simulados baseados em parâmetros para parecer realista
 function generateRealisticData() {

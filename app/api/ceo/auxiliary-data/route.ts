@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createCEOErrorResponse, logCEOError } from '@/app/(auth-routes)/dashboard-ceo/services/error-handler';
 import { CEOBetelDataService } from '@/app/(auth-routes)/dashboard-ceo/services/ceo-betel-data-service';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {

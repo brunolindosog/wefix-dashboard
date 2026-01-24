@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/app/_lib/supabase-server";
 import { CashFlowPredictionSource, InstallmentStatus, TransactionType } from "@/app/_types/transaction";
+export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {

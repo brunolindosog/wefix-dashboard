@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BetelTecnologiaService } from "@/app/_services/betelTecnologia";
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {

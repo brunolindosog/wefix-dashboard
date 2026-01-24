@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthSession } from '@/app/_lib/auth';
+export const dynamic = 'force-dynamic';
 // Removendo importação não utilizada que estava causando erro
 // import { processChat } from '../chat/route';
 

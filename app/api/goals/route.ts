@@ -3,6 +3,7 @@ import { z } from "zod";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { prisma } from "@/app/_lib/prisma";
 import { Prisma } from "@prisma/client";
+export const dynamic = 'force-dynamic';
 
 // Schema de validação para criação e atualização de metas
 const goalSchema = z.object({

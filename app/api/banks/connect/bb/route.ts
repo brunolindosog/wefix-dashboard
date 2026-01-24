@@ -5,6 +5,7 @@ import { z } from "zod";
 import { existsSync } from "fs";
 import { join } from "path";
 import { revalidatePath } from "next/cache";
+export const dynamic = 'force-dynamic';
 
 // Validação dos parâmetros
 const bbConnectionSchema = z.object({

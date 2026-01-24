@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { NotificationService } from "@/app/_services/notification-service";
 import { prisma } from "@/app/_lib/prisma";
+export const dynamic = 'force-dynamic';
 
 // GET /api/notifications/[id] - Buscar uma notificação específica
 export async function GET(

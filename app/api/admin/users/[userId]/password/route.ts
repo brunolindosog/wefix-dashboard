@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { db } from "@/app/_lib/prisma";
+export const dynamic = 'force-dynamic';
 
 export async function PATCH(
   request: NextRequest,

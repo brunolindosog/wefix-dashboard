@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { prisma } from "@/app/_lib/prisma";
+export const dynamic = 'force-dynamic';
 
 /**
  * Verifica se o usuário é um administrador

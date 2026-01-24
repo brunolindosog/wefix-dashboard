@@ -3,6 +3,7 @@ import { getAuthSession } from "@/app/_lib/auth";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { existsSync } from "fs";
+export const dynamic = 'force-dynamic';
 
 // Função para garantir que o diretório de certificados existe
 async function ensureCertsDirectory() {

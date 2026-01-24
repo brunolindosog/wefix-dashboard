@@ -11,6 +11,7 @@
  */
 
 import { NextResponse } from 'next/server';
+export const dynamic = 'force-dynamic';
 
 const API_BASE_URL = process.env.GESTAO_CLICK_API_URL || 'https://api.beteltecnologia.com';
 const ACCESS_TOKEN = process.env.GESTAO_CLICK_ACCESS_TOKEN;

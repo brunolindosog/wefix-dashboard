@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/app/_lib/prisma';
 import { createClient as createServerClient } from '@/app/_lib/supabase-server';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {

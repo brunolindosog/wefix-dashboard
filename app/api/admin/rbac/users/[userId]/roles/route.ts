@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createServerClient } from '@/app/_lib/supabase-server';
 import { hasRole } from '@/app/_services/permissions';
 import { SystemRoles } from '@/app/_types/rbac';
+export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/admin/rbac/users/[userId]/roles

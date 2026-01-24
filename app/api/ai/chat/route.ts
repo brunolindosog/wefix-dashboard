@@ -3,6 +3,7 @@ import { getAuthSession } from '@/app/_lib/auth';
 import { prisma } from '@/app/_lib/prisma';
 import { chatWithFinancialAssistant } from '@/app/_lib/groq';
 import { startOfMonth, endOfMonth } from 'date-fns';
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {

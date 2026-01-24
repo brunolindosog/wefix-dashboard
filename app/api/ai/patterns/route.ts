@@ -5,6 +5,7 @@ import { detectPatterns } from '@/app/_lib/groq';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale/pt-BR';
 import { startOfMonth, endOfMonth } from 'date-fns';
+export const dynamic = 'force-dynamic';
 
 /**
  * API para detecção de padrões financeiros usando IA

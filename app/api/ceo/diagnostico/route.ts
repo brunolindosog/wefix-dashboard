@@ -16,6 +16,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { GestaoClickSupabaseService } from '@/app/_services/gestao-click-supabase';
 import GestaoClickAPIService from '@/app/(auth-routes)/dashboard/ceo/_services/gestao-click-api.service';
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {

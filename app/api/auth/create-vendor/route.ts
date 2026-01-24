@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/app/_lib/supabase-server';
 import bcrypt from 'bcryptjs';
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {

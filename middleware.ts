@@ -194,9 +194,10 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard/vendas"));
       }
 
-      // Vendedores só podem acessar dashboard-vendedores
+      // Vendedores podem acessar suas rotas específicas
       if (userRole === 'vendedor' && 
           !pathname.startsWith('/dashboard-vendedores') && 
+          !pathname.startsWith('/dashboard') &&
           !pathname.startsWith('/api')) {
         return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard-vendedores"));
       }

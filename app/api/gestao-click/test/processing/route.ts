@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { processarVenda } from '@/app/_utils/venda-processor';
+export const dynamic = 'force-dynamic';
 
 /**
  * Dados de exemplo para testar o processamento de venda
