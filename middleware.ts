@@ -56,10 +56,27 @@ export async function middleware(request: NextRequest) {
   const origin = request.headers.get('origin') || '';
   const isSocketRoute = pathname.startsWith('/api/socket');
   const isDashboardApiRoute = pathname.startsWith('/api/dashboard');
+  const isApiRoute = pathname.startsWith('/api/');
 
-  // Para rotas da API do dashboard, apenas passar adiante
-  if (isDashboardApiRoute) {
-    return NextResponse.next();
+  // Para TODAS as rotas de API, apenas passar adiante com CORS
+  if (isApiRoute) {
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-CSRF-Token, X-Requested-With',
+      'Access-Control-Allow-Credentials': 'true',
+    };
+
+    if (request.method === 'OPTIONS') {
+      return NextResponse.json({}, { headers: corsHeaders });
+    }
+
+    const response = NextResponse.next();
+    Object.entries(corsHeaders).forEach(([key, value]) => {
+      response.headers.set(key, value);
+    });
+
+    return response;
   }
 
   // Se for rota de socket ou a origem está na lista de permitidos

@@ -620,8 +620,7 @@ export class GestaoClickSupabaseService {
         .upsert({
           key: cacheKey,
           value: JSON.stringify(cacheData),
-          updated_by: params.userId,
-          updated_at: new Date().toISOString()
+          updated_by: params.userId
         }, {
           onConflict: 'key'
         })
