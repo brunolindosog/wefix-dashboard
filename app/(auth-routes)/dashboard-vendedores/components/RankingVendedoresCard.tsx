@@ -30,14 +30,14 @@ export function RankingVendedoresCard({
   const [isMobile, setIsMobile] = useState(false);
   const [ordenacao, setOrdenacao] = useState<"faturamento" | "vendas" | "ticket">("faturamento");
   const [visualizacao, setVisualizacao] = useState<"podio" | "lista">("podio");
-  const [mostrarTodos, setMostrarTodos] = useState(true);
   
   // Usar o hook personalizado para organizar os vendedores
+  // NOTA: Agora mostra TODOS os vendedores da API sem filtros
   const { vendedoresOrdenados, totalOrdenacao, titulo, descricao } = useRankingVendedores(
     vendedores, 
     ordenacao, 
     15, // Limite máximo de vendedores a exibir
-    !mostrarTodos // Passar false para não filtrar vendedores excluídos
+    false // Parâmetro mantido por compatibilidade, mas filtro foi removido
   );
   
   // Detectar tela mobile

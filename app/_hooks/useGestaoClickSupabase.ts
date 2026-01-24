@@ -130,6 +130,8 @@ export function useGestaoClickSupabase({
         };
       }).sort((a, b) => b.valor - a.valor)
 
+      console.log('🔍 DEBUG useGestaoClickSupabase: Vendedores processados:', vendedoresProcessados.map(v => `${v.nome} (${v.vendas} vendas, R$ ${v.valor})`));
+
       setData({
         vendas: dados.vendas,
         vendedores: vendedoresProcessados,

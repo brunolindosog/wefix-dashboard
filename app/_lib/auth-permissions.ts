@@ -1,10 +1,6 @@
 import { NextRequest } from 'next/server';
 import { createClient as createServerClient } from './supabase-server';
-import { 
-  getUserRBACInfo, 
-  hasPermission
-} from '@/app/_services/permissions';
-import { SystemRoles, SystemPermissions } from '@/app/_types/rbac';
+import { getUserRBACInfo } from '@/app/_services/permissions';
 
 export interface UserPermissions {
   isAdmin: boolean;
@@ -16,28 +12,26 @@ export interface UserPermissions {
 }
 
 /**
- * Verifica as permissões do usuário baseado no banco de dados RBAC
- * Mantém fallback para email durante transição
+ * Verifica as permissões do usuário baseado na role simples (admin, vendedor, user)
  */
 export async function checkUserPermissions(userId: string, userEmail?: string): Promise<UserPermissions> {
   try {
-    // Buscar informações RBAC do banco
+    // Buscar informações RBAC do banco (agora simplificado, apenas role)
     const rbacInfo = await getUserRBACInfo(userId);
     
-    // Mapear permissões do RBAC para a interface legada
+    // Mapear permissões baseadas na role
     return {
       isAdmin: rbacInfo.isAdmin,
-      isVendor: rbacInfo.isVendor,
-      canAccessVendas: await hasPermission(userId, SystemPermissions.VENDAS_VIEW),
-      canAccessVendedores: await hasPermission(userId, SystemPermissions.VENDEDORES_DASHBOARD) || rbacInfo.isVendor,
-      canAccessMetas: await hasPermission(userId, SystemPermissions.METAS_VIEW) || rbacInfo.isAdmin, // Apenas admin tem acesso a metas
-      canAccessDashboardCEO: await hasPermission(userId, SystemPermissions.CEO_DASHBOARD),
+      isVendor: rbacInfo.isVendedor,
+      canAccessVendas: rbacInfo.canAccessVendedores,
+      canAccessVendedores: rbacInfo.canAccessVendedores,
+      canAccessMetas: rbacInfo.canAccessMetas,
+      canAccessDashboardCEO: rbacInfo.canAccessCEO,
     };
   } catch (error) {
-    console.error('Erro ao verificar permissões RBAC:', error);
+    console.error('Erro ao verificar permissões:', error);
     
-    // Em caso de erro, retornar permissões negadas (mais seguro)
-    // Não usar fallback baseado em email - forçar uso do sistema RBAC
+    // Em caso de erro, retornar permissões negadas
     return {
       isAdmin: false,
       isVendor: false,

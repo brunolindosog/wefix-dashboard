@@ -4,12 +4,13 @@ import { Vendedor } from "@/app/_services/betelTecnologia";
 type OrdenacaoVendedor = "faturamento" | "vendas" | "ticket";
 
 // Vendedores a serem excluídos apenas no ranking de faturamento
-const VENDEDORES_EXCLUIDOS_RANKING = [
-  "FERNANDO AUGUSTO LOYO CADETTE FREIRE",
-  "FERNANDO LOYO",
-  "Personal Prime MATRIZ",
-  "ADMINISTRATIVO"
-];
+// COMENTADO: Removido filtro hard-coded para exibir todos os vendedores da API
+// const VENDEDORES_EXCLUIDOS_RANKING = [
+//   "FERNANDO AUGUSTO LOYO CADETTE FREIRE",
+//   "FERNANDO LOYO",
+//   "Personal Prime MATRIZ",
+//   "ADMINISTRATIVO"
+// ];
 
 /**
  * Hook personalizado para gerenciar a ordenação e filtragem de vendedores
@@ -18,14 +19,14 @@ const VENDEDORES_EXCLUIDOS_RANKING = [
  * @param vendedores Lista completa de vendedores
  * @param ordenacao Critério de ordenação
  * @param limite Número máximo de vendedores a retornar
- * @param filtrarVendedoresEspeciais Flag para indicar se os vendedores especiais devem ser filtrados
+ * @param filtrarVendedoresEspeciais Flag para indicar se os vendedores especiais devem ser filtrados (DESABILITADO)
  * @returns Lista ordenada e limitada de vendedores
  */
 export const useRankingVendedores = (
   vendedores: Vendedor[],
   ordenacao: OrdenacaoVendedor = "faturamento",
   limite: number = 10,
-  filtrarVendedoresEspeciais: boolean = true
+  filtrarVendedoresEspeciais: boolean = true // Mantém parâmetro por compatibilidade, mas não usa mais
 ) => {
   // Garantir que vendedores é sempre um array, mesmo se undefined
   const vendedoresSeguro = useMemo(() => vendedores || [], [vendedores]);
@@ -40,23 +41,24 @@ export const useRankingVendedores = (
     let vendedoresFiltrados = [...vendedoresSeguro]
       .filter(v => v); // Remover possíveis entradas undefined/null
     
+    // FILTRO REMOVIDO: Agora mostra todos os vendedores vindos da API
     // Aplicar filtro adicional quando solicitado E quando a ordenação for por faturamento
-    if (filtrarVendedoresEspeciais && ordenacao === "faturamento") {
-      vendedoresFiltrados = vendedoresFiltrados.filter(vendedor => {
-        // Verificar se o nome do vendedor contém algum dos nomes da lista de exclusão
-        return !VENDEDORES_EXCLUIDOS_RANKING.some(nomeExcluido => 
-          vendedor.nome?.toUpperCase().includes(nomeExcluido.toUpperCase())
-        );
-      });
-    }
+    // if (filtrarVendedoresEspeciais && ordenacao === "faturamento") {
+    //   vendedoresFiltrados = vendedoresFiltrados.filter(vendedor => {
+    //     // Verificar se o nome do vendedor contém algum dos nomes da lista de exclusão
+    //     return !VENDEDORES_EXCLUIDOS_RANKING.some(nomeExcluido => 
+    //       vendedor.nome?.toUpperCase().includes(nomeExcluido.toUpperCase())
+    //     );
+    //   });
+    // }
     
     return vendedoresFiltrados
       .sort((a, b) => {
         switch (ordenacao) {
           case "faturamento":
-            // Usar faturamento ou valor como fallback
-            const valorA = (a.faturamento ?? a.valor ?? 0);
-            const valorB = (b.faturamento ?? b.valor ?? 0);
+            // Usar apenas faturamento
+            const valorA = (a.faturamento ?? 0);
+            const valorB = (b.faturamento ?? 0);
             const numA = typeof valorA === 'number' ? valorA : parseFloat(String(valorA)) || 0;
             const numB = typeof valorB === 'number' ? valorB : parseFloat(String(valorB)) || 0;
             return numB - numA;
@@ -69,8 +71,8 @@ export const useRankingVendedores = (
             const ticketB = typeof b.ticketMedio === 'number' ? b.ticketMedio : parseFloat(String(b.ticketMedio)) || 0;
             return ticketB - ticketA;
           default:
-            const defaultA = (a.faturamento ?? a.valor ?? 0);
-            const defaultB = (b.faturamento ?? b.valor ?? 0);
+            const defaultA = (a.faturamento ?? 0);
+            const defaultB = (b.faturamento ?? 0);
             const defaultNumA = typeof defaultA === 'number' ? defaultA : parseFloat(String(defaultA)) || 0;
             const defaultNumB = typeof defaultB === 'number' ? defaultB : parseFloat(String(defaultB)) || 0;
             return defaultNumB - defaultNumA;
@@ -89,15 +91,16 @@ export const useRankingVendedores = (
     let vendedoresFiltrados = [...vendedoresSeguro]
       .filter(v => v); // Remover possíveis entradas undefined/null
     
+    // FILTRO REMOVIDO: Agora mostra todos os vendedores vindos da API
     // Aplicar filtro adicional quando solicitado E quando a ordenação for por faturamento
-    if (filtrarVendedoresEspeciais && ordenacao === "faturamento") {
-      vendedoresFiltrados = vendedoresFiltrados.filter(vendedor => {
-        // Verificar se o nome do vendedor contém algum dos nomes da lista de exclusão
-        return !VENDEDORES_EXCLUIDOS_RANKING.some(nomeExcluido => 
-          vendedor.nome?.toUpperCase().includes(nomeExcluido.toUpperCase())
-        );
-      });
-    }
+    // if (filtrarVendedoresEspeciais && ordenacao === "faturamento") {
+    //   vendedoresFiltrados = vendedoresFiltrados.filter(vendedor => {
+    //     // Verificar se o nome do vendedor contém algum dos nomes da lista de exclusão
+    //     return !VENDEDORES_EXCLUIDOS_RANKING.some(nomeExcluido => 
+    //       vendedor.nome?.toUpperCase().includes(nomeExcluido.toUpperCase())
+    //     );
+    //   });
+    // }
     
     return vendedoresFiltrados;
   }, [vendedoresSeguro, ordenacao, filtrarVendedoresEspeciais]);
@@ -111,9 +114,9 @@ export const useRankingVendedores = (
     try {
       switch (ordenacao) {
         case "faturamento":
-          // Usar faturamento ou valor como fallback
+          // Usar apenas faturamento
           return vendedoresFiltradosParaTotal.reduce((acc, v) => {
-            const valor = (v?.faturamento ?? v?.valor ?? 0);
+            const valor = (v?.faturamento ?? 0);
             return acc + (typeof valor === 'number' ? valor : parseFloat(String(valor)) || 0);
           }, 0);
         case "vendas":

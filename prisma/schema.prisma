@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Transaction {
@@ -56,7 +57,7 @@ model User {
   email                 String                 @unique
   emailVerified         DateTime?
   image                 String?
-  password              String
+  password              String?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
   authProvider          AuthProvider           @default(EMAIL)
@@ -677,17 +678,18 @@ model Produto {
 
 model Meta {
   id              String   @id @default(cuid())
-  mesReferencia   DateTime
-  metaMensal      Float
-  metaSalvio      Float
-  metaCoordenador Float
-  metasVendedores Json?
-  criadoPor       String
-  atualizadoPor   String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  mesReferencia   DateTime @map("mes_referencia")
+  metaMensal      Float    @map("meta_mensal")
+  metaSalvio      Float    @map("meta_salvio")
+  metaCoordenador Float    @map("meta_coordenador")
+  metasVendedores Json?    @map("metas_vendedores")
+  criadoPor       String   @map("criado_por")
+  atualizadoPor   String?  @map("atualizado_por")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   @@index([mesReferencia])
+  @@map("Meta")
 }
 
 enum TransactionType {

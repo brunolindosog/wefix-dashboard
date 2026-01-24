@@ -285,7 +285,7 @@ export default function AuthPage() {
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat z-0" 
         style={{ 
-          backgroundImage: "url('/images/background_promo.jpg')",
+          backgroundImage: "url('/fundo.png')",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
@@ -712,7 +712,7 @@ export default function AuthPage() {
           
           {/* Rodapé com Copyright */}
           <div className="mt-8 text-center">
-            <p className="text-slate-500 text-xs">© {new Date().getFullYear()} Personal Prime</p>
+            <p className="text-slate-500 text-xs">© {new Date().getFullYear()} wefix</p>
           </div>
         </div>
       </main>

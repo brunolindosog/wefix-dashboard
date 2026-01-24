@@ -1,70 +1,61 @@
 /**
- * Serviço de gerenciamento de permissões RBAC
- * Fornece funções para verificar roles e permissões de usuários
+ * Serviço de gerenciamento de permissões simplificado
+ * Usa apenas o campo 'role' da tabela users (admin, vendedor, user)
  */
 
 import { createClient as createServerClient } from '@/app/_lib/supabase-server';
-import { SystemRoles, SystemPermissions } from '@/app/_types/rbac';
 
-// Cache em memória para permissões (TTL de 5 minutos)
+// Cache em memória para roles (TTL de 5 minutos)
 interface CacheEntry {
-  data: any;
+  data: string;
   timestamp: number;
 }
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutos
-const permissionsCache = new Map<string, CacheEntry>();
-const rolesCache = new Map<string, CacheEntry>();
+const userRoleCache = new Map<string, CacheEntry>();
 
 /**
- * Limpa o cache de permissões de um usuário
+ * Limpa o cache de um usuário
  */
 function clearUserCache(userId: string): void {
-  permissionsCache.delete(`permissions:${userId}`);
-  rolesCache.delete(`roles:${userId}`);
+  userRoleCache.delete(`role:${userId}`);
 }
 
 /**
  * Obtém dados do cache se ainda válidos
  */
-function getCachedData<T>(key: string): T | null {
-  const entry = permissionsCache.get(key) || rolesCache.get(key);
+function getCachedData(key: string): string | null {
+  const entry = userRoleCache.get(key);
   if (!entry) return null;
   
   const age = Date.now() - entry.timestamp;
   if (age > CACHE_TTL) {
-    permissionsCache.delete(key);
-    rolesCache.delete(key);
+    userRoleCache.delete(key);
     return null;
   }
   
-  return entry.data as T;
+  return entry.data;
 }
 
 /**
  * Salva dados no cache
  */
-function setCachedData<T>(key: string, data: T): void {
+function setCachedData(key: string, data: string): void {
   const entry: CacheEntry = {
     data,
     timestamp: Date.now(),
   };
-  
-  if (key.startsWith('permissions:')) {
-    permissionsCache.set(key, entry);
-  } else if (key.startsWith('roles:')) {
-    rolesCache.set(key, entry);
-  }
+  userRoleCache.set(key, entry);
 }
 
 /**
- * Obtém todas as roles de um usuário
+ * Obtém a role de um usuário diretamente da tabela users
  */
-export async function getUserRoles(userId: string): Promise<string[]> {
-  const cacheKey = `roles:${userId}`;
+export async function getUserRole(userId: string): Promise<string> {
+  const cacheKey = `role:${userId}`;
   
   // Verificar cache
-  const cached = getCachedData<string[]>(cacheKey);
+  const cached = getCachedData(cacheKey);
   if (cached) {
     return cached;
   }
@@ -73,40 +64,25 @@ export async function getUserRoles(userId: string): Promise<string[]> {
     const supabase = createServerClient();
     
     const { data, error } = await supabase
-      .from('user_roles')
-      .select(`
-        role_id,
-        is_active,
-        roles:role_id (
-          id,
-          name,
-          display_name,
-          is_active
-        )
-      `)
-      .eq('user_id', userId)
-      .eq('is_active', true);
+      .from('users')
+      .select('role')
+      .eq('id', userId)
+      .single();
     
     if (error) {
-      console.error('[getUserRoles] Erro ao buscar roles do usuário:', error);
-      return [];
+      console.error('[getUserRole] Erro ao buscar role do usuário:', error);
+      return 'user';
     }
     
-    
-    const roleNames = (data || [])
-      .map((ur: any) => {
-        const roleName = ur.roles?.name;
-        return roleName;
-      })
-      .filter(Boolean) as string[];
+    const role = ((data as any)?.role || 'user') as string;
     
     // Salvar no cache
-    setCachedData(cacheKey, roleNames);
+    setCachedData(cacheKey, role);
     
-    return roleNames;
+    return role;
   } catch (error) {
-    console.error('[getUserRoles] Erro ao buscar roles:', error);
-    return [];
+    console.error('[getUserRole] Erro ao buscar role:', error);
+    return 'user';
   }
 }
 
@@ -114,133 +90,52 @@ export async function getUserRoles(userId: string): Promise<string[]> {
  * Verifica se um usuário tem uma role específica
  */
 export async function hasRole(userId: string, roleName: string): Promise<boolean> {
-  const roles = await getUserRoles(userId);
-  return roles.includes(roleName);
+  const role = await getUserRole(userId);
+  return role.toLowerCase() === roleName.toLowerCase();
 }
 
 /**
- * Obtém todas as permissões de um usuário
- * Retorna array de nomes de permissões
+ * Verifica se um usuário é admin
  */
-export async function getUserPermissions(userId: string): Promise<string[]> {
-  const cacheKey = `permissions:${userId}`;
-  
-  // Verificar cache
-  const cached = getCachedData<string[]>(cacheKey);
-  if (cached) {
-    return cached;
-  }
-  
-  try {
-    const supabase = createServerClient();
-    
-    // Buscar permissões através das roles do usuário
-    const { data, error } = await supabase
-      .from('user_roles')
-      .select(`
-        role_id,
-        roles:role_id (
-          role_permissions (
-            permission_id,
-            permissions:permission_id (
-              name
-            )
-          )
-        )
-      `)
-      .eq('user_id', userId)
-      .eq('is_active', true);
-    
-    if (error) {
-      console.error('Erro ao buscar permissões do usuário:', error);
-      return [];
-    }
-    
-    // Extrair nomes de permissões únicas
-    const permissionNames = new Set<string>();
-    
-    (data || []).forEach((ur: any) => {
-      const rolePermissions = ur.roles?.role_permissions || [];
-      rolePermissions.forEach((rp: any) => {
-        const permissionName = rp.permissions?.name;
-        if (permissionName) {
-          permissionNames.add(permissionName);
-        }
-      });
-    });
-    
-    const permissionsArray = Array.from(permissionNames);
-    
-    // Salvar no cache
-    setCachedData(cacheKey, permissionsArray);
-    
-    return permissionsArray;
-  } catch (error) {
-    console.error('Erro ao buscar permissões:', error);
-    return [];
-  }
+export async function isAdmin(userId: string): Promise<boolean> {
+  return hasRole(userId, 'admin');
 }
 
 /**
- * Verifica se um usuário tem uma permissão específica
+ * Verifica se um usuário é vendedor
  */
-export async function hasPermission(
-  userId: string, 
-  permission: string | SystemPermissions
-): Promise<boolean> {
-  const permissions = await getUserPermissions(userId);
-  return permissions.includes(permission);
+export async function isVendedor(userId: string): Promise<boolean> {
+  return hasRole(userId, 'vendedor');
 }
 
 /**
- * Verifica se um usuário tem qualquer uma das permissões especificadas
- */
-export async function hasAnyPermission(
-  userId: string,
-  permissions: (string | SystemPermissions)[]
-): Promise<boolean> {
-  const userPermissions = await getUserPermissions(userId);
-  return permissions.some(perm => userPermissions.includes(perm));
-}
-
-/**
- * Verifica se um usuário tem todas as permissões especificadas
- */
-export async function hasAllPermissions(
-  userId: string,
-  permissions: (string | SystemPermissions)[]
-): Promise<boolean> {
-  const userPermissions = await getUserPermissions(userId);
-  return permissions.every(perm => userPermissions.includes(perm));
-}
-
-/**
- * Obtém informações completas de roles e permissões de um usuário
+ * Obtém informações completas de RBAC de um usuário
+ * Simplificado para usar apenas o campo role
  */
 export async function getUserRBACInfo(userId: string) {
-  const [roles, permissions] = await Promise.all([
-    getUserRoles(userId),
-    getUserPermissions(userId),
-  ]);
+  const role = await getUserRole(userId);
+  const normalizedRole = role.toLowerCase().trim();
   
-  // Comparação case-insensitive para garantir que funcione mesmo com variações de case
-  const normalizedRoles = roles.map(r => r.toLowerCase().trim());
-  const isAdmin = normalizedRoles.includes(SystemRoles.ADMIN.toLowerCase());
-  const isVendor = normalizedRoles.includes(SystemRoles.VENDEDOR.toLowerCase());
-  const isGerente = normalizedRoles.includes(SystemRoles.GERENTE.toLowerCase());
-  const isCoordenador = normalizedRoles.includes(SystemRoles.COORDENADOR.toLowerCase());
+  const isAdmin = normalizedRole === 'admin';
+  const isVendedor = normalizedRole === 'vendedor';
+  
   return {
-    roles,
-    permissions,
+    role,
     isAdmin,
-    isVendor,
-    isGerente,
-    isCoordenador,
+    isVendedor,
+    // Permissões baseadas na role
+    canAccessVendedores: isAdmin || isVendedor,
+    canAccessMetas: isAdmin || isVendedor,
+    canAccessCEO: isAdmin,
+    canAccessAdmin: isAdmin,
+    canManageUsers: isAdmin,
+    canManageVendedores: isAdmin,
+    canViewReports: isAdmin || isVendedor,
   };
 }
 
 /**
- * Limpa o cache de um usuário (útil após atualizações de roles/permissions)
+ * Limpa o cache de um usuário (útil após atualizações de role)
  */
 export function invalidateUserCache(userId: string): void {
   clearUserCache(userId);
@@ -250,7 +145,5 @@ export function invalidateUserCache(userId: string): void {
  * Limpa todo o cache de permissões
  */
 export function clearAllCache(): void {
-  permissionsCache.clear();
-  rolesCache.clear();
+  userRoleCache.clear();
 }
-

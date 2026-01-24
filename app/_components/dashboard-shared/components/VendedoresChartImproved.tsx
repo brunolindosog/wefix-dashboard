@@ -54,34 +54,6 @@ const removerUnidadeDoNome = (nome: string): string => {
     .trim();
 };
 
-// Função auxiliar para verificar se um vendedor já existe na lista
-const vendedorJaExiste = (nome: string, listaVendedores: VendedorBetel[]): boolean => {
-  const nomeNormalizado = nome.toUpperCase();
-  return listaVendedores.some(v => {
-    const nomeVendedor = v.nome.toUpperCase();
-    // Verificar se o nome contém as palavras-chave do vendedor
-    const palavrasNome = nomeNormalizado.split(' ').filter(p => p.length > 2);
-    return palavrasNome.every(palavra => nomeVendedor.includes(palavra));
-  });
-};
-
-// Função para criar um vendedor vazio baseado no mapeamento
-const criarVendedorVazio = (nome: string, id: string): VendedorBetel => {
-  const nomeNormalizado = id.toLowerCase().replace(/[()-]/g, '');
-  const lojaNome = nomeNormalizado.includes('golden') ? 'Filial Golden' : 'Unidade Matriz';
-  const lojaId = nomeNormalizado.includes('golden') ? 'golden' : 'matriz';
-  
-  return {
-    id: id,
-    nome: `${nome} (${lojaNome})`,
-    vendas: 0,
-    faturamento: 0,
-    ticketMedio: 0,
-    lojaId: lojaId,
-    lojaNome: lojaNome
-  };
-};
-
 // Cores no estilo Material Design
 const COLORS = [
   '#FFC107', // Amber 500
@@ -142,77 +114,16 @@ export function VendedoresChartImproved({
     setMetaAtual(metaDoMesSelecionado || null);
   }, [metas, mesSelecionado]);
 
-  // Usar todos os vendedores do mapeamento, mesclando com os que têm vendas
+  // Usar APENAS os vendedores que realmente vieram da API com vendas
   const vendedoresFiltrados = useMemo(() => {
-    // Criar mapa de vendedores existentes (com vendas) para facilitar busca
-    const vendedoresExistentes = new Map<string, VendedorBetel>();
-    if (vendedores && vendedores.length > 0) {
-      vendedores.forEach(v => {
-        const nomeChave = v.nome.toUpperCase();
-        vendedoresExistentes.set(nomeChave, v);
-      });
+    // Retornar apenas os vendedores reais da API, sem criar vendedores vazios
+    if (!vendedores || vendedores.length === 0) {
+      return [];
     }
     
-    // Lista final de vendedores
-    const vendedoresCompletos: VendedorBetel[] = [];
-    
-    // Primeiro, adicionar todos os vendedores do mapeamento
-    Object.entries(VENDEDORES_MAPEAMENTO).forEach(([nome, id]) => {
-      // Verificar se já existe um vendedor com esse nome (com vendas)
-      const vendedorExistente = Array.from(vendedoresExistentes.values()).find(v => {
-        const nomeVendedor = v.nome.toUpperCase();
-        const palavrasNome = nome.toUpperCase().split(' ').filter(p => p.length > 2);
-        return palavrasNome.every(palavra => nomeVendedor.includes(palavra));
-      });
-      
-      if (vendedorExistente) {
-        // Se existe, usar o vendedor com vendas
-        vendedoresCompletos.push(vendedorExistente);
-      } else {
-        // Se não existe, criar um vendedor vazio
-        vendedoresCompletos.push(criarVendedorVazio(nome, id));
-      }
-    });
-    
-    // Se temos metas, verificar se há vendedores com metas que não estão no mapeamento
-    if (metaAtual?.metasVendedores) {
-      metaAtual.metasVendedores.forEach((metaVendedor: any) => {
-        const nomeNormalizado = metaVendedor.vendedorId.toLowerCase().replace(/[()-]/g, '');
-        
-        // Mapear IDs de vendedores para nomes e lojas
-        const vendedorInfo = (METAS_VENDEDORES_MAPEAMENTO as any)[metaVendedor.vendedorId] || 
-          Object.entries(VENDEDORES_MAPEAMENTO).find(([nome, id]) => 
-            id.toLowerCase().replace(/[()-]/g, '') === nomeNormalizado
-          )?.[0];
-        
-        if (vendedorInfo) {
-          const nomeVendedor = vendedorInfo;
-          // Verificar se já existe na lista
-          const jaExiste = vendedorJaExiste(nomeVendedor, vendedoresCompletos);
-          
-          if (!jaExiste) {
-            // Determinar loja baseada no ID
-            let lojaNome = 'Unidade Matriz';
-            if (nomeNormalizado.includes('golden')) {
-              lojaNome = 'Filial Golden';
-            }
-            
-            vendedoresCompletos.push({
-              id: metaVendedor.vendedorId,
-              nome: `${nomeVendedor} (${lojaNome})`,
-              vendas: 0,
-              faturamento: 0,
-              ticketMedio: 0,
-              lojaId: nomeNormalizado.includes('golden') ? 'golden' : 'matriz',
-              lojaNome: lojaNome
-            });
-          }
-        }
-      });
-    }
-    
-    return vendedoresCompletos;
-  }, [vendedores, metaAtual?.metasVendedores]);
+    // Retornar os vendedores da API sem modificação
+    return vendedores;
+  }, [vendedores]);
 
   // Preparar dados para o componente, incluindo metas
   const dadosFormatados = useMemo(() => {
@@ -251,6 +162,13 @@ export function VendedoresChartImproved({
           }
 
           if (vendedorId) {
+            // Garantir que metasVendedores seja um array
+            const metasVendedoresArray = Array.isArray(metaAtual.metasVendedores) 
+              ? metaAtual.metasVendedores 
+              : typeof metaAtual.metasVendedores === 'string'
+                ? JSON.parse(metaAtual.metasVendedores)
+                : [];
+
             // Função auxiliar para extrair apenas o nome do vendedor do ID (removendo unidade)
             const extrairNomeDoId = (id: string): string => {
               return id
@@ -262,7 +180,7 @@ export function VendedoresChartImproved({
             };
 
             // Buscar meta do vendedor - primeiro tentar match exato
-            let vendedorMeta = metaAtual.metasVendedores.find((mv: any) => {
+            let vendedorMeta = metasVendedoresArray.find((mv: any) => {
               const idNormalizado = mv.vendedorId.toLowerCase().replace(/[()-]/g, '');
               const vendedorIdNormalizado = vendedorId.toLowerCase().replace(/[()-]/g, '');
               return idNormalizado === vendedorIdNormalizado;
@@ -271,7 +189,7 @@ export function VendedoresChartImproved({
             // Se não encontrou, tentar por nome (ignorando unidade)
             if (!vendedorMeta) {
               const nomeVendedorId = extrairNomeDoId(vendedorId);
-              vendedorMeta = metaAtual.metasVendedores.find((mv: any) => {
+              vendedorMeta = metasVendedoresArray.find((mv: any) => {
                 const nomeMetaId = extrairNomeDoId(mv.vendedorId);
                 const match = nomeMetaId === nomeVendedorId && nomeMetaId.length > 0;
               return match;
@@ -282,7 +200,7 @@ export function VendedoresChartImproved({
               metaVendedor = vendedorMeta.meta;
             } else {
               // Tentar buscar por nome direto no mapeamento de metas
-              const metaPorNome = metaAtual.metasVendedores.find((mv: any) => {
+              const metaPorNome = metasVendedoresArray.find((mv: any) => {
                 const nomeMeta = (METAS_VENDEDORES_MAPEAMENTO as any)[mv.vendedorId];
                 return nomeMeta && nomeNormalizado.includes(nomeMeta);
               });

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Vendedor } from "@/app/_services/betelTecnologia";
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/app/_components/ui/card";
 import { useRankingVendedores } from "@/app/_components/dashboard-shared/hooks";
-import { TrendingUp, ShoppingCart, CreditCard, Users, Filter, ChevronDown, User, EyeOff, Eye } from "lucide-react";
+import { TrendingUp, ShoppingCart, CreditCard, Users, Filter, ChevronDown } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { 
   DropdownMenu,
@@ -12,11 +12,9 @@ import {
   DropdownMenuTrigger
 } from "@/app/_components/ui/dropdown-menu";
 import { VendedoresTable } from "./VendedoresTable";
-import { MobileRankingVendedores } from "./MobileRankingVendedores";
+import { MobileRankingVendedores } from "@/app/(auth-routes)/dashboard-ceo/components/MobileRankingVendedores";
 import { PodiumRanking } from "@/app/_components/dashboard-shared/components";
 import { formatCurrency } from "@/app/_utils/format";
-import { Switch } from "@/app/_components/ui/switch";
-import { Label } from "@/app/_components/ui/label";
 
 interface RankingVendedoresCardProps {
   vendedores: Vendedor[];
@@ -30,14 +28,14 @@ export function RankingVendedoresCard({
   const [isMobile, setIsMobile] = useState(false);
   const [ordenacao, setOrdenacao] = useState<"faturamento" | "vendas" | "ticket">("faturamento");
   const [visualizacao, setVisualizacao] = useState<"podio" | "lista">("podio");
-  const [mostrarTodos, setMostrarTodos] = useState(true);
   
   // Usar o hook personalizado para organizar os vendedores
+  // NOTA: Agora mostra TODOS os vendedores da API sem filtros
   const { vendedoresOrdenados, totalOrdenacao, titulo, descricao } = useRankingVendedores(
     vendedores, 
     ordenacao, 
     15, // Limite máximo de vendedores a exibir
-    !mostrarTodos // Passar false para não filtrar vendedores excluídos
+    false // Parâmetro mantido por compatibilidade, mas filtro foi removido
   );
   
   // Detectar tela mobile
@@ -68,28 +66,6 @@ export function RankingVendedoresCard({
         </div>
         
         <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
-          {/* Toggle para mostrar todos os vendedores */}
-          <div className="flex items-center space-x-2 text-xs bg-gray-100 dark:bg-gray-800 p-1.5 rounded-md">
-            <Switch 
-              id="mostrar-todos" 
-              checked={mostrarTodos}
-              onCheckedChange={setMostrarTodos}
-              aria-label="Mostrar todos os vendedores"
-            />
-            <Label htmlFor="mostrar-todos" className="cursor-pointer">
-              {mostrarTodos ? 
-                <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                  <Eye className="h-3.5 w-3.5" />
-                  Todos
-                </span> : 
-                <span className="flex items-center gap-1">
-                  <EyeOff className="h-3.5 w-3.5" />
-                  Filtrados
-                </span>
-              }
-            </Label>
-          </div>
-          
           {/* Dropdown para ordenação */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -147,7 +123,7 @@ export function RankingVendedoresCard({
         </div>
       </div>
     );
-  }, [titulo, descricao, ordenacao, visualizacao, isMobile, mostrarTodos]);
+  }, [titulo, descricao, ordenacao, visualizacao, isMobile]);
 
   // Verificação para garantir que temos vendedores suficientes para o pódio
   const podioDisponivel = vendedoresOrdenados.length >= 3;
@@ -173,7 +149,6 @@ export function RankingVendedoresCard({
         {visualizacaoAtual === "mobile" && vendedoresOrdenados.length > 0 && (
           <MobileRankingVendedores 
             vendedores={vendedoresOrdenados} 
-            ordenacao={ordenacao}
             onVendedorClick={onVendedorClick}
           />
         )}
@@ -208,14 +183,6 @@ export function RankingVendedoresCard({
                 ? `Vendas: ${totalOrdenacao}` 
                 : `Ticket médio: ${formatCurrency(totalOrdenacao)}`}
             </span>
-          </div>
-        )}
-        
-        {/* Legenda para vendedores especiais */}
-        {mostrarTodos && ordenacao === "faturamento" && (
-          <div className="mt-2 text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
-            <User className="h-3.5 w-3.5" />
-            <span>Usuário Administrativo e Fernando Loyo incluídos</span>
           </div>
         )}
       </CardContent>

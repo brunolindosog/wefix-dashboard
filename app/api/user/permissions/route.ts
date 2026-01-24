@@ -1,100 +1,119 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createServerClient } from '@/app/_lib/supabase-server';
-import { getUserRBACInfo, hasPermission } from '@/app/_services/permissions';
-import { SystemPermissions } from '@/app/_types/rbac';
+import { prisma } from '@/app/_lib/prisma';
 
 export async function GET(request: NextRequest) {
   try {
     const supabase = createServerClient();
-    const { data: { user }, error } = await supabase.auth.getUser();
+    const { data: { user: authUser }, error } = await supabase.auth.getUser();
 
-    if (error || !user) {
+    if (error || !authUser) {
       return NextResponse.json(
         { error: 'Usuário não autenticado' },
         { status: 401 }
       );
     }
 
-    // Buscar informações RBAC do usuário
-    const rbacInfo = await getUserRBACInfo(user.id);
+    // Buscar usuário no banco via Prisma
+    const user = await prisma.user.findUnique({
+      where: { id: authUser.id },
+      select: { id: true, role: true, email: true }
+    });
 
-    // Buscar todas as permissões do usuário de uma vez para evitar múltiplas chamadas
-    const allPermissions = [
-      SystemPermissions.VENDAS_VIEW,
-      SystemPermissions.VENDEDORES_DASHBOARD,
-      SystemPermissions.VENDEDORES_VIEW,
-      SystemPermissions.METAS_VIEW,
-      SystemPermissions.CEO_DASHBOARD,
-      SystemPermissions.ROLES_VIEW,
-      SystemPermissions.ATENDIMENTOS_VIEW,
-      SystemPermissions.CONSULTORES_VIEW,
-      SystemPermissions.CONVERSAO_VIEW,
-      SystemPermissions.PERFORMANCE_VIEW,
-      SystemPermissions.REPORTS_VIEW,
-      SystemPermissions.CATEGORIES_VIEW,
-      SystemPermissions.AI_ACCESS,
-      SystemPermissions.GOALS_VIEW,
-      SystemPermissions.BUDGETS_VIEW,
-      SystemPermissions.CASHFLOW_VIEW,
-      SystemPermissions.GESTAO_CLICK,
-      SystemPermissions.EXPORT_ACCESS,
-      SystemPermissions.INTEGRATIONS_ACCESS,
-      SystemPermissions.SETTINGS_ACCESS,
-      SystemPermissions.HELP_ACCESS,
-    ];
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Usuário não encontrado no banco de dados' },
+        { status: 404 }
+      );
+    }
 
-    // Verificar todas as permissões em paralelo
-    const permissionChecks = await Promise.all(
-      allPermissions.map(perm => hasPermission(user.id, perm))
-    );
+    // Sistema simplificado baseado apenas no campo "role"
+    const role = user.role || 'user';
+    const isAdmin = role === 'admin';
+    const isVendor = role === 'vendedor';
+    const isCoordenador = role === 'coordenador';
 
-    // Criar um mapa de permissões para acesso rápido
-    const permissionMap = new Map(
-      allPermissions.map((perm, index) => [perm, permissionChecks[index]])
-    );
-
-    // Função helper para verificar permissão
-    const checkPermission = (perm: SystemPermissions) => permissionMap.get(perm) || false;
-
-    // Mapear permissões do RBAC para a interface legada
+    // Admin tem acesso a tudo
+    // Vendedor tem acesso limitado
+    // Usuário comum tem acesso básico
     const permissions = {
-      canAccessVendas: checkPermission(SystemPermissions.VENDAS_VIEW) || rbacInfo.isAdmin || rbacInfo.isCoordenador,
-      canAccessVendedores: checkPermission(SystemPermissions.VENDEDORES_VIEW) || rbacInfo.isVendor || rbacInfo.isAdmin || rbacInfo.isCoordenador,
-      canAccessMetas: checkPermission(SystemPermissions.METAS_VIEW) || rbacInfo.isAdmin, // Apenas admin tem acesso a metas
-      canAccessDashboardCEO: checkPermission(SystemPermissions.CEO_DASHBOARD) || rbacInfo.isAdmin,
-      canAccessRBAC: checkPermission(SystemPermissions.ROLES_VIEW) || rbacInfo.isAdmin, // Admin sempre tem acesso a RBAC
-      canAccessAtendimentos: checkPermission(SystemPermissions.ATENDIMENTOS_VIEW),
-      canAccessConsultores: checkPermission(SystemPermissions.CONSULTORES_VIEW),
-      canAccessConversao: checkPermission(SystemPermissions.CONVERSAO_VIEW),
-      canAccessPerformance: checkPermission(SystemPermissions.PERFORMANCE_VIEW),
-      canAccessReports: checkPermission(SystemPermissions.REPORTS_VIEW),
-      canAccessCategories: checkPermission(SystemPermissions.CATEGORIES_VIEW),
-      canAccessAI: checkPermission(SystemPermissions.AI_ACCESS),
-      canAccessGoals: checkPermission(SystemPermissions.GOALS_VIEW),
-      canAccessBudgets: checkPermission(SystemPermissions.BUDGETS_VIEW),
-      canAccessCashFlow: checkPermission(SystemPermissions.CASHFLOW_VIEW),
-      canAccessGestaoClick: checkPermission(SystemPermissions.GESTAO_CLICK),
-      canAccessExport: checkPermission(SystemPermissions.EXPORT_ACCESS),
-      canAccessIntegrations: checkPermission(SystemPermissions.INTEGRATIONS_ACCESS),
-      canAccessSettings: checkPermission(SystemPermissions.SETTINGS_ACCESS),
-      canAccessHelp: checkPermission(SystemPermissions.HELP_ACCESS),
-      canAccessVendasVendedores: rbacInfo.isVendor || rbacInfo.isAdmin || rbacInfo.isCoordenador,
-      isVendor: rbacInfo.isVendor,
-      isAdmin: rbacInfo.isAdmin,
-      isCoordenador: rbacInfo.isCoordenador,
-      isUser: false,
-      // Lista de todas as permissões do usuário para verificação dinâmica
-      // rbacInfo.permissions já é uma array de strings (nomes de permissões)
-      allPermissions: rbacInfo.permissions,
+      // Permissões básicas
+      canAccessVendas: isAdmin || isCoordenador || isVendor,
+      canAccessVendedores: isAdmin || isCoordenador || isVendor,
+      canAccessMetas: isAdmin || isCoordenador,
+      canAccessDashboardCEO: isAdmin,
+      canAccessRBAC: isAdmin,
+      
+      // Permissões de módulos
+      canAccessAtendimentos: isAdmin || isCoordenador,
+      canAccessConsultores: isAdmin || isCoordenador,
+      canAccessConversao: isAdmin || isCoordenador,
+      canAccessPerformance: isAdmin || isCoordenador || isVendor,
+      canAccessReports: isAdmin || isCoordenador,
+      canAccessCategories: isAdmin,
+      canAccessAI: isAdmin || isCoordenador,
+      canAccessGoals: isAdmin || isCoordenador,
+      canAccessBudgets: isAdmin || isCoordenador,
+      canAccessCashFlow: isAdmin || isCoordenador,
+      canAccessGestaoClick: isAdmin || isCoordenador,
+      
+      // Permissões de sistema
+      canAccessExport: isAdmin || isCoordenador,
+      canAccessIntegrations: isAdmin,
+      canAccessSettings: isAdmin,
+      canAccessHelp: true, // Todos podem acessar ajuda
+      
+      // Permissões especiais
+      canAccessVendasVendedores: isVendor || isAdmin || isCoordenador,
+      
+      // Roles
+      isVendor,
+      isAdmin,
+      isCoordenador,
+      isUser: !isAdmin && !isVendor && !isCoordenador,
+      
+      // Lista de todas as permissões (simplificado)
+      allPermissions: isAdmin 
+        ? ['*'] // Admin tem todas as permissões
+        : isVendor 
+        ? ['vendas:view', 'vendedores:view', 'performance:view']
+        : isCoordenador
+        ? ['vendas:view', 'vendedores:view', 'metas:view', 'reports:view', 'performance:view']
+        : ['basic:view'], // Usuário comum
     };
 
     return NextResponse.json(permissions);
   } catch (error) {
     console.error('Erro ao buscar permissões:', error);
-    return NextResponse.json(
-      { error: 'Erro ao buscar permissões' },
-      { status: 500 }
-    );
+    
+    // Em caso de erro, retornar permissões mínimas
+    return NextResponse.json({
+      canAccessVendas: false,
+      canAccessVendedores: false,
+      canAccessMetas: false,
+      canAccessDashboardCEO: false,
+      canAccessRBAC: false,
+      canAccessAtendimentos: false,
+      canAccessConsultores: false,
+      canAccessConversao: false,
+      canAccessPerformance: false,
+      canAccessReports: false,
+      canAccessCategories: false,
+      canAccessAI: false,
+      canAccessGoals: false,
+      canAccessBudgets: false,
+      canAccessCashFlow: false,
+      canAccessGestaoClick: false,
+      canAccessExport: false,
+      canAccessIntegrations: false,
+      canAccessSettings: false,
+      canAccessHelp: true,
+      canAccessVendasVendedores: false,
+      isVendor: false,
+      isAdmin: false,
+      isCoordenador: false,
+      isUser: true,
+      allPermissions: ['basic:view'],
+    }, { status: 200 }); // Retornar 200 mesmo em erro para não bloquear o sistema
   }
 }
-

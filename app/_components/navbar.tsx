@@ -226,7 +226,7 @@ export function Navbar() {
           <Link href="/dashboard/vendas" className="flex items-center gap-2 ios26-link">
             <div className="p-2 bg-gradient-to-br from-orange-100 to-yellow-100 dark:from-orange-900/20 dark:to-yellow-900/20 rounded-2xl">
               <Image 
-                src="/logo_branca.svg" 
+                src="/images/logowethree.svg" 
                 alt="Dashboard Gerencial"
                 width={32}
                 height={32}

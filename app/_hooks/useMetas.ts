@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { createClient } from '@/app/_lib/supabase';
 
 export interface Meta {
   id: string;
@@ -35,35 +34,32 @@ export function useMetas() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const supabase = createClient();
-
   // Carregar todas as metas
   const loadMetas = useCallback(async () => {
     setLoading(true);
     setError(null);
     
     try {
-      const { data, error } = await supabase
-        .from('meta')
-        .select('*')
-        .order('mes_referencia', { ascending: false });
-
-      if (error) {
-        throw error;
+      const response = await fetch('/api/metas');
+      
+      if (!response.ok) {
+        throw new Error('Erro ao buscar metas');
       }
 
-      // Processar metas para converter datas e JSON
-      const metasProcessadas = data.map(meta => ({
+      const data = await response.json();
+
+      // Processar metas para converter datas
+      const metasProcessadas = data.map((meta: any) => ({
         id: meta.id,
-        mesReferencia: new Date(meta.mes_referencia),
-        metaMensal: meta.meta_mensal,
-        metaSalvio: meta.meta_salvio,
-        metaCoordenador: meta.meta_coordenador,
-        metasVendedores: meta.metas_vendedores ? (typeof meta.metas_vendedores === 'string' ? JSON.parse(meta.metas_vendedores) : meta.metas_vendedores) : [],
-        criadoPor: meta.criado_por,
-        atualizadoPor: meta.atualizado_por,
-        createdAt: new Date(meta.created_at),
-        updatedAt: new Date(meta.updated_at)
+        mesReferencia: new Date(meta.mesReferencia),
+        metaMensal: meta.metaMensal,
+        metaSalvio: meta.metaSalvio,
+        metaCoordenador: meta.metaCoordenador,
+        metasVendedores: meta.metasVendedores || [],
+        criadoPor: meta.criadoPor,
+        atualizadoPor: meta.atualizadoPor,
+        createdAt: new Date(meta.createdAt),
+        updatedAt: new Date(meta.updatedAt)
       }));
 
       setMetas(metasProcessadas);
@@ -73,41 +69,35 @@ export function useMetas() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, []);
 
   // Criar nova meta
   const createMeta = useCallback(async (metaData: MetaFormData): Promise<Meta> => {
     try {
-      const { data, error } = await supabase
-        .from('meta')
-        .insert({
-          mes_referencia: metaData.mesReferencia.toISOString(),
-          meta_mensal: metaData.metaMensal,
-          meta_salvio: metaData.metaSalvio,
-          meta_coordenador: metaData.metaCoordenador,
-          metas_vendedores: metaData.metasVendedores ? JSON.stringify(metaData.metasVendedores) : null,
-          criado_por: (await supabase.auth.getUser()).data.user?.id || 'system',
-          atualizado_por: (await supabase.auth.getUser()).data.user?.id || 'system'
-        })
-        .select()
-        .single();
+      const response = await fetch('/api/metas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(metaData)
+      });
 
-      if (error) {
-        throw error;
+      if (!response.ok) {
+        throw new Error('Erro ao criar meta');
       }
+
+      const data = await response.json();
 
       // Processar resposta
       const metaProcessada = {
         id: data.id,
-        mesReferencia: new Date(data.mes_referencia),
-        metaMensal: data.meta_mensal,
-        metaSalvio: data.meta_salvio,
-        metaCoordenador: data.meta_coordenador,
-        metasVendedores: data.metas_vendedores ? (typeof data.metas_vendedores === 'string' ? JSON.parse(data.metas_vendedores) : data.metas_vendedores) : [],
-        criadoPor: data.criado_por,
-        atualizadoPor: data.atualizado_por,
-        createdAt: new Date(data.created_at),
-        updatedAt: new Date(data.updated_at)
+        mesReferencia: new Date(data.mesReferencia),
+        metaMensal: data.metaMensal,
+        metaSalvio: data.metaSalvio,
+        metaCoordenador: data.metaCoordenador,
+        metasVendedores: data.metasVendedores || [],
+        criadoPor: data.criadoPor,
+        atualizadoPor: data.atualizadoPor,
+        createdAt: new Date(data.createdAt),
+        updatedAt: new Date(data.updatedAt)
       };
 
       // Atualizar lista local
@@ -118,41 +108,35 @@ export function useMetas() {
       console.error('Erro ao criar meta:', err);
       throw err;
     }
-  }, [supabase]);
+  }, []);
 
   // Atualizar meta existente
   const updateMeta = useCallback(async (id: string, metaData: MetaFormData): Promise<Meta> => {
     try {
-      const { data, error } = await supabase
-        .from('meta')
-        .update({
-          mes_referencia: metaData.mesReferencia.toISOString(),
-          meta_mensal: metaData.metaMensal,
-          meta_salvio: metaData.metaSalvio,
-          meta_coordenador: metaData.metaCoordenador,
-          metas_vendedores: metaData.metasVendedores ? JSON.stringify(metaData.metasVendedores) : null,
-          atualizado_por: (await supabase.auth.getUser()).data.user?.id || 'system'
-        })
-        .eq('id', id)
-        .select()
-        .single();
+      const response = await fetch(`/api/metas/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(metaData)
+      });
 
-      if (error) {
-        throw error;
+      if (!response.ok) {
+        throw new Error('Erro ao atualizar meta');
       }
+
+      const data = await response.json();
 
       // Processar resposta
       const metaProcessada = {
         id: data.id,
-        mesReferencia: new Date(data.mes_referencia),
-        metaMensal: data.meta_mensal,
-        metaSalvio: data.meta_salvio,
-        metaCoordenador: data.meta_coordenador,
-        metasVendedores: data.metas_vendedores ? (typeof data.metas_vendedores === 'string' ? JSON.parse(data.metas_vendedores) : data.metas_vendedores) : [],
-        criadoPor: data.criado_por,
-        atualizadoPor: data.atualizado_por,
-        createdAt: new Date(data.created_at),
-        updatedAt: new Date(data.updated_at)
+        mesReferencia: new Date(data.mesReferencia),
+        metaMensal: data.metaMensal,
+        metaSalvio: data.metaSalvio,
+        metaCoordenador: data.metaCoordenador,
+        metasVendedores: data.metasVendedores || [],
+        criadoPor: data.criadoPor,
+        atualizadoPor: data.atualizadoPor,
+        createdAt: new Date(data.createdAt),
+        updatedAt: new Date(data.updatedAt)
       };
 
       // Atualizar lista local
@@ -163,18 +147,17 @@ export function useMetas() {
       console.error('Erro ao atualizar meta:', err);
       throw err;
     }
-  }, [supabase]);
+  }, []);
 
   // Excluir meta
   const deleteMeta = useCallback(async (id: string): Promise<void> => {
     try {
-      const { error } = await supabase
-        .from('meta')
-        .delete()
-        .eq('id', id);
+      const response = await fetch(`/api/metas/${id}`, {
+        method: 'DELETE'
+      });
 
-      if (error) {
-        throw error;
+      if (!response.ok) {
+        throw new Error('Erro ao excluir meta');
       }
 
       // Atualizar lista local
@@ -183,42 +166,41 @@ export function useMetas() {
       console.error('Erro ao excluir meta:', err);
       throw err;
     }
-  }, [supabase]);
+  }, []);
 
   // Buscar meta por ID
   const getMetaById = useCallback(async (id: string): Promise<Meta | null> => {
     try {
-      const { data, error } = await supabase
-        .from('meta')
-        .select('*')
-        .eq('id', id)
-        .single();
+      const response = await fetch(`/api/metas/${id}`);
 
-      if (error) {
-        if (error.code === 'PGRST116') {
-          return null;
-        }
-        throw error;
+      if (response.status === 404) {
+        return null;
       }
+
+      if (!response.ok) {
+        throw new Error('Erro ao buscar meta');
+      }
+
+      const data = await response.json();
 
       // Processar resposta
       return {
         id: data.id,
-        mesReferencia: new Date(data.mes_referencia),
-        metaMensal: data.meta_mensal,
-        metaSalvio: data.meta_salvio,
-        metaCoordenador: data.meta_coordenador,
-        metasVendedores: data.metas_vendedores ? (typeof data.metas_vendedores === 'string' ? JSON.parse(data.metas_vendedores) : data.metas_vendedores) : [],
-        criadoPor: data.criado_por,
-        atualizadoPor: data.atualizado_por,
-        createdAt: new Date(data.created_at),
-        updatedAt: new Date(data.updated_at)
+        mesReferencia: new Date(data.mesReferencia),
+        metaMensal: data.metaMensal,
+        metaSalvio: data.metaSalvio,
+        metaCoordenador: data.metaCoordenador,
+        metasVendedores: data.metasVendedores || [],
+        criadoPor: data.criadoPor,
+        atualizadoPor: data.atualizadoPor,
+        createdAt: new Date(data.createdAt),
+        updatedAt: new Date(data.updatedAt)
       };
     } catch (err) {
       console.error('Erro ao buscar meta:', err);
       throw err;
     }
-  }, [supabase]);
+  }, []);
 
   // Carregar metas na inicialização
   useEffect(() => {
