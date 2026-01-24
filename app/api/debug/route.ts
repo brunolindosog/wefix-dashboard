@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthSession } from "@/app/_lib/auth";
 import { prisma } from "@/app/_lib/prisma";
-import { dynamic, fetchCache, revalidate } from '../_utils/dynamic-config';
+
 export const dynamic = 'force-dynamic';
 
 export async function GET() {

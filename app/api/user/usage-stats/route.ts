@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSessionForAPI } from "@/app/_utils/auth";
 import { prisma } from "@/app/_lib/prisma";
-import { dynamic, fetchCache, revalidate } from '../../_utils/dynamic-config';
+
 export const dynamic = 'force-dynamic';
 
 // Tipos para as estatísticas de uso
