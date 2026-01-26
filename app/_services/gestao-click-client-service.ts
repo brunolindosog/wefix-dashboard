@@ -497,6 +497,106 @@ export class GestaoClickClientService {
   }
 
   /**
+   * Busca uma página específica de situações de vendas
+   * @param pagina Número da página a buscar
+   * @returns Lista de situações de vendas da página
+   */
+  async getSituacoesVendasPagina(pagina: number): Promise<GestaoClickResponse<GestaoClickSituacaoVenda>> {
+    try {
+      const url = this.buildUrl("/situacoes_vendas", { page: String(pagina) });
+      const response = await this.fetchWithRetry(url, {
+        method: 'GET',
+        headers: this.getHeaders()
+      });
+
+      return await response.json();
+    } catch (error) {
+      logger.error(`Erro ao buscar situações de vendas (página ${pagina}):`, error);
+      return {
+        code: 500,
+        status: 'error',
+        meta: {
+          total_registros: 0,
+          total_da_pagina: 0,
+          pagina_atual: pagina,
+          limite_por_pagina: 20,
+          pagina_anterior: null,
+          url_anterior: null,
+          proxima_pagina: null,
+          proxima_url: null
+        },
+        data: []
+      };
+    }
+  }
+
+  /**
+   * Busca situações de ordens de serviço do Gestão Click
+   * @returns Lista de situações de OS
+   */
+  async getSituacoesOrdensServicos(): Promise<GestaoClickResponse<GestaoClickSituacaoVenda>> {
+    try {
+      const response = await this.fetchWithRetry(this.buildUrl("/situacoes_ordens_servicos"), {
+        method: 'GET',
+        headers: this.getHeaders()
+      });
+
+      return await response.json();
+    } catch (error) {
+      logger.error('Erro ao buscar situações de OS do Gestão Click:', error);
+      return {
+        code: 500,
+        status: 'error',
+        meta: {
+          total_registros: 0,
+          total_da_pagina: 0,
+          pagina_atual: 1,
+          limite_por_pagina: 20,
+          pagina_anterior: null,
+          url_anterior: null,
+          proxima_pagina: null,
+          proxima_url: null
+        },
+        data: []
+      };
+    }
+  }
+
+  /**
+   * Busca uma página específica de situações de ordens de serviço
+   * @param pagina Número da página a buscar
+   * @returns Lista de situações de OS da página
+   */
+  async getSituacoesOrdensServicosPagina(pagina: number): Promise<GestaoClickResponse<GestaoClickSituacaoVenda>> {
+    try {
+      const url = this.buildUrl("/situacoes_ordens_servicos", { page: String(pagina) });
+      const response = await this.fetchWithRetry(url, {
+        method: 'GET',
+        headers: this.getHeaders()
+      });
+
+      return await response.json();
+    } catch (error) {
+      logger.error(`Erro ao buscar situações de OS (página ${pagina}):`, error);
+      return {
+        code: 500,
+        status: 'error',
+        meta: {
+          total_registros: 0,
+          total_da_pagina: 0,
+          pagina_atual: pagina,
+          limite_por_pagina: 20,
+          pagina_anterior: null,
+          url_anterior: null,
+          proxima_pagina: null,
+          proxima_url: null
+        },
+        data: []
+      };
+    }
+  }
+
+  /**
    * Busca vendas do Gestão Click com filtros
    * @param filtros Filtros para a busca
    * @param page Página atual (padrão: 1)

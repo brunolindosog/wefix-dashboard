@@ -698,6 +698,7 @@ export class BetelTecnologiaService {
   static async buscarVendas(params: {
     dataInicio: Date;
     dataFim: Date;
+    situacao_id?: string;
   }): Promise<{
     vendas: BetelVenda[];
     totalVendas: number;
@@ -709,7 +710,7 @@ export class BetelTecnologiaService {
       const dataInicio = format(params.dataInicio, 'yyyy-MM-dd');
       const dataFim = format(params.dataFim, 'yyyy-MM-dd');
     
-      return await this.buscarVendasPadrao(dataInicio, dataFim);
+      return await this.buscarVendasPadrao(dataInicio, dataFim, params.situacao_id);
     } catch (error) {
       console.error('Erro na busca de vendas:', error);
       
@@ -723,14 +724,20 @@ export class BetelTecnologiaService {
     }
   }
 
-  private static async buscarVendasPadrao(dataInicio: string, dataFim: string): Promise<{
+  private static async buscarVendasPadrao(dataInicio: string, dataFim: string, situacaoId?: string): Promise<{
     vendas: BetelVenda[];
     totalVendas: number;
     totalValor: number;
     erro?: string;
   }> {
     try {
-       const lojasResult = await this.fetchWithRetry<{data: Array<{id: string, nome: string}>}>(`/lojas`);
+      console.log('🔍 [BETEL] Buscando vendas:', {
+        dataInicio,
+        dataFim,
+        situacaoId: situacaoId || 'TODAS'
+      });
+      
+      const lojasResult = await this.fetchWithRetry<{data: Array<{id: string, nome: string}>}>(`/lojas`);
       
       if (lojasResult.error) {
         throw new Error(`Erro ao buscar lojas: ${lojasResult.error}`);
@@ -742,14 +749,20 @@ export class BetelTecnologiaService {
       let todasVendas: BetelVenda[] = [];
       
       for (const loja of lojas) {
-        
         let paginaAtual = 1;
         let temMaisPaginas = true;
         let vendasDaLoja: BetelVenda[] = [];
         
         while (temMaisPaginas) {
           // Buscar página atual da loja específica
-          const urlVendas = `/vendas?data_inicio=${encodeURIComponent(dataInicio)}&data_fim=${encodeURIComponent(dataFim)}&loja_id=${loja.id}&page=${paginaAtual}&limit=500`;
+          let urlVendas = `/vendas?data_inicio=${encodeURIComponent(dataInicio)}&data_fim=${encodeURIComponent(dataFim)}&loja_id=${loja.id}&page=${paginaAtual}&limit=500`;
+          
+          // Adicionar filtro de situação se fornecido
+          if (situacaoId) {
+            urlVendas += `&situacao_id=${encodeURIComponent(situacaoId)}`;
+            console.log('🔍 [BETEL] URL com situação:', urlVendas);
+          }
+          
           const vendasResult = await this.fetchWithRetry<{data: BetelVenda[], meta?: any}>(urlVendas);
           
           if (vendasResult.error) {
@@ -787,21 +800,20 @@ export class BetelTecnologiaService {
         
         todasVendas = [...todasVendas, ...vendasDaLoja];
       }
-      const vendasFiltradas = todasVendas.filter((venda: BetelVenda) => 
-        venda.nome_situacao === "Concretizada" || venda.nome_situacao === "Em andamento"
-      );
-
+      
+      // API já filtra por situação - usar resultados diretamente
+      const vendasFiltradas = todasVendas;
       const totalVendas = vendasFiltradas.length;
       
-      // Calcular o valor total a partir das vendas filtradas
+      console.log('🔍 [BETEL] Total vendas encontradas:', totalVendas);
+      
+      // Calcular o valor total
       const totalValor = parseFloat(vendasFiltradas.reduce((acc: number, venda: BetelVenda) => {
         const valorVenda = parseFloat(venda.valor_total || '0');
         return acc + valorVenda;
       }, 0).toFixed(2));
 
-      let vendasProcessadas = vendasFiltradas.map((venda: BetelVenda, index: number) => {
-        if (index < 3) { // Log apenas das primeiras 3 vendas
-        }
+      let vendasProcessadas = vendasFiltradas.map((venda: BetelVenda) => {
         // Se já tem valor_custo definido, manter
         if (venda.valor_custo) {
           return venda;
@@ -817,26 +829,24 @@ export class BetelTecnologiaService {
               valorCusto += parseFloat(item.valor_custo) * parseFloat(item.quantidade || '1');
               temValorCusto = true;
             }
-            // Se o item não tem valor_custo, não estimamos o valor
           });
         }
         
-        // Calcular desconto real (valor + porcentagem)
+        // Calcular desconto real
         let descontoReal = 0;
         const descontoValor = parseFloat(venda.desconto_valor || '0');
         const descontoPercentual = parseFloat(venda.desconto_porcentagem || '0');
         const valorProdutos = parseFloat(venda.valor_produtos || venda.valor_total || '0');
+        
         if (descontoValor > 0) {
           descontoReal += descontoValor;
         }
         
-        // Desconto em porcentagem
         if (descontoPercentual > 0) {
           const descontoPorcentagem = (valorProdutos * descontoPercentual) / 100;
           descontoReal += descontoPorcentagem;
         }
         
-        // Se não há desconto explícito, calcular pela diferença entre valor_produtos e valor_total
         if (descontoReal === 0 && valorProdutos > 0) {
           const valorTotal = parseFloat(venda.valor_total || '0');
           if (valorProdutos > valorTotal) {
@@ -844,13 +854,11 @@ export class BetelTecnologiaService {
           }
         }
         
-        // Preparar objeto de retorno
         const vendaProcessada = {
           ...venda,
           desconto_valor: descontoReal.toString()
         };
         
-        // Só adicionar valor_custo à venda se temos dados reais
         if (temValorCusto) {
           vendaProcessada.valor_custo = valorCusto.toString();
         }

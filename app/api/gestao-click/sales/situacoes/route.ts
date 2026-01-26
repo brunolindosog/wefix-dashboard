@@ -109,8 +109,51 @@ export async function GET(req: NextRequest) {
     try {
       console.log('[DEBUG] Calling GestaoClickClientService.getSituacoesVendas()');
       // Buscar situações de vendas do Gestão Click
-      const result = await gestaoClickService.getSituacoesVendas();
+      let result = await gestaoClickService.getSituacoesVendas();
       console.log(`[DEBUG] API returned ${result?.data?.length || 0} situações de vendas`);
+      console.log(`[DEBUG] Meta:`, result?.meta);
+      
+      // Se houver mais páginas, buscar todas
+      let allSituacoes = [...(result?.data || [])];
+      const totalRegistros = result?.meta?.total_registros || result?.meta?.total || 0;
+      const limitePorPagina = result?.meta?.registros_por_pagina || result?.meta?.per_page || 20;
+      const totalPaginas = Math.ceil(totalRegistros / limitePorPagina);
+      
+      console.log(`[DEBUG] Total de situações no sistema: ${totalRegistros}`);
+      console.log(`[DEBUG] Total de páginas: ${totalPaginas}`);
+      
+      if (totalPaginas > 1) {
+        console.log(`[DEBUG] Buscando demais páginas (2 a ${totalPaginas})...`);
+        
+        // Buscar páginas restantes (2 em diante)
+        for (let pagina = 2; pagina <= totalPaginas; pagina++) {
+          try {
+            console.log(`[DEBUG] Buscando página ${pagina}/${totalPaginas}...`);
+            const paginaResult = await gestaoClickService.getSituacoesVendasPagina(pagina);
+            if (paginaResult?.data) {
+              allSituacoes = [...allSituacoes, ...paginaResult.data];
+              console.log(`[DEBUG] Página ${pagina} adicionou ${paginaResult.data.length} situações. Total acumulado: ${allSituacoes.length}`);
+            }
+          } catch (pageError) {
+            console.error(`[ERROR] Erro ao buscar página ${pagina}:`, pageError);
+            // Continuar mesmo com erro em uma página específica
+          }
+        }
+        
+        console.log(`[DEBUG] Total de situações carregadas após paginação: ${allSituacoes.length}`);
+        
+        // Atualizar result com todas as situações
+        result = {
+          ...result,
+          data: allSituacoes,
+          meta: {
+            ...result.meta,
+            total: allSituacoes.length,
+            current_page: 1
+          }
+        };
+      }
+      
       return NextResponse.json(result);
     } catch (apiError) {
       console.error('[ERROR] Error in API call to Gestão Click:', apiError);

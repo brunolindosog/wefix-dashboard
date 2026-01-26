@@ -17,7 +17,8 @@ import { DashboardHeader } from "@/app/(auth-routes)/dashboard/_components/Dashb
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/_components/ui/tabs";
 import dynamic from "next/dynamic";
 import { useAuth } from "@/app/_hooks/useAuth";
-import { useGestaoClickSupabase } from "@/app/_hooks/useGestaoClickSupabase";
+import { useVendasEOS } from "@/app/_hooks/useVendasEOS";
+import { VendaIntegrada } from "@/app/_services/gestao-click-supabase";
 import { useMetas } from "@/app/_hooks/useMetas";
 import { createClient } from "@/app/_lib/supabase";
 import { AdminRouteProtection } from "@/app/_components/AdminRouteProtection";
@@ -185,29 +186,30 @@ export default function DashboardVendas() {
     });
   }, []);
 
-  // Hook personalizado para dados do Supabase + Gestão Click
+  // Estado para filtro de situações - padrão: vazio (todas as situações)
+  // Formato: ["venda-1", "os-2", ...]
+  const [situacoesFiltro, setSituacoesFiltro] = useState<string[]>([]);
+
+  // Hook UNIFICADO para Vendas + OS
   const {
     vendas,
-    vendedores,
-    produtos,
+    ordensServico,
+    totalGeral, // ← NOVO: Vendas + OS
+    faturamentoTotal, // ← NOVO: Valores somados
+    ticketMedio, // ← NOVO: Calculado sobre o total geral
     totalVendas,
-    totalValor,
-    ticketMedio,
+    valorVendas,
+    totalOS,
+    valorOS,
+    vendedores,
     loading,
     error,
-    refresh,
-    forceSync,
-    isRealtimeConnected,
-    lastSync,
-    dataSource,
-    isFromCache
-  } = useGestaoClickSupabase({
+    syncInfo
+  } = useVendasEOS({
     dataInicio: dateRange?.from || new Date(),
     dataFim: dateRange?.to || new Date(),
-    userId: userId || '',
-    autoRefresh: false, // DESABILITADO PARA EVITAR TELA BRANCA
-    refreshInterval: 300000, // 5 minutos (quando reativado)
-    forceUpdate: false, // Usar cache otimizado
+    situacoesIds: situacoesFiltro,
+    userId: userId || undefined,
     enabled: !!userId && !authLoading && !!dateRange
   });
   
@@ -239,9 +241,6 @@ export default function DashboardVendas() {
     window.addEventListener('resize', checkIsMobile);
     return () => window.removeEventListener('resize', checkIsMobile);
   }, [activeTab]);
-  
-  // Estado para filtro de situações - padrão: apenas "Concretizada"
-  const [situacoesFiltro, setSituacoesFiltro] = useState<string[]>(["concretizada"]);
   
   // Parâmetros do período anterior - memoizado
   const previousDateParams = useMemo(() => {
@@ -281,8 +280,8 @@ export default function DashboardVendas() {
 
   // Calcular variações percentuais
   const variacoes = useMemo(() => {
-    const variacaoFaturamento = calcularVariacaoPercentual(totalValor, totalValorAnterior);
-    const variacaoVendas = calcularVariacaoPercentual(totalVendas, totalVendasAnterior);
+    const variacaoFaturamento = calcularVariacaoPercentual(faturamentoTotal, totalValorAnterior);
+    const variacaoVendas = calcularVariacaoPercentual(totalGeral, totalVendasAnterior);
     const variacaoTicket = calcularVariacaoPercentual(ticketMedio, ticketMedioAnterior);
     
     return {
@@ -291,50 +290,85 @@ export default function DashboardVendas() {
       ticketMedio: variacaoTicket,
       lucro: undefined // TODO: Implementar cálculo de lucro
     };
-  }, [totalValor, totalValorAnterior, totalVendas, totalVendasAnterior, ticketMedio, ticketMedioAnterior]);
+  }, [faturamentoTotal, totalValorAnterior, totalGeral, totalVendasAnterior, ticketMedio, ticketMedioAnterior]);
 
-  // Mapear vendedores para incluir faturamento
+  // Mapear vendedores para incluir faturamento e garantir estrutura compatível
   const vendedoresMapeados = useMemo(() => {
     return vendedores.map(vendedor => ({
-      ...vendedor,
-      faturamento: vendedor.valor || 0
+      id: vendedor.id,
+      nome: vendedor.nome,
+      faturamento: vendedor.valor || 0,
+      vendas: vendedor.vendas || 0,
+      ticketMedio: vendedor.ticketMedio || 0,
+      lojaNome: vendedor.loja_nome
     }));
   }, [vendedores]);
 
 
-  // Dados do summary calculados
+  // Dados do summary calculados (UNIFICADOS: Vendas + OS)
   const dadosSummary = useMemo(() => {
-    // Cálculos financeiros - otimizados para usar apenas uma iteração
+    console.log('🔍 [CARDS] Recalculando com:', {
+      situacoesFiltro,
+      totalVendas,
+      valorVendas,
+      totalOS,
+      valorOS,
+      faturamentoTotal,
+      totalVendasArray: vendas?.length || 0,
+      totalOSArray: ordensServico?.length || 0
+    });
+    
+    // Cálculos financeiros
     let custoTotal = 0;
     let descontosTotal = 0;
     let fretesTotal = 0;
     
+    // Calcular custos de VENDAS
     if (vendas && Array.isArray(vendas)) {
-      vendas.forEach((venda: VendaItem) => {
-        custoTotal += parseFloat(String(venda.valor_custo || '0'));
-        descontosTotal += parseFloat(String(venda.desconto_valor || '0'));
-        fretesTotal += parseFloat(String(venda.valor_frete || '0'));
+      vendas.forEach((venda: VendaIntegrada) => {
+        if (venda.produtos && Array.isArray(venda.produtos)) {
+          venda.produtos.forEach(produto => {
+            const custoProduto = parseFloat(String(produto.valor_custo || '0')) * produto.quantidade;
+            custoTotal += custoProduto;
+          });
+        }
       });
     }
     
-    // Lucro = Faturamento - Custo - Fretes (descontos removidos)
-    const lucroTotal = totalValor - custoTotal ;
+    // Calcular custos de ORDENS DE SERVIÇO
+    if (ordensServico && Array.isArray(ordensServico)) {
+      ordensServico.forEach((os: any) => {
+        const custoOS = parseFloat(String(os.valor_custo || '0'));
+        const descontoOS = parseFloat(String(os.desconto_valor || '0'));
+        custoTotal += custoOS;
+        descontosTotal += descontoOS;
+      });
+    }
     
-    // Calcular margem de lucro
-    const margemLucro = totalValor > 0 ? (lucroTotal / totalValor) * 100 : 0;
+    // Calcular lucro real: Faturamento - Custo
+    const lucroTotal = faturamentoTotal - custoTotal;
+    const margemLucro = faturamentoTotal > 0 ? (lucroTotal / faturamentoTotal) * 100 : 0;
 
-    return {
-      faturamento: totalValor,
-      vendas: totalVendas,
+    const result = {
+      faturamento: faturamentoTotal,
+      vendas: totalGeral,
       ticketMedio: ticketMedio,
       lucro: lucroTotal,
       custo: custoTotal,
       descontos: descontosTotal,
       fretes: fretesTotal,
       margemLucro: margemLucro,
-      variacoes
+      variacoes,
+      detalhamento: {
+        totalVendas,
+        valorVendas,
+        totalOS,
+        valorOS
+      }
     };
-  }, [totalValor, totalVendas, ticketMedio, vendas, variacoes]);
+    
+    return result;
+  }, [faturamentoTotal, totalGeral, ticketMedio, vendas, ordensServico, variacoes, totalVendas, valorVendas, totalOS, valorOS, situacoesFiltro]);
   
   
   // Abrir modal de detalhes do vendedor
@@ -354,31 +388,29 @@ export default function DashboardVendas() {
     setVendaModalAberto(true);
   }, []);
 
-  // Função para forçar sincronização
+  // Função para forçar atualização (refresh simples por enquanto)
   const handleForceSync = useCallback(async () => {
     try {
-      await forceSync();
+      // Forçar re-fetch alterando o estado de data
+      if (dateRange) {
+        setDateRange({ ...dateRange });
+      }
     } catch (error) {
-      console.error('Erro na sincronização forçada:', error);
+      console.error('Erro na atualização:', error);
     }
-  }, [forceSync]);
+  }, [dateRange]);
 
-  // Função para refresh dos dados com cache otimizado
+  // Função para refresh dos dados
   const handleRefreshData = useCallback(async () => {
     try {
-      await forceSync();
+      await handleForceSync();
     } catch (error) {
       console.error('Erro no refresh:', error);
       throw error; // Re-throw para que o DashboardHeader possa tratar o erro
     }
-  }, [forceSync]);
+  }, [handleForceSync]);
 
-  // Atualizar dados quando o período de datas mudar
-  useEffect(() => {
-    if (dateRange?.from && dateRange?.to) {
-      handleForceSync();
-    }
-  }, [dateRange?.from, dateRange?.to, handleForceSync]);
+  // Não precisa mais do useEffect para atualizar - o hook já faz isso automaticamente
 
   // Renderizar loading (incluindo quando dateRange não está inicializado)
   if (loading || !dateRange) {
@@ -398,7 +430,7 @@ export default function DashboardVendas() {
             <h3 className="text-lg font-semibold text-red-800">Erro ao carregar dados</h3>
             <p className="text-red-600">{error}</p>
             <button 
-              onClick={refresh}
+              onClick={handleRefreshData}
               className="mt-4 rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
             >
               Tentar novamente
@@ -426,13 +458,35 @@ export default function DashboardVendas() {
 
         {/* ===== COMPONENTES TOTALMENTE FUNCIONAIS ===== */}
         
-        {/* Informações do período */}
-        <div className="text-sm text-muted-foreground font-medium">
-          Dados de {dateRange.from && format(dateRange.from, "dd 'de' MMMM", { locale: ptBR })} até {dateRange.to && format(dateRange.to, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+        {/* Informações do período e filtros ativos */}
+        <div className="space-y-2">
+          <div className="text-sm text-muted-foreground font-medium">
+            Dados de {dateRange.from && format(dateRange.from, "dd 'de' MMMM", { locale: ptBR })} até {dateRange.to && format(dateRange.to, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+          </div>
+          
+          {/* Mostrar filtros ativos visualmente */}
           {situacoesFiltro.length > 0 && (
-            <span className="ml-2 text-primary">
-              • Filtrado por {situacoesFiltro.length} situação{situacoesFiltro.length > 1 ? 'ões' : ''}
-            </span>
+            <div className="flex flex-wrap gap-2 items-center">
+              <span className="text-xs font-semibold text-muted-foreground">Filtros ativos:</span>
+              {situacoesFiltro.map(situacaoId => {
+                const tipo = situacaoId.startsWith('venda-') ? '📦 Venda' : '🔧 OS';
+                const id = situacaoId.replace('venda-', '').replace('os-', '');
+                return (
+                  <span 
+                    key={situacaoId}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary border border-primary/20"
+                  >
+                    {tipo} #{id}
+                  </span>
+                );
+              })}
+              <button
+                onClick={() => setSituacoesFiltro([])}
+                className="text-xs text-muted-foreground hover:text-destructive underline"
+              >
+                Limpar filtros
+              </button>
+            </div>
           )}
         </div>
         
@@ -465,8 +519,8 @@ export default function DashboardVendas() {
           <VendedoresChartImproved 
             vendedores={vendedoresMapeados}
             onVendedorClick={handleOpenVendedorDetails}
-            totalVendas={totalVendas}
-            totalValor={totalValor}
+            totalVendas={totalGeral}
+            totalValor={faturamentoTotal}
             ticketMedio={ticketMedio}
             mesSelecionado={dateRange?.from}
           />
@@ -516,8 +570,8 @@ export default function DashboardVendas() {
                   <RankingVendedoresPodium 
                     vendedores={vendedoresMapeados}
                     onVendedorClick={handleOpenVendedorDetails}
-                    totalVendas={totalVendas}
-                    totalValor={totalValor}
+                    totalVendas={totalGeral}
+                    totalValor={faturamentoTotal}
                     ticketMedio={ticketMedio}
                   />
                   
@@ -589,7 +643,7 @@ export default function DashboardVendas() {
             totalFaturamento={dadosSummary.faturamento}
             onVendaClick={abrirDetalhesVenda}
             vendasExternas={vendas}
-            lastSync={lastSync}
+            lastSync={syncInfo.lastSync}
           />
         )}
         

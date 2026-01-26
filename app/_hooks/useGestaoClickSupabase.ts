@@ -5,6 +5,7 @@ interface UseGestaoClickSupabaseProps {
   dataInicio: Date
   dataFim: Date
   userId?: string
+  situacaoId?: string // Filtro de situação
   autoRefresh?: boolean
   refreshInterval?: number
   forceUpdate?: boolean
@@ -39,6 +40,7 @@ export function useGestaoClickSupabase({
   dataInicio,
   dataFim,
   userId,
+  situacaoId,
   autoRefresh = false,
   refreshInterval = 300000, // 5 minutos
   forceUpdate = false,
@@ -96,6 +98,7 @@ export function useGestaoClickSupabase({
         dataInicio,
         dataFim,
         userId,
+        situacaoId, // Passar filtro de situação
         forceUpdate: forceUpdate // Usar o parâmetro passado
       })
 
@@ -183,7 +186,7 @@ export function useGestaoClickSupabase({
       fetchingRef.current = false
       setIsFetching(false)
     }
-  }, [dataInicio, dataFim, userId, forceUpdate])
+  }, [dataInicio, dataFim, userId, situacaoId, forceUpdate])
 
   // Função para configurar tempo real - DESABILITADA TEMPORARIAMENTE
   const setupRealtime = useCallback(() => {
@@ -310,8 +313,8 @@ export function useGestaoClickSupabase({
       clearTimeout(debounceRef.current)
     }
     
-    // Criar chave única para esta requisição
-    const key = `${dataInicio?.toISOString()}-${dataFim?.toISOString()}-${userId}-${forceUpdate}`
+    // Criar chave única para esta requisição - INCLUIR situacaoId
+    const key = `${dataInicio?.toISOString()}-${dataFim?.toISOString()}-${userId}-${situacaoId || 'all'}-${forceUpdate}`
     
     // Verificar se já foi feita uma busca recente com os mesmos parâmetros
     if (lastFetchRef.current === key && !forceUpdate) {
@@ -333,7 +336,7 @@ export function useGestaoClickSupabase({
         clearTimeout(debounceRef.current)
       }
     }
-  }, [dataInicio?.toISOString(), dataFim?.toISOString(), userId, forceUpdate, enabled])
+  }, [dataInicio?.toISOString(), dataFim?.toISOString(), userId, situacaoId, forceUpdate, enabled, fetchData, isFetching])
 
   // Effect para auto-refresh - DESABILITADO TEMPORARIAMENTE PARA EVITAR TELA BRANCA
   useEffect(() => {

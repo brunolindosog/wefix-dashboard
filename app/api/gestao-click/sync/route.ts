@@ -5,7 +5,14 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     
-    const { dataInicio, dataFim, userId } = await request.json();
+    const { dataInicio, dataFim, userId, situacao_id } = await request.json();
+    
+    console.log('🔍 [API SYNC] Request:', {
+      dataInicio,
+      dataFim,
+      userId,
+      situacao_id
+    });
     
     // Validar dados obrigatórios
     if (!userId || userId.trim() === '') {
@@ -26,10 +33,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Buscar vendas
+    // Buscar vendas (com filtro de situação se fornecido)
     const vendasData = await BetelTecnologiaService.buscarVendas({
       dataInicio: new Date(dataInicio),
-      dataFim: new Date(dataFim)
+      dataFim: new Date(dataFim),
+      ...(situacao_id && { situacao_id })
     });
 
     // Buscar vendedores

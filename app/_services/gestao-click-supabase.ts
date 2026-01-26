@@ -60,6 +60,7 @@ export class GestaoClickSupabaseService {
     dataFim: Date
     userId: string
     forceUpdate?: boolean
+    situacaoId?: string
   }): Promise<{
     vendas: VendaIntegrada[]
     totalVendas: number
@@ -74,62 +75,41 @@ export class GestaoClickSupabaseService {
   }> {
     try {
 
-      // Verificar cache em memória primeiro - ESTRATÉGIA OTIMIZADA
-      const cacheKey = `sync-${params.userId}-${params.dataInicio.toISOString()}-${params.dataFim.toISOString()}-${params.forceUpdate}`
-      const cachedRequest = this.requestCache.get(cacheKey)
-      
-      // Para tabs críticas (Formas de Pagamento, Origem, Canal), sempre buscar dados frescos
-      const shouldForceRefresh = params.forceUpdate || 
-        (cachedRequest && (Date.now() - cachedRequest.timestamp) > this.FORCE_REFRESH_INTERVAL)
-      
-      if (cachedRequest && !shouldForceRefresh) {
-        const now = Date.now()
-        if (now - cachedRequest.timestamp < this.CACHE_TTL) {
-          return {
-            ...cachedRequest.data,
-            syncInfo: {
-              ...cachedRequest.data.syncInfo,
-              source: 'gestao-click-direct' as const,
-              cacheHit: true
-            }
-          }
-        } else {
-          // Cache expirado, remover
-          this.requestCache.delete(cacheKey)
-        }
-      }
-
-      // 1. Verificar cache no Supabase (APENAS se não for refresh forçado)
-      if (!shouldForceRefresh) {
-        const cachedData = await this.buscarCacheVendas(params)
-        if (cachedData) {
-          return {
-            ...cachedData,
-            syncInfo: {
-              lastSync: cachedData.timestamp || new Date().toISOString(),
-              source: 'supabase-cache' as const,
-              cacheHit: true
-            }
-          }
-        }
-      }
+      // ⚠️ CACHE DESABILITADO TEMPORARIAMENTE PARA DEBUG
+      console.log('🚨 [DEBUG] CACHE DESABILITADO - Buscando dados direto da API');
+      console.log('🚨 [DEBUG] Params:', {
+        dataInicio: params.dataInicio.toISOString(),
+        dataFim: params.dataFim.toISOString(),
+        situacaoId: params.situacaoId,
+        userId: params.userId
+      });
 
       // 2. Buscar dados do Gestão Click via API route
-      
-      // Usar URL absoluta para evitar problemas de roteamento
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL || 'http://localhost:3000'
       const apiUrl = `${baseUrl}/api/gestao-click/sync`
+      
+      console.log('🚨 [DEBUG] Chamando API:', apiUrl);
+      
+      const requestBody: any = {
+        dataInicio: params.dataInicio.toISOString(),
+        dataFim: params.dataFim.toISOString(),
+        userId: params.userId
+      }
+      
+      // Adicionar situacao_id se fornecido
+      if (params.situacaoId) {
+        requestBody.situacao_id = params.situacaoId;
+        console.log('🚨 [DEBUG] Situacao ID adicionado:', params.situacaoId);
+      }
+      
+      console.log('🚨 [DEBUG] Request body:', requestBody);
       
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          dataInicio: params.dataInicio.toISOString(),
-          dataFim: params.dataFim.toISOString(),
-          userId: params.userId
-        })
+        body: JSON.stringify(requestBody)
       });
 
       if (!response.ok) {
@@ -138,6 +118,12 @@ export class GestaoClickSupabaseService {
       }
 
       const gestaoClickData = await response.json();
+
+      console.log('🚨 [DEBUG] Resposta da API:', {
+        totalVendas: gestaoClickData.totalVendas,
+        vendasLength: gestaoClickData.vendas?.length || 0,
+        erro: gestaoClickData.erro
+      });
 
       if (gestaoClickData.erro) {
         throw new Error(`Erro ao buscar dados do Gestão Click: ${gestaoClickData.erro}`);
@@ -148,32 +134,24 @@ export class GestaoClickSupabaseService {
         gestaoClickData.vendas,
         params.userId
       )
+      
+      console.log('🚨 [DEBUG] Vendas integradas:', vendasIntegradas.length);
 
       const vendedoresIntegrados = await this.transformarVendedoresGestaoClick(
         gestaoClickData.vendedores || [],
         params.userId
       )
 
-      // 4. SINCRONIZAÇÃO COM SUPABASE DESABILITADA TEMPORARIAMENTE
-      // Buscando dados diretamente do Gestão Click sem armazenar no Supabase
-      // await this.sincronizarVendasComSupabase(vendasIntegradas)
-      // await this.sincronizarVendedoresComSupabase(vendedoresIntegrados)
-
-      // 5. Calcular métricas
-      const totalVendas = gestaoClickData.totalVendas
-      const totalValor = gestaoClickData.totalValor
+      // Calcular métricas com base nos dados reais
+      const totalVendas = vendasIntegradas.length
+      const totalValor = vendasIntegradas.reduce((sum, venda) => sum + (venda.valor_total || 0), 0)
       const ticketMedio = totalVendas > 0 ? totalValor / totalVendas : 0
-
-      // 6. Salvar no cache do Supabase (apenas se não for forceUpdate)
-      if (!shouldForceRefresh) {
-        await this.salvarCacheVendas(params, {
-          vendas: vendasIntegradas,
-          totalVendas,
-          totalValor,
-          vendedores: vendedoresIntegrados,
-          produtosMaisVendidos: gestaoClickData.produtos || []
-        })
-      }
+      
+      console.log('🚨 [DEBUG] Métricas finais:', {
+        totalVendas,
+        totalValor,
+        ticketMedio
+      });
 
       const result = {
         vendas: vendasIntegradas,
@@ -183,21 +161,9 @@ export class GestaoClickSupabaseService {
         produtosMaisVendidos: gestaoClickData.produtos || [],
         syncInfo: {
           lastSync: new Date().toISOString(),
-          source: 'gestao-click-direct' as const, // Indicando dados diretos sem Supabase
+          source: 'gestao-click-direct' as const,
           cacheHit: false
         }
-      }
-
-      // Salvar no cache em memória para evitar chamadas duplicadas (sempre salvar)
-      this.requestCache.set(cacheKey, {
-        timestamp: Date.now(),
-        data: result
-      })
-      
-      // Limpar cache antigo se necessário
-      if (this.requestCache.size > 10) {
-        const oldestKey = Array.from(this.requestCache.keys())[0]
-        this.requestCache.delete(oldestKey)
       }
 
       return result
@@ -290,9 +256,14 @@ export class GestaoClickSupabaseService {
     userId: string;
     dataInicio: Date;
     dataFim: Date;
+    situacaoId?: string;
   }): Promise<any> {
     try {
-      const cacheKey = `vendas-cache-${params.userId}-${format(params.dataInicio, 'yyyy-MM-dd')}-${format(params.dataFim, 'yyyy-MM-dd')}`
+      // Incluir situacaoId na chave de cache para cachear filtros separadamente
+      const situacaoSuffix = params.situacaoId ? `-situacao-${params.situacaoId}` : '';
+      const cacheKey = `vendas-cache-${params.userId}-${format(params.dataInicio, 'yyyy-MM-dd')}-${format(params.dataFim, 'yyyy-MM-dd')}${situacaoSuffix}`
+      
+      console.log('[DEBUG] Buscando cache com chave:', cacheKey);
       
       // Buscar cache no Supabase
       const { data: cacheData, error } = await this.supabase
@@ -324,9 +295,14 @@ export class GestaoClickSupabaseService {
     userId: string;
     dataInicio: Date;
     dataFim: Date;
+    situacaoId?: string;
   }, data: any): Promise<void> {
     try {
-      const cacheKey = `vendas-cache-${params.userId}-${format(params.dataInicio, 'yyyy-MM-dd')}-${format(params.dataFim, 'yyyy-MM-dd')}`
+      // Incluir situacaoId na chave de cache para cachear filtros separadamente
+      const situacaoSuffix = params.situacaoId ? `-situacao-${params.situacaoId}` : '';
+      const cacheKey = `vendas-cache-${params.userId}-${format(params.dataInicio, 'yyyy-MM-dd')}-${format(params.dataFim, 'yyyy-MM-dd')}${situacaoSuffix}`
+      
+      console.log('[DEBUG] Salvando cache com chave:', cacheKey);
       
       const { error } = await this.supabase
         .from('vendas_cache')
