@@ -65,11 +65,18 @@ export function DateRangeSelector({ dateRange: externalDateRange, onDateRangeCha
   const getDisplayText = () => {
     if (!dateRange?.from) return "Selecionar período";
     
-    // Verificar se é o mês atual (do dia 1 até hoje)
-    const isCurrentMonth = 
+    // Verificar se é o mês até hoje (do dia 1 até hoje)
+    const isMonthUntilToday = 
       dateRange.from.getTime() === new Date(today.getFullYear(), today.getMonth(), 1).getTime() && 
       dateRange.to?.getTime() === today.getTime();
-    if (isCurrentMonth) return "Mês Atual (até hoje)";
+    if (isMonthUntilToday) return "Mês até Hoje";
+    
+    // Verificar se é o mês atual completo (do dia 1 até o último dia)
+    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+    const isCurrentMonthComplete = 
+      dateRange.from.getTime() === new Date(today.getFullYear(), today.getMonth(), 1).getTime() && 
+      dateRange.to?.getTime() === lastDayOfMonth.getTime();
+    if (isCurrentMonthComplete) return "Mês Atual (completo)";
     
     // Verificar se é o mês anterior
     const lastMonth = subMonths(today, 1);
@@ -91,7 +98,7 @@ export function DateRangeSelector({ dateRange: externalDateRange, onDateRangeCha
   // Opções rápidas de período
   const periodPresets = [
     { 
-      name: "Mês Atual (até hoje)", 
+      name: "Mês até Hoje", 
       handler: () => {
         const range = { 
           from: new Date(currentYear, currentMonth, 1),
@@ -102,7 +109,7 @@ export function DateRangeSelector({ dateRange: externalDateRange, onDateRangeCha
       }
     },
     { 
-      name: "Mês Completo", 
+      name: "Mês Atual (completo)", 
       handler: () => {
         const range = { 
           from: new Date(currentYear, currentMonth, 1, 0, 0, 0, 0),

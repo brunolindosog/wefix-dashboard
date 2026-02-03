@@ -30,7 +30,7 @@ export class GestaoClickBaseService {
   constructor(config?: GestaoClickBaseConfig) {
     this.apiKey = config?.apiKey || process.env.GESTAO_CLICK_ACCESS_TOKEN || '';
     this.secretToken = config?.secretToken || process.env.GESTAO_CLICK_SECRET_ACCESS_TOKEN;
-    this.apiUrl = config?.apiUrl || process.env.GESTAO_CLICK_API_URL || 'https://api.beteltecnologia.com';
+    this.apiUrl = config?.apiUrl || process.env.GESTAO_CLICK_API_URL || 'https://api.gestaoclick.com';
     this.userId = config?.userId || 'system';
     this.timeout = config?.timeout || 30000;
     this.retryAttempts = config?.retryAttempts || 3;

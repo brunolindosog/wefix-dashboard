@@ -1276,6 +1276,27 @@ a, button, .interactive {
   border-radius: 10px;
 }
 
+/* Estilos para date picker de gráficos */
+.rdp-day_today {
+  background-color: transparent !important;
+  border: none !important;
+  font-weight: normal !important;
+}
+
+.rdp-day[data-inicio="true"] {
+  background-color: rgb(59 130 246) !important;
+  color: white !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+}
+
+.rdp-day[data-fim="true"] {
+  background-color: rgb(34 197 94) !important;
+  color: white !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+}
+
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #a1a1a1;
 }

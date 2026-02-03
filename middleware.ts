@@ -164,14 +164,15 @@ export async function middleware(request: NextRequest) {
 
   // Se não está autenticado e está tentando acessar área protegida
   const isDashboardRoute = pathname.startsWith("/dashboard");
+  const isGraficosRoute = pathname.startsWith("/graficos");
   const isAdminRoute = pathname.startsWith("/admin");
   
-  if (!user && (isDashboardRoute || isAdminRoute)) {
+  if (!user && (isDashboardRoute || isGraficosRoute || isAdminRoute)) {
     return NextResponse.redirect(getSafeRedirectUrl(request.url, "/auth"));
   }
 
   // Se está autenticado e NÃO está em rota de auth, verificar role
-  if (user && !isAuthRoute && (isDashboardRoute || isAdminRoute || pathname === "/")) {
+  if (user && !isAuthRoute && (isDashboardRoute || isGraficosRoute || isAdminRoute || pathname === "/")) {
     try {
       // Buscar role do usuário na tabela users
       const { data: userData, error } = await supabase
@@ -195,12 +196,17 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard/vendas"));
       }
 
-      // Redirecionar /dashboard para dashboard apropriado
+      // PERMITIR ACESSO DIRETO A /dashboard E /graficos SEM REDIRECIONAMENTO
+      // Essas rotas são páginas limpas para integração com Gestão Click
       if (pathname === "/dashboard" || pathname === "/dashboard/") {
-        if (userRole === 'vendedor') {
-          return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard-vendedores"));
-        }
-        return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard/vendas"));
+        // Permitir acesso direto sem redirecionamento
+        return NextResponse.next();
+      }
+
+      // PERMITIR ACESSO DIRETO A /graficos SEM REDIRECIONAMENTO
+      if (pathname === "/graficos" || pathname === "/graficos/") {
+        // Permitir acesso direto sem redirecionamento
+        return NextResponse.next();
       }
 
       // Proteção de rotas admin
@@ -212,9 +218,11 @@ export async function middleware(request: NextRequest) {
       }
 
       // Vendedores podem acessar suas rotas específicas
+      // Mas permitir acesso a /graficos e /dashboard (rotas limpas)
       if (userRole === 'vendedor' && 
           !pathname.startsWith('/dashboard-vendedores') && 
           !pathname.startsWith('/dashboard') &&
+          !pathname.startsWith('/graficos') &&
           !pathname.startsWith('/api')) {
         return NextResponse.redirect(getSafeRedirectUrl(request.url, "/dashboard-vendedores"));
       }

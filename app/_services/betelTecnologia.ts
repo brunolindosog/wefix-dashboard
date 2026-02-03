@@ -110,7 +110,7 @@ export interface VendedoresResponse {
 export class BetelTecnologiaService {
   // Config padrão - lendo dinamicamente para garantir que as variáveis estejam carregadas
   private static get API_URL() {
-    return process.env.GESTAO_CLICK_API_URL || 'https://api.beteltecnologia.com';
+    return process.env.GESTAO_CLICK_API_URL || 'https://api.gestaoclick.com';
   }
   
   private static get ACCESS_TOKEN() {
@@ -154,7 +154,7 @@ export class BetelTecnologiaService {
     }
 
     // Verificar se a URL da API está configurada corretamente
-    if (!this.API_URL || this.API_URL === 'https://api.beteltecnologia.com') {
+    if (!this.API_URL || this.API_URL === 'https://api.gestaoclick.com') {
     }
 
     if (!this.ACCESS_TOKEN) {

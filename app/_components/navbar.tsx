@@ -85,7 +85,7 @@ export function Navbar() {
       {/* Dashboard Vendas - apenas para admin */}
       {permissions.canAccessVendas && (
         <Link 
-          href="/dashboard/vendas" 
+          href="/graficos" 
           className={cn(
             "flex items-center gap-2 px-3 py-2 text-sm rounded-xl hover:bg-accent hover:text-accent-foreground transition-all duration-200 ios26-link",
             isVendasActive && "bg-secondary/50 font-medium"
@@ -125,7 +125,7 @@ export function Navbar() {
       {/* Dashboard Metas - apenas para admin */}
       {permissions.canAccessMetas && (
         <Link 
-          href="/dashboard/metas" 
+          href="/graficos/metas" 
           className={cn(
             "flex items-center gap-2 px-3 py-2 text-sm rounded-xl hover:bg-accent hover:text-accent-foreground transition-all duration-200 ios26-link",
             isMetasActive && "bg-secondary/50 font-medium"

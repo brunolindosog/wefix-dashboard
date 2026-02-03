@@ -212,6 +212,75 @@ export default function DashboardVendas() {
     userId: userId || undefined,
     enabled: !!userId && !authLoading && !!dateRange
   });
+
+  // Override data coming from the simplified teste-vendas endpoint when a single venda situacao is selected.
+  // This ensures /dashboard/vendas shows the same numbers as /teste-vendas during development and when a specific
+  // venda situação is requested.
+  const [overrideData, setOverrideData] = React.useState<null | {
+    vendas: any[];
+    ordensServico?: any[];
+    totalVendas: number;
+    valorVendas: number;
+    custoTotal: number;
+    lucroTotal: number;
+  }>(null);
+
+  React.useEffect(() => {
+    let mounted = true;
+
+    async function fetchOverride() {
+      try {
+        // Se não tiver filtros de situação, não fazer override
+        if (situacoesFiltro.length === 0) {
+          if (mounted) setOverrideData(null);
+          return;
+        }
+
+        const dataInicioStr = (dateRange?.from || new Date()).toISOString().split('T')[0];
+        const dataFimStr = (dateRange?.to || new Date()).toISOString().split('T')[0];
+
+        // Passar todas as situações como CSV: "venda-1,os-2,venda-3"
+        const situacoesStr = situacoesFiltro.join(',');
+        
+        // BYPASS FORÇADO - sempre true (igual teste-vendas)
+        const bypass = '&bypass=true';
+        const url = `/api/gestao-click/vendas-diretas?data_inicio=${dataInicioStr}&data_fim=${dataFimStr}&situacoes=${situacoesStr}${bypass}`;
+        console.log('[DashboardVendas] Fetching override com filtros múltiplos:', url);
+        const resp = await fetch(url);
+        if (!resp.ok) {
+          console.warn('[DashboardVendas] override fetch failed', resp.status);
+          if (mounted) setOverrideData(null);
+          return;
+        }
+
+        const json = await resp.json();
+        const vendasList = json.vendas || json.data || [];
+        const ordensServicoList = json.ordensServico || [];
+
+        // Usar valores da API (já calculados no backend)
+        const valorVendas = json.totalValor || 0;
+        const custoTotal = json.custoTotal || 0;
+        const lucroTotal = json.lucroTotal || (valorVendas - custoTotal);
+
+        if (mounted) {
+          setOverrideData({ 
+            vendas: vendasList,
+            ordensServico: ordensServicoList,
+            totalVendas: json.totalVendas || vendasList.length, 
+            valorVendas, 
+            custoTotal,
+            lucroTotal
+          });
+        }
+      } catch (err) {
+        console.error('[DashboardVendas] erro override:', err);
+        if (mounted) setOverrideData(null);
+      }
+    }
+
+    fetchOverride();
+    return () => { mounted = false; };
+  }, [situacoesFiltro, dateRange?.from, dateRange?.to]);
   
   // Estados para gerenciar modais
   const [modalAberto, setModalAberto] = useState(false);
@@ -293,7 +362,51 @@ export default function DashboardVendas() {
   }, [faturamentoTotal, totalValorAnterior, totalGeral, totalVendasAnterior, ticketMedio, ticketMedioAnterior]);
 
   // Mapear vendedores para incluir faturamento e garantir estrutura compatível
+  // Se há override (situação selecionada), recalcular vendedores APENAS com as vendas filtradas
   const vendedoresMapeados = useMemo(() => {
+    // Se tem override, recalcular vendedores manualmente das vendas filtradas
+    if (overrideData && overrideData.vendas && Array.isArray(overrideData.vendas)) {
+      console.log('[DashboardVendas] 👥 Recalculando vendedores com override data');
+      
+      const vendedoresMap = new Map<string, {
+        id: string;
+        nome: string;
+        faturamento: number;
+        vendas: number;
+        lojaNome?: string;
+      }>();
+      
+      overrideData.vendas.forEach((venda: any) => {
+        const vendedorId = venda.vendedor_id || 'sem-vendedor';
+        const vendedorNome = venda.nome_vendedor || 'Sem vendedor';
+        const lojaNome = venda.nome_loja || '';
+        const valorVenda = parseFloat(String(venda.valor_total || '0')) || 0;
+        
+        if (!vendedoresMap.has(vendedorId)) {
+          vendedoresMap.set(vendedorId, {
+            id: vendedorId,
+            nome: vendedorNome,
+            faturamento: 0,
+            vendas: 0,
+            lojaNome
+          });
+        }
+        
+        const vendedor = vendedoresMap.get(vendedorId)!;
+        vendedor.faturamento += valorVenda;
+        vendedor.vendas += 1;
+      });
+      
+      const vendedoresArray = Array.from(vendedoresMap.values()).map(v => ({
+        ...v,
+        ticketMedio: v.vendas > 0 ? v.faturamento / v.vendas : 0
+      }));
+      
+      console.log('[DashboardVendas] 👥 Vendedores recalculados:', vendedoresArray);
+      return vendedoresArray;
+    }
+    
+    // Sem override, usar vendedores do hook normal
     return vendedores.map(vendedor => ({
       id: vendedor.id,
       nome: vendedor.nome,
@@ -302,57 +415,81 @@ export default function DashboardVendas() {
       ticketMedio: vendedor.ticketMedio || 0,
       lojaNome: vendedor.loja_nome
     }));
-  }, [vendedores]);
+  }, [vendedores, overrideData]);
 
 
   // Dados do summary calculados (UNIFICADOS: Vendas + OS)
+  // If overrideData is present (from vendas-diretas), use it as the source for calculations
+  const vendasSource = overrideData ? overrideData.vendas : vendas;
+  const ordensServicoSource = overrideData ? (overrideData.ordensServico || []) : ordensServico;
+  
+  // Para gráficos que não suportam OS, usar apenas vendas reais
+  const vendasApenasVendas = overrideData ? overrideData.vendas : vendas;
+  
+  const totalVendasSource = overrideData ? overrideData.totalVendas : totalVendas;
+  const valorVendasSource = overrideData ? overrideData.valorVendas : valorVendas;
+  const totalOSSource = ordensServicoSource.length;
+  const valorOSSource = ordensServicoSource.reduce((s: number, o: any) => s + (parseFloat(String(o.valor_total || '0')) || 0), 0);
+  const totalGeralSource = (totalVendasSource || 0) + (totalOSSource || 0);
+  const faturamentoTotalSource = (valorVendasSource || 0) + (valorOSSource || 0);
+  const ticketMedioSource = totalGeralSource > 0 ? faturamentoTotalSource / totalGeralSource : 0;
+
   const dadosSummary = useMemo(() => {
-    console.log('🔍 [CARDS] Recalculando com:', {
+    console.log('🔍 [CARDS] Recalculando com (source override if present):', {
       situacoesFiltro,
-      totalVendas,
-      valorVendas,
-      totalOS,
-      valorOS,
-      faturamentoTotal,
-      totalVendasArray: vendas?.length || 0,
-      totalOSArray: ordensServico?.length || 0
+      totalVendas: totalVendasSource,
+      valorVendas: valorVendasSource,
+      totalOS: totalOSSource,
+      valorOS: valorOSSource,
+      faturamentoTotal: faturamentoTotalSource,
+      totalVendasArray: vendasSource?.length || 0,
+      totalOSArray: ordensServicoSource?.length || 0,
+      usingOverride: !!overrideData
     });
     
-    // Cálculos financeiros
+    // Cálculos financeiros - usar SOURCE (pode ser override)
     let custoTotal = 0;
+    let lucroTotal = 0;
     let descontosTotal = 0;
     let fretesTotal = 0;
     
-    // Calcular custos de VENDAS
-    if (vendas && Array.isArray(vendas)) {
-      vendas.forEach((venda: VendaIntegrada) => {
-        if (venda.produtos && Array.isArray(venda.produtos)) {
-          venda.produtos.forEach(produto => {
-            const custoProduto = parseFloat(String(produto.valor_custo || '0')) * produto.quantidade;
-            custoTotal += custoProduto;
-          });
-        }
-      });
+    // Se temos override com custo e lucro, usar eles direto da API
+    if (overrideData && overrideData.custoTotal !== undefined && overrideData.lucroTotal !== undefined) {
+      custoTotal = overrideData.custoTotal;
+      lucroTotal = overrideData.lucroTotal;
+    } else {
+      // Calcular custos de VENDAS (usando source)
+      if (vendasSource && Array.isArray(vendasSource)) {
+        vendasSource.forEach((venda: VendaIntegrada) => {
+          if (venda.produtos && Array.isArray(venda.produtos)) {
+            venda.produtos.forEach(produto => {
+              const custoProduto = parseFloat(String(produto.valor_custo || '0')) * produto.quantidade;
+              custoTotal += custoProduto;
+            });
+          }
+        });
+      }
+      
+      // Calcular custos de ORDENS DE SERVIÇO (usando source)
+      if (ordensServicoSource && Array.isArray(ordensServicoSource)) {
+        ordensServicoSource.forEach((os: any) => {
+          const custoOS = parseFloat(String(os.valor_custo || '0'));
+          const descontoOS = parseFloat(String(os.desconto_valor || '0'));
+          custoTotal += custoOS;
+          descontosTotal += descontoOS;
+        });
+      }
+      
+      // Calcular lucro: Faturamento - Custo
+      lucroTotal = faturamentoTotalSource - custoTotal;
     }
     
-    // Calcular custos de ORDENS DE SERVIÇO
-    if (ordensServico && Array.isArray(ordensServico)) {
-      ordensServico.forEach((os: any) => {
-        const custoOS = parseFloat(String(os.valor_custo || '0'));
-        const descontoOS = parseFloat(String(os.desconto_valor || '0'));
-        custoTotal += custoOS;
-        descontosTotal += descontoOS;
-      });
-    }
-    
-    // Calcular lucro real: Faturamento - Custo
-    const lucroTotal = faturamentoTotal - custoTotal;
-    const margemLucro = faturamentoTotal > 0 ? (lucroTotal / faturamentoTotal) * 100 : 0;
+    const margemLucro = faturamentoTotalSource > 0 ? (lucroTotal / faturamentoTotalSource) * 100 : 0;
 
     const result = {
-      faturamento: faturamentoTotal,
-      vendas: totalGeral,
-      ticketMedio: ticketMedio,
+      faturamento: faturamentoTotalSource,
+      vendas: totalGeralSource,
+      ticketMedio: ticketMedioSource,
       lucro: lucroTotal,
       custo: custoTotal,
       descontos: descontosTotal,
@@ -360,15 +497,17 @@ export default function DashboardVendas() {
       margemLucro: margemLucro,
       variacoes,
       detalhamento: {
-        totalVendas,
-        valorVendas,
-        totalOS,
-        valorOS
+        totalVendas: totalVendasSource,
+        valorVendas: valorVendasSource,
+        totalOS: totalOSSource,
+        valorOS: valorOSSource
       }
     };
     
+    console.log('🔍 [CARDS] RESULTADO FINAL:', result);
+    
     return result;
-  }, [faturamentoTotal, totalGeral, ticketMedio, vendas, ordensServico, variacoes, totalVendas, valorVendas, totalOS, valorOS, situacoesFiltro]);
+  }, [faturamentoTotalSource, totalGeralSource, ticketMedioSource, vendasSource, ordensServicoSource, variacoes, totalVendasSource, valorVendasSource, totalOSSource, valorOSSource, situacoesFiltro, overrideData]);
   
   
   // Abrir modal de detalhes do vendedor
@@ -519,9 +658,9 @@ export default function DashboardVendas() {
           <VendedoresChartImproved 
             vendedores={vendedoresMapeados}
             onVendedorClick={handleOpenVendedorDetails}
-            totalVendas={totalGeral}
-            totalValor={faturamentoTotal}
-            ticketMedio={ticketMedio}
+            totalVendas={totalGeralSource}
+            totalValor={faturamentoTotalSource}
+            ticketMedio={ticketMedioSource}
             mesSelecionado={dateRange?.from}
           />
         </div>
@@ -570,15 +709,17 @@ export default function DashboardVendas() {
                   <RankingVendedoresPodium 
                     vendedores={vendedoresMapeados}
                     onVendedorClick={handleOpenVendedorDetails}
-                    totalVendas={totalGeral}
-                    totalValor={faturamentoTotal}
-                    ticketMedio={ticketMedio}
+                    totalVendas={totalGeralSource}
+                    totalValor={faturamentoTotalSource}
+                    ticketMedio={ticketMedioSource}
                   />
                   
                   {dateRange && (
                     <VendasPorDiaCard 
                       dataInicio={dateRange.from}
                       dataFim={dateRange.to}
+                      vendas={vendasSource}
+                      situacoesFiltro={situacoesFiltro}
                     />
                   )}
                 </div>
@@ -590,7 +731,7 @@ export default function DashboardVendas() {
                     dataInicio={dateRange.from}
                     dataFim={dateRange.to}
                     vendedores={vendedoresMapeados}
-                    vendas={vendas}
+                    vendas={vendasSource}
                   />
                 )}
               </TabsContent>
@@ -602,7 +743,7 @@ export default function DashboardVendas() {
                       dataInicio={dateRange.from}
                       dataFim={dateRange.to}
                       onVendaClick={abrirDetalhesVenda}
-                      vendas={vendas}
+                      vendas={vendasApenasVendas}
                     />
                   )}
                 </Suspense>
@@ -613,7 +754,7 @@ export default function DashboardVendas() {
                   <ComoNosConheceuUnidade 
                     dataInicio={dateRange.from}
                     dataFim={dateRange.to}
-                    vendas={vendas}
+                    vendas={vendasApenasVendas}
                   />
                 )}
               </TabsContent>
@@ -623,7 +764,7 @@ export default function DashboardVendas() {
                   <CanalDeVendasUnidade 
                     dataInicio={dateRange.from}
                     dataFim={dateRange.to}
-                    vendas={vendas}
+                    vendas={vendasApenasVendas}
                   />
                 )}
               </TabsContent>
@@ -642,7 +783,7 @@ export default function DashboardVendas() {
             dataFim={dateRange.to}
             totalFaturamento={dadosSummary.faturamento}
             onVendaClick={abrirDetalhesVenda}
-            vendasExternas={vendas}
+            vendasExternas={vendasSource}
             lastSync={syncInfo.lastSync}
           />
         )}

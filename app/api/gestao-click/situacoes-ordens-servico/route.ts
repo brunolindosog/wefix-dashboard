@@ -3,7 +3,7 @@ import { GestaoClickSituacaoOrdemServico, GestaoClickResponse } from '@/app/_typ
 
 export const dynamic = 'force-dynamic';
 
-const GESTAO_CLICK_API_URL = process.env.GESTAO_CLICK_API_URL || 'https://api.beteltecnologia.com';
+const GESTAO_CLICK_API_URL = process.env.GESTAO_CLICK_API_URL || 'https://api.gestaoclick.com';
 const GESTAO_CLICK_ACCESS_TOKEN = process.env.GESTAO_CLICK_ACCESS_TOKEN || '';
 const GESTAO_CLICK_SECRET_ACCESS_TOKEN = process.env.GESTAO_CLICK_SECRET_ACCESS_TOKEN || '';
 

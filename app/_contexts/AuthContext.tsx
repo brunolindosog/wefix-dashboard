@@ -56,6 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Rotas que precisam de autenticação (auth-routes)
   const isProtectedRoute = useMemo(() => 
     pathname?.startsWith('/dashboard') || 
+    pathname?.startsWith('/graficos') ||
     pathname?.startsWith('/gestao-click') ||
     pathname?.startsWith('/goals') ||
     pathname?.startsWith('/cash-flow') ||
@@ -81,6 +82,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Memoizada para evitar recriação a cada render
   const hasAccessTo = useCallback((route: string): boolean => {
     if (!isAuthenticated) return false;
+    
+    // Rotas que sempre têm acesso (páginas limpas para integração)
+    if (route === '/graficos' || route.startsWith('/graficos/')) {
+      return true;
+    }
+    if (route === '/dashboard' || route === '/dashboard/') {
+      return true;
+    }
     
     // Administrador tem acesso a tudo - verificar PRIMEIRO
     // Usar permissions?.isAdmin diretamente para evitar problemas de timing
@@ -184,8 +193,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
 
+    // Rotas que não devem ser redirecionadas automaticamente
+    const routesWithoutRedirect = ['/graficos', '/dashboard', '/dashboard/'];
+    const isRouteWithoutRedirect = pathname && routesWithoutRedirect.some(route => 
+      pathname === route || pathname.startsWith(route + '/')
+    );
+
     // Verificar se usuário tem acesso à rota atual baseado em permissões RBAC
     if (isAuthenticated && isProtectedRoute && pathname) {
+      // NÃO redirecionar rotas específicas que devem ser acessíveis sem redirecionamento
+      if (isRouteWithoutRedirect) {
+        redirectingRef.current = false;
+        return;
+      }
+
       const userIsAdmin = permissions?.isAdmin || false;
       if (userIsAdmin) {
         redirectingRef.current = false; // Resetar flag se necessário
@@ -208,6 +229,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           return;
         }
         
+        // NÃO redirecionar se for uma rota que não deve ser redirecionada
+        if (isRouteWithoutRedirect) {
+          redirectingRef.current = false;
+          return;
+        }
         
         redirectingRef.current = true;
         if (isVendor) {

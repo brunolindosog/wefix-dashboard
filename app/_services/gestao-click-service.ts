@@ -192,7 +192,7 @@ export class GestaoClickService {
   constructor(config: GestaoClickConfig) {
     this.apiKey = config.apiKey;
     this.secretToken = config.secretToken;
-    this.apiUrl = config.apiUrl || 'https://api.beteltecnologia.com';
+    this.apiUrl = config.apiUrl || 'https://api.gestaoclick.com';
     this.userId = config.userId;
     this.empresa = config.empresa;
     this._lastSettingsError = false;

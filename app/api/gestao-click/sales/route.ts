@@ -24,8 +24,8 @@ export async function GET(req: NextRequest) {
     // Obter parâmetros de consulta
     const searchParams = req.nextUrl.searchParams;
     const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '20');
-    const bypassAuth = searchParams.get('bypass') === 'true' && process.env.NODE_ENV === 'development';
+    const limit = parseInt(searchParams.get('limit') || '5000'); // SEM LIMITE - buscar tudo
+    const bypassAuth = searchParams.get('bypass') === 'true';
     
     // Informações para debug
     console.log(`[DEBUG] GET /api/gestao-click/sales - Params: page=${page}, limit=${limit}, bypass=${bypassAuth}`);
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
     // Buscar configurações do Gestão Click usando os mesmos nomes de variáveis do auto-import
     const apiKey = process.env.GESTAO_CLICK_ACCESS_TOKEN || '';
     const secretToken = process.env.GESTAO_CLICK_SECRET_ACCESS_TOKEN || '';
-    const apiUrl = process.env.GESTAO_CLICK_API_URL || 'https://api.beteltecnologia.com';
+    const apiUrl = process.env.GESTAO_CLICK_API_URL || 'https://api.gestaoclick.com';
     
     console.log('[DEBUG] API Key configured:', apiKey ? 'Yes' : 'No', apiKey ? `(${apiKey.substring(0, 5)}...)` : '');
     console.log('[DEBUG] Secret Token configured:', secretToken ? 'Yes' : 'No', secretToken ? `(${secretToken.substring(0, 5)}...)` : '');

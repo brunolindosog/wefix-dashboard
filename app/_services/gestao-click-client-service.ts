@@ -606,7 +606,7 @@ export class GestaoClickClientService {
   async getVendas(
     filtros: GestaoClickVendaFiltros = {},
     page: number = 1,
-    limit: number = 20
+    limit: number = 5000 // SEM LIMITE - buscar tudo
   ): Promise<GestaoClickResponse<GestaoClickVenda>> {
     try {
       const logOptions: LogOptions = {

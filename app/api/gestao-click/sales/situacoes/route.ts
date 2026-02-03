@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
     // Buscar configurações do Gestão Click usando os mesmos nomes de variáveis do auto-import
     const apiKey = process.env.GESTAO_CLICK_ACCESS_TOKEN || '';
     const secretToken = process.env.GESTAO_CLICK_SECRET_ACCESS_TOKEN || '';
-    const apiUrl = process.env.GESTAO_CLICK_API_URL || 'https://api.beteltecnologia.com';
+    const apiUrl = process.env.GESTAO_CLICK_API_URL || 'https://api.gestaoclick.com';
     
     console.log('[DEBUG] API Key configured:', apiKey ? 'Yes' : 'No', apiKey ? `(${apiKey.substring(0, 5)}...)` : '');
     console.log('[DEBUG] Secret Token configured:', secretToken ? 'Yes' : 'No', secretToken ? `(${secretToken.substring(0, 5)}...)` : '');
