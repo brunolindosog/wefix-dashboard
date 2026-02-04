@@ -273,7 +273,6 @@ export default function KommoDashboardPage() {
       {selectedPipelineId && (
         <LeadFilters 
           onFiltersChange={handleFiltersChange}
-          users={data.leads_by_user?.map(u => ({ id: u.user_id, name: u.user_name })) || []}
         />
       )}
 

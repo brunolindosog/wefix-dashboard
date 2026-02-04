@@ -438,6 +438,7 @@ export default function GraficosPage() {
           nome: func.nome,
           faturamentoVendas,  // Faturamento como VENDEDOR (apenas vendas)
           faturamentoOS,      // Faturamento como TÉCNICO (apenas OS)
+          faturamentoTotal: (faturamentoVendas || 0) + (faturamentoOS || 0),  // Total combinado com proteção
           totalVendas: vendasFuncionario.length,
           totalOS: osFuncionario.length,
         };
@@ -454,7 +455,7 @@ export default function GraficosPage() {
           const nomeNorm = normalize(func.nome);
           return nomesPermitidos.some((n) => nomeNorm.includes(n));
         })
-        .sort((a: any, b: any) => b.faturamentoVendas - a.faturamentoVendas);
+        .sort((a: any, b: any) => b.faturamentoTotal - a.faturamentoTotal); // Ordena por faturamento TOTAL (vendas + OS)
 
       // Gráfico de TÉCNICOS: ordena por faturamento de OS (mantém todos)
       const tecnicos = funcionariosComFaturamento
@@ -948,15 +949,15 @@ export default function GraficosPage() {
                   <CardHeader>
                     <CardTitle>Vendedores</CardTitle>
                     <CardDescription>
-                      Faturamento por vendedor (Meta: R$ 10.000,00 por vendedor)
+                      Faturamento total por vendedor - Vendas + OS (Meta: R$ 10.000,00 por vendedor)
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       {funcionarios.vendedores.map((vendedor: any) => {
                         const metaVendedor = 10000;
-                        const percentual = Math.min((vendedor.faturamentoVendas / metaVendedor) * 100, 100);
-                        const falta = Math.max(0, metaVendedor - vendedor.faturamentoVendas);
+                        const percentual = Math.min((vendedor.faturamentoTotal / metaVendedor) * 100, 100);
+                        const falta = Math.max(0, metaVendedor - vendedor.faturamentoTotal);
                         
                         return (
                           <div key={vendedor.id} className="space-y-2">
@@ -964,7 +965,7 @@ export default function GraficosPage() {
                               <div className="flex-1">
                                 <p className="font-semibold text-sm">{vendedor.nome}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {vendedor.totalVendas} venda(s)
+                                  {vendedor.totalVendas} venda(s) + {vendedor.totalOS} OS
                                 </p>
                               </div>
                               <div className="text-right">
@@ -972,17 +973,31 @@ export default function GraficosPage() {
                                   {new Intl.NumberFormat('pt-BR', {
                                     style: 'currency',
                                     currency: 'BRL'
-                                  }).format(vendedor.faturamentoVendas)}
+                                  }).format(vendedor.faturamentoTotal)}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  Vendas: {new Intl.NumberFormat('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL',
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0,
+                                  }).format(vendedor.faturamentoVendas)} | 
+                                  OS: {new Intl.NumberFormat('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL',
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0,
+                                  }).format(vendedor.faturamentoOS)}
                                 </p>
                                 <p className={cn(
                                   "text-xs font-medium",
-                                  vendedor.faturamentoVendas >= metaVendedor ? "text-green-600" : "text-orange-600"
+                                  vendedor.faturamentoTotal >= metaVendedor ? "text-green-600" : "text-orange-600"
                                 )}>
-                                  {vendedor.faturamentoVendas >= metaVendedor 
+                                  {vendedor.faturamentoTotal >= metaVendedor 
                                     ? `+${new Intl.NumberFormat('pt-BR', {
                                         style: 'currency',
                                         currency: 'BRL'
-                                      }).format(vendedor.faturamentoVendas - metaVendedor)}`
+                                      }).format(vendedor.faturamentoTotal - metaVendedor)}`
                                     : `Faltam ${new Intl.NumberFormat('pt-BR', {
                                         style: 'currency',
                                         currency: 'BRL'
@@ -995,7 +1010,7 @@ export default function GraficosPage() {
                               <div
                                 className={cn(
                                   "absolute inset-y-0 left-0 rounded-full transition-all duration-500 flex items-center justify-end pr-2",
-                                  vendedor.faturamentoVendas >= metaVendedor 
+                                  vendedor.faturamentoTotal >= metaVendedor 
                                     ? "bg-gradient-to-r from-green-500 to-green-600" 
                                     : "bg-gradient-to-r from-blue-500 to-blue-600"
                                 )}

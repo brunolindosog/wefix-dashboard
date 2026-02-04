@@ -8,6 +8,7 @@ import {
   ResponsiveContainer,
   Cell,
   Legend,
+  LabelList,
 } from 'recharts';
 import { formatCurrency } from '@/app/_utils/format';
 
@@ -21,9 +22,29 @@ interface SalesFunnelChartProps {
   }>;
 }
 
+// Cores padrão caso o status não tenha cor definida
+const DEFAULT_COLORS = [
+  '#3b82f6', // blue
+  '#10b981', // green
+  '#f59e0b', // amber
+  '#ef4444', // red
+  '#8b5cf6', // purple
+  '#ec4899', // pink
+  '#06b6d4', // cyan
+  '#84cc16', // lime
+];
+
 export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
   // Ordenar por count (do maior para o menor) para criar efeito de funil
   const sortedData = [...data].sort((a, b) => b.count - a.count);
+
+  // Garantir que cada item tenha uma cor válida
+  const dataWithColors = sortedData.map((item, index) => ({
+    ...item,
+    displayColor: item.status_color && item.status_color !== '#000000' 
+      ? item.status_color 
+      : DEFAULT_COLORS[index % DEFAULT_COLORS.length],
+  }));
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
@@ -63,9 +84,9 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
 
       <ResponsiveContainer width="100%" height={400}>
         <BarChart
-          data={sortedData}
+          data={dataWithColors}
           layout="vertical"
-          margin={{ top: 5, right: 30, left: 120, bottom: 5 }}
+          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
           <XAxis type="number" stroke="#6b7280" />
@@ -73,7 +94,9 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
             type="category" 
             dataKey="status_name" 
             stroke="#6b7280"
-            width={110}
+            width={200}
+            style={{ fontSize: '13px', fontWeight: '500' }}
+            tick={{ fill: '#374151' }}
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend />
@@ -82,9 +105,14 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
             name="Quantidade de Leads"
             radius={[0, 8, 8, 0]}
           >
-            {sortedData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.status_color} />
+            {dataWithColors.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.displayColor} />
             ))}
+            <LabelList 
+              dataKey="count" 
+              position="right" 
+              style={{ fill: '#111827', fontSize: '13px', fontWeight: 'bold' }}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

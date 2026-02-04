@@ -4,21 +4,11 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/app/_components/ui/card";
 import { Button } from "@/app/_components/ui/button";
 import { Label } from "@/app/_components/ui/label";
-import { Calendar } from "@/app/_components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/app/_components/ui/popover";
-import { CalendarIcon, Filter, X } from "lucide-react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { Filter, X } from "lucide-react";
 import { KommoLeadFilters } from "@/app/_types/kommo";
-import { cn } from "@/app/lib/utils";
 
 interface LeadFiltersProps {
   onFiltersChange: (filters: KommoLeadFilters) => void;
-  users?: Array<{ id: number; name: string }>;
 }
 
 interface CustomFieldOption {
@@ -27,17 +17,48 @@ interface CustomFieldOption {
   sort: number;
 }
 
-export function LeadFilters({ onFiltersChange, users = [] }: LeadFiltersProps) {
+interface KommoUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
   const [responsibleUserId, setResponsibleUserId] = useState<string>("");
   const [dispositivo, setDispositivo] = useState("");
   const [servico, setServico] = useState("");
-  const [dateFrom, setDateFrom] = useState<Date>();
-  const [dateTo, setDateTo] = useState<Date>();
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
   
   // Opções de dispositivos e serviços
   const [dispositivos, setDispositivos] = useState<CustomFieldOption[]>([]);
   const [servicos, setServicos] = useState<CustomFieldOption[]>([]);
+  const [users, setUsers] = useState<KommoUser[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+
+  // Buscar consultores (custom field) do Kommo
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        console.log('🔍 [LeadFilters] Buscando consultores...');
+        const response = await fetch('/api/kommo/consultores');
+        if (response.ok) {
+          const data = await response.json();
+          console.log(`✅ [LeadFilters] ${data.consultores?.length || 0} consultores carregados:`, data.consultores);
+          setUsers(data.consultores || []);
+        } else {
+          console.error('❌ [LeadFilters] Erro ao buscar consultores:', response.status);
+        }
+      } catch (error) {
+        console.error('❌ [LeadFilters] Erro ao buscar consultores:', error);
+      } finally {
+        setLoadingUsers(false);
+      }
+    }
+
+    fetchUsers();
+  }, []);
 
   // Buscar opções de campos customizados
   useEffect(() => {
@@ -84,15 +105,16 @@ export function LeadFilters({ onFiltersChange, users = [] }: LeadFiltersProps) {
     if (dateFrom || dateTo) {
       filters.created_at = {};
       if (dateFrom) {
-        filters.created_at.from = Math.floor(dateFrom.getTime() / 1000);
+        const fromDate = new Date(dateFrom + 'T00:00:00');
+        filters.created_at.from = Math.floor(fromDate.getTime() / 1000);
       }
       if (dateTo) {
-        const endOfDay = new Date(dateTo);
-        endOfDay.setHours(23, 59, 59, 999);
-        filters.created_at.to = Math.floor(endOfDay.getTime() / 1000);
+        const toDate = new Date(dateTo + 'T23:59:59');
+        filters.created_at.to = Math.floor(toDate.getTime() / 1000);
       }
     }
 
+    console.log('🎯 [LeadFilters] Filtros aplicados:', filters);
     onFiltersChange(filters);
   };
 
@@ -100,8 +122,8 @@ export function LeadFilters({ onFiltersChange, users = [] }: LeadFiltersProps) {
     setResponsibleUserId("");
     setDispositivo("");
     setServico("");
-    setDateFrom(undefined);
-    setDateTo(undefined);
+    setDateFrom("");
+    setDateTo("");
     onFiltersChange({});
   };
 
@@ -134,24 +156,25 @@ export function LeadFilters({ onFiltersChange, users = [] }: LeadFiltersProps) {
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Consultor - Select Nativo */}
-          {users.length > 0 && (
-            <div className="space-y-2">
-              <Label htmlFor="consultor">Consultor ({users.length} opções)</Label>
-              <select
-                id="consultor"
-                value={responsibleUserId}
-                onChange={(e) => setResponsibleUserId(e.target.value)}
-                className="w-full h-10 px-3 py-2 text-sm rounded-md border border-input bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <option value="">Todos os consultores</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id.toString()}>
-                    {user.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="consultor">
+              Consultor {!loadingUsers && `(${users.length} opções)`}
+            </Label>
+            <select
+              id="consultor"
+              value={responsibleUserId}
+              onChange={(e) => setResponsibleUserId(e.target.value)}
+              disabled={loadingUsers}
+              className="w-full h-10 px-3 py-2 text-sm rounded-md border border-input bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <option value="">{loadingUsers ? "Carregando..." : "Todos os consultores"}</option>
+              {users.map((user) => (
+                <option key={user.id} value={user.id.toString()}>
+                  {user.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {/* Dispositivo - Select Nativo */}
           <div className="space-y-2">
@@ -197,69 +220,27 @@ export function LeadFilters({ onFiltersChange, users = [] }: LeadFiltersProps) {
 
           {/* Data de Criação - De */}
           <div className="space-y-2">
-            <Label>Data de Criação - De</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    "w-full justify-start text-left font-normal",
-                    !dateFrom && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {dateFrom ? (
-                    format(dateFrom, "PPP", { locale: ptBR })
-                  ) : (
-                    <span>Selecione uma data</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={dateFrom}
-                  onSelect={setDateFrom}
-                  initialFocus
-                  locale={ptBR}
-                />
-              </PopoverContent>
-            </Popover>
+            <Label htmlFor="dateFrom">Data de Criação - De</Label>
+            <input
+              id="dateFrom"
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="w-full h-10 px-3 py-2 text-sm rounded-md border border-input bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            />
           </div>
 
           {/* Data de Criação - Até */}
           <div className="space-y-2">
-            <Label>Data de Criação - Até</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className={cn(
-                    "w-full justify-start text-left font-normal",
-                    !dateTo && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {dateTo ? (
-                    format(dateTo, "PPP", { locale: ptBR })
-                  ) : (
-                    <span>Selecione uma data</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={dateTo}
-                  onSelect={setDateTo}
-                  initialFocus
-                  locale={ptBR}
-                  disabled={(date) =>
-                    dateFrom ? date < dateFrom : false
-                  }
-                />
-              </PopoverContent>
-            </Popover>
+            <Label htmlFor="dateTo">Data de Criação - Até</Label>
+            <input
+              id="dateTo"
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              min={dateFrom}
+              className="w-full h-10 px-3 py-2 text-sm rounded-md border border-input bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            />
           </div>
 
           {/* Botão Aplicar */}

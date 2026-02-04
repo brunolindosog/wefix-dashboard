@@ -9,15 +9,25 @@ interface PodiumVendedoresChartProps {
 }
 
 export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedoresChartProps) {
-  // Pegar os 3 melhores vendedores por faturamento de vendas
+  // Pegar os 3 melhores vendedores por faturamento TOTAL (vendas + OS)
   const top3Vendedores = useMemo(() => {
     if (!funcionarios || !Array.isArray(funcionarios)) return [];
     
     return funcionarios
-      .filter((f: any) => f.faturamentoVendas > 0)
-      .sort((a: any, b: any) => b.faturamentoVendas - a.faturamentoVendas)
+      .filter((f: any) => {
+        const total = (f.faturamentoTotal || 0);
+        return total > 0 && !isNaN(total);
+      })
+      .sort((a: any, b: any) => {
+        const totalA = (a.faturamentoTotal || 0);
+        const totalB = (b.faturamentoTotal || 0);
+        return totalB - totalA;
+      })
       .slice(0, 3);
   }, [funcionarios]);
+
+  console.log('🏆 [PodiumVendedores] Funcionários recebidos:', funcionarios?.length);
+  console.log('🏆 [PodiumVendedores] Top 3:', top3Vendedores);
 
   if (top3Vendedores.length === 0) {
     return null;
@@ -40,7 +50,7 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
           Pódio de Vendedores
         </CardTitle>
         <CardDescription>
-          Top 3 vendedores por faturamento
+          Top 3 vendedores por faturamento total (Vendas + OS)
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -57,10 +67,10 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
                 {new Intl.NumberFormat('pt-BR', { 
                   style: 'currency', 
                   currency: 'BRL' 
-                }).format(top3Vendedores[1].faturamentoVendas)}
+                }).format(top3Vendedores[1].faturamentoTotal || 0)}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {top3Vendedores[1].totalVendas} venda(s)
+                {top3Vendedores[1].totalVendas || 0} venda(s) + {top3Vendedores[1].totalOS || 0} OS
               </div>
             </div>
           )}
@@ -77,10 +87,10 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
                 {new Intl.NumberFormat('pt-BR', { 
                   style: 'currency', 
                   currency: 'BRL' 
-                }).format(top3Vendedores[0].faturamentoVendas)}
+                }).format(top3Vendedores[0].faturamentoTotal || 0)}
               </div>
               <div className="text-xs text-yellow-700 dark:text-yellow-400 mt-2 font-semibold">
-                {top3Vendedores[0].totalVendas} venda(s)
+                {top3Vendedores[0].totalVendas || 0} venda(s) + {top3Vendedores[0].totalOS || 0} OS
               </div>
             </div>
           )}
@@ -97,10 +107,10 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
                 {new Intl.NumberFormat('pt-BR', { 
                   style: 'currency', 
                   currency: 'BRL' 
-                }).format(top3Vendedores[2].faturamentoVendas)}
+                }).format(top3Vendedores[2].faturamentoTotal || 0)}
               </div>
               <div className="text-xs text-orange-600 dark:text-orange-500 mt-1">
-                {top3Vendedores[2].totalVendas} venda(s)
+                {top3Vendedores[2].totalVendas || 0} venda(s) + {top3Vendedores[2].totalOS || 0} OS
               </div>
             </div>
           )}

@@ -115,16 +115,48 @@ export async function GET(request: NextRequest) {
 
     console.log(`✅ [KOMMO FILTERED METRICS] Total de leads filtrados: ${allLeads.length}`);
 
+    // Buscar informações do pipeline para pegar nomes e cores dos status
+    let pipelineStatuses: any = {};
+    if (pipelineId) {
+      try {
+        const pipelineResponse = await fetch(`${KOMMO_API_URL}/leads/pipelines/${pipelineId}`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${KOMMO_ACCESS_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        
+        if (pipelineResponse.ok) {
+          const pipelineData = await pipelineResponse.json();
+          const statuses = pipelineData._embedded?.statuses || [];
+          pipelineStatuses = statuses.reduce((acc: any, status: any) => {
+            acc[status.id] = {
+              name: status.name,
+              color: status.color,
+            };
+            return acc;
+          }, {});
+          console.log(`📋 [KOMMO FILTERED METRICS] ${statuses.length} status do pipeline carregados`);
+        }
+      } catch (err) {
+        console.error('⚠️ [KOMMO FILTERED METRICS] Erro ao buscar pipeline:', err);
+      }
+    }
+
     // Calcular métricas baseadas nos leads filtrados
     const totalLeads = allLeads.length;
     const totalValue = allLeads.reduce((sum, lead) => sum + (lead.price || 0), 0);
     
-    // Leads por status
+    // Leads por status (com nome e cor)
     const leadsByStatus = allLeads.reduce((acc: any, lead) => {
       const statusId = lead.status_id;
       if (!acc[statusId]) {
+        const statusInfo = pipelineStatuses[statusId] || {};
         acc[statusId] = {
           status_id: statusId,
+          status_name: statusInfo.name || `Status ${statusId}`,
+          status_color: statusInfo.color || '#3b82f6',
           count: 0,
           total_value: 0,
         };
