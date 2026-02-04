@@ -1,0 +1,186 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+const KOMMO_API_URL = process.env.KOMMO_API_URL || 'https://wethreeslz.kommo.com/api/v4';
+const KOMMO_ACCESS_TOKEN = process.env.KOMMO_ACCESS_TOKEN || '';
+
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const pipelineId = searchParams.get('pipeline_id');
+    const responsibleUserId = searchParams.get('responsible_user_id');
+    const dispositivo = searchParams.get('dispositivo');
+    const servico = searchParams.get('servico');
+    const createdFrom = searchParams.get('created_from');
+    const createdTo = searchParams.get('created_to');
+    
+    console.log('📊 [KOMMO FILTERED METRICS] Buscando métricas filtradas...', { 
+      pipelineId, 
+      responsibleUserId,
+      dispositivo,
+      servico,
+      createdFrom,
+      createdTo
+    });
+
+    // Buscar leads filtrados
+    const leadsParams = new URLSearchParams({
+      limit: '250',
+      with: 'contacts,custom_fields_values',
+    });
+
+    if (pipelineId) {
+      leadsParams.append('filter[pipeline_id]', pipelineId);
+    }
+
+    if (responsibleUserId) {
+      leadsParams.append('filter[responsible_user_id]', responsibleUserId);
+    }
+
+    if (createdFrom) {
+      leadsParams.append('filter[created_at][from]', createdFrom);
+    }
+    if (createdTo) {
+      leadsParams.append('filter[created_at][to]', createdTo);
+    }
+
+    let allLeads: any[] = [];
+    let page = 1;
+    let hasMore = true;
+
+    // Buscar todas as páginas de leads
+    while (hasMore && page <= 10) {
+      leadsParams.set('page', page.toString());
+
+      const response = await fetch(`${KOMMO_API_URL}/leads?${leadsParams.toString()}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${KOMMO_ACCESS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[KOMMO FILTERED METRICS] Erro na resposta:', errorText);
+        throw new Error(`API Error: ${response.status} - ${errorText}`);
+      }
+
+      const data = await response.json();
+      const leads = data._embedded?.leads || [];
+      
+      allLeads = allLeads.concat(leads);
+      
+      if (data._links?.next) {
+        page++;
+      } else {
+        hasMore = false;
+      }
+    }
+
+    // Filtrar por campos customizados (dispositivo e serviço)
+    if (dispositivo || servico) {
+      allLeads = allLeads.filter(lead => {
+        const customFields = lead.custom_fields_values || [];
+        
+        if (dispositivo) {
+          const dispositivoField = customFields.find((cf: any) => 
+            cf.field_name?.toLowerCase().includes('dispositivo') ||
+            cf.field_code?.toLowerCase().includes('dispositivo')
+          );
+          if (!dispositivoField || !dispositivoField.values?.some((v: any) => 
+            v.value?.toLowerCase() === dispositivo.toLowerCase()
+          )) {
+            return false;
+          }
+        }
+
+        if (servico) {
+          const servicoField = customFields.find((cf: any) => 
+            cf.field_name?.toLowerCase().includes('serviço') ||
+            cf.field_name?.toLowerCase().includes('servico') ||
+            cf.field_code?.toLowerCase().includes('servico')
+          );
+          if (!servicoField || !servicoField.values?.some((v: any) => 
+            v.value?.toLowerCase() === servico.toLowerCase()
+          )) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+    }
+
+    console.log(`✅ [KOMMO FILTERED METRICS] Total de leads filtrados: ${allLeads.length}`);
+
+    // Calcular métricas baseadas nos leads filtrados
+    const totalLeads = allLeads.length;
+    const totalValue = allLeads.reduce((sum, lead) => sum + (lead.price || 0), 0);
+    
+    // Leads por status
+    const leadsByStatus = allLeads.reduce((acc: any, lead) => {
+      const statusId = lead.status_id;
+      if (!acc[statusId]) {
+        acc[statusId] = {
+          status_id: statusId,
+          count: 0,
+          total_value: 0,
+        };
+      }
+      acc[statusId].count++;
+      acc[statusId].total_value += lead.price || 0;
+      return acc;
+    }, {});
+
+    // Leads por usuário
+    const leadsByUser = allLeads.reduce((acc: any, lead) => {
+      const userId = lead.responsible_user_id;
+      if (!acc[userId]) {
+        acc[userId] = {
+          user_id: userId,
+          count: 0,
+          total_value: 0,
+        };
+      }
+      acc[userId].count++;
+      acc[userId].total_value += lead.price || 0;
+      return acc;
+    }, {});
+
+    // Leads ganhos e perdidos
+    const wonLeads = allLeads.filter(lead => lead.status_id === 142).length;
+    const lostLeads = allLeads.filter(lead => lead.status_id === 143).length;
+
+    // Taxa de conversão
+    const conversionRate = totalLeads > 0 ? (wonLeads / totalLeads) * 100 : 0;
+
+    const metrics = {
+      total_leads: totalLeads,
+      total_value: totalValue,
+      leads_by_status: Object.values(leadsByStatus),
+      leads_by_user: Object.values(leadsByUser),
+      won_leads: wonLeads,
+      lost_leads: lostLeads,
+      conversion_rate: conversionRate,
+      filters_applied: {
+        pipeline_id: pipelineId,
+        responsible_user_id: responsibleUserId,
+        dispositivo,
+        servico,
+        created_from: createdFrom,
+        created_to: createdTo,
+      },
+      leads: allLeads, // Retornar leads para outras análises
+    };
+
+    return NextResponse.json(metrics);
+  } catch (error: any) {
+    console.error('❌ [KOMMO FILTERED METRICS] Erro:', error);
+    return NextResponse.json(
+      { error: error.message || 'Erro ao buscar métricas filtradas' },
+      { status: 500 }
+    );
+  }
+}

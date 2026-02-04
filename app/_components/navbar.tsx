@@ -14,7 +14,8 @@ import {
   Target,
   Menu,
   X,
-  Shield
+  Shield,
+  Headphones
 } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { usePathname } from "next/navigation";
@@ -78,6 +79,7 @@ export function Navbar() {
   const isMetasActive = pathname?.includes('/dashboard/metas');
   const isDashboardVendedoresActive = pathname?.includes('/dashboard-vendedores');
   const isDashboardCeoActive = pathname?.includes('/dashboard-ceo');
+  const isDashboardKommoActive = pathname?.includes('/dashboard-crm');
   const isRBACActive = pathname?.includes('/dashboard/admin/rbac');
   
   const MenuLinks = () => (
@@ -179,6 +181,26 @@ export function Navbar() {
             <Star className="h-4 w-4 text-red-600 dark:text-red-400" />
           </div>
           <span>Dashboard CEO</span>
+        </Link>
+      )}
+      
+      {/* Dashboard Kommo CRM - apenas para admin */}
+      {permissions.isAdmin && (
+        <Link 
+          href="/dashboard-crm" 
+          className={cn(
+            "flex items-center gap-2 px-3 py-2 text-sm rounded-xl hover:bg-accent hover:text-accent-foreground transition-all duration-200 ios26-link",
+            isDashboardKommoActive && "bg-secondary/50 font-medium"
+          )}
+          onClick={() => {
+            setMenuOpen(false);
+            setMobileMenuOpen(false);
+          }}
+        >
+          <div className="p-1.5 bg-gradient-to-br from-purple-100 to-indigo-100 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-lg">
+            <Headphones className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+          </div>
+          <span>Dashboard Kommo CRM</span>
         </Link>
       )}
       

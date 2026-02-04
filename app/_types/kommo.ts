@@ -218,6 +218,12 @@ export interface KommoDashboardMetrics {
     count: number;
     percentage: number;
   }>;
+  
+  // Métricas Adicionais (opcionais)
+  task_metrics?: KommoTaskMetrics;
+  activity_feed?: KommoActivityFeed;
+  client_segmentation?: KommoClientSegmentation;
+  lead_origin?: KommoLeadOrigin;
 }
 
 // ============================================
@@ -231,3 +237,89 @@ export interface KommoApiError {
   detail: string;
   validation_errors?: Record<string, string>[];
 }
+
+// ============================================
+// TIPOS DE MÉTRICAS ESTENDIDAS
+// ============================================
+
+export interface KommoTaskMetrics {
+  total_tasks: number;
+  overdue_tasks: number;
+  completed_today: number;
+  pending_today: number;
+  tasks_by_user: Array<{
+    user_id: number;
+    user_name: string;
+    total: number;
+    overdue: number;
+    completed: number;
+    completion_rate: number;
+  }>;
+  overdue_tasks_list: Array<{
+    id: number;
+    text: string;
+    entity_type: string;
+    entity_id: number;
+    responsible_user_name: string;
+    complete_till: Date;
+    days_overdue: number;
+  }>;
+}
+
+export interface KommoClientSegmentation {
+  active: number; // 0-90 dias
+  warm: number; // 90-180 dias
+  inactive: number; // 180+ dias
+  by_tag: Array<{
+    tag_name: string;
+    tag_color: string;
+    count: number;
+    percentage: number;
+  }>;
+}
+
+export interface KommoLeadOrigin {
+  total_with_tracking: number;
+  by_source: Array<{
+    source: string; // utm_source
+    medium: string; // utm_medium
+    campaign: string; // utm_campaign
+    count: number;
+    total_value: number;
+    conversion_rate: number;
+  }>;
+}
+
+export interface KommoActivityFeed {
+  recent_messages: number;
+  missed_calls: number;
+  links_followed: number;
+  activities: Array<{
+    id: string;
+    type: string;
+    type_label: string;
+    entity_type: string;
+    entity_id: number;
+    created_at: Date;
+    created_by_name: string;
+    description: string;
+  }>;
+}
+
+// ============================================
+// FILTROS DE LEADS
+// ============================================
+
+export interface KommoLeadFilters {
+  pipeline_id?: number;
+  responsible_user_id?: number;
+  custom_fields?: {
+    dispositivo?: string;
+    servico?: string;
+  };
+  created_at?: {
+    from?: number; // Unix timestamp
+    to?: number; // Unix timestamp
+  };
+}
+

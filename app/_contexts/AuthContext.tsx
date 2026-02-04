@@ -90,6 +90,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (route === '/dashboard' || route === '/dashboard/') {
       return true;
     }
+    if (route === '/dashboard-crm' || route.startsWith('/dashboard-crm/')) {
+      return true;
+    }
     
     // Administrador tem acesso a tudo - verificar PRIMEIRO
     // Usar permissions?.isAdmin diretamente para evitar problemas de timing
@@ -194,7 +197,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     // Rotas que não devem ser redirecionadas automaticamente
-    const routesWithoutRedirect = ['/graficos', '/dashboard', '/dashboard/'];
+    const routesWithoutRedirect = ['/graficos', '/dashboard', '/dashboard/', '/dashboard-crm'];
     const isRouteWithoutRedirect = pathname && routesWithoutRedirect.some(route => 
       pathname === route || pathname.startsWith(route + '/')
     );

@@ -37,6 +37,8 @@ import ProdutosOSChart from "@/app/_components/graficos/ProdutosOSChart";
 import ServicosOSChart from "@/app/_components/graficos/ServicosOSChart";
 import RankingClientesChart from "@/app/_components/graficos/RankingClientesChart";
 import UltimosClientesChart from "@/app/_components/graficos/UltimosClientesChart";
+import PodiumVendedoresChart from "@/app/_components/graficos/PodiumVendedoresChart";
+import PodiumTecnicosChart from "@/app/_components/graficos/PodiumTecnicosChart";
 
 interface SituacaoVenda {
   id: string;
@@ -1114,6 +1116,16 @@ export default function GraficosPage() {
 
                   {/* Gráfico de Últimos Clientes */}
                   <UltimosClientesChart vendas={vendasFiltradas} os={osFiltradas} />
+
+                  {/* Pódio de Vendedores */}
+                  {funcionarios && funcionarios.vendedores.length > 0 && (
+                    <PodiumVendedoresChart funcionarios={funcionarios.vendedores} />
+                  )}
+
+                  {/* Pódio de Técnicos */}
+                  {funcionarios && funcionarios.tecnicos.length > 0 && (
+                    <PodiumTecnicosChart funcionarios={funcionarios.tecnicos} />
+                  )}
                 </>
               )}
 

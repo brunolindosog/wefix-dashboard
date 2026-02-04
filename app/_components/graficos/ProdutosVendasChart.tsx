@@ -97,6 +97,9 @@ export default function ProdutosVendasChart({ vendas }: ProdutosVendasChartProps
     ? 'quantidade' 
     : visualizacao;
 
+  // Altura dinâmica: 50px por item, mínimo 300px, máximo 1200px
+  const alturaGrafico = Math.min(Math.max(dadosProdutos.length * 50, 300), 1200);
+
   return (
     <Card>
       <CardHeader>
@@ -138,7 +141,7 @@ export default function ProdutosVendasChart({ vendas }: ProdutosVendasChartProps
       <CardContent>
         <div className="space-y-6">
           {/* Gráfico */}
-          <div className="h-[600px]">
+          <div style={{ height: `${alturaGrafico}px` }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={dadosProdutos}

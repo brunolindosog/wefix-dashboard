@@ -284,6 +284,63 @@ export class KommoService {
   }
 
   /**
+   * Busca todas as tasks (tarefas)
+   */
+  static async getTasks(): Promise<any[]> {
+    return this.retryWithBackoff(async () => {
+      const response = await fetch(`${KOMMO_API_URL}/tasks?limit=250`, {
+        headers: this.headers,
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        await this.handleApiError(response);
+      }
+
+      const data: any = await response.json();
+      return data._embedded?.tasks || [];
+    });
+  }
+
+  /**
+   * Busca events recentes (últimas 100 atividades)
+   */
+  static async getEvents(): Promise<any[]> {
+    return this.retryWithBackoff(async () => {
+      const response = await fetch(`${KOMMO_API_URL}/events?limit=100`, {
+        headers: this.headers,
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        await this.handleApiError(response);
+      }
+
+      const data: any = await response.json();
+      return data._embedded?.events || [];
+    });
+  }
+
+  /**
+   * Busca todos os contatos
+   */
+  static async getContacts(): Promise<any[]> {
+    return this.retryWithBackoff(async () => {
+      const response = await fetch(`${KOMMO_API_URL}/contacts?limit=250&with=leads`, {
+        headers: this.headers,
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        await this.handleApiError(response);
+      }
+
+      const data: any = await response.json();
+      return data._embedded?.contacts || [];
+    });
+  }
+
+  /**
    * Calcula métricas do dashboard
    */
   static calculateDashboardMetrics(processedLeads: ProcessedLead[]): KommoDashboardMetrics {
@@ -407,23 +464,272 @@ export class KommoService {
   }
 
   /**
+   * Processa tasks e retorna métricas
+   */
+  static async calculateTaskMetrics(tasks: any[], users: KommoUser[]) {
+    const userMap = new Map(users.map(u => [u.id, u.name]));
+    const now = Date.now() / 1000; // Unix timestamp em segundos
+    const todayStart = new Date().setHours(0, 0, 0, 0) / 1000;
+    const todayEnd = new Date().setHours(23, 59, 59, 999) / 1000;
+
+    const tasksByUser = new Map<number, { total: number; overdue: number; completed: number }>();
+    const overdueTasksList: any[] = [];
+
+    let totalTasks = 0;
+    let overdueTasksCount = 0;
+    let completedToday = 0;
+    let pendingToday = 0;
+
+    tasks.forEach((task: any) => {
+      totalTasks++;
+      
+      const isCompleted = task.is_completed;
+      const isOverdue = !isCompleted && task.complete_till && task.complete_till < now;
+      const isDueToday = task.complete_till >= todayStart && task.complete_till <= todayEnd;
+      const wasCompletedToday = isCompleted && task.updated_at >= todayStart && task.updated_at <= todayEnd;
+
+      if (isOverdue) {
+        overdueTasksCount++;
+        const daysOverdue = Math.floor((now - task.complete_till) / 86400);
+        overdueTasksList.push({
+          id: task.id,
+          text: task.text || 'Sem descrição',
+          entity_type: task.entity_type || 'lead',
+          entity_id: task.entity_id,
+          responsible_user_name: userMap.get(task.responsible_user_id) || 'Desconhecido',
+          complete_till: new Date(task.complete_till * 1000),
+          days_overdue: daysOverdue,
+        });
+      }
+
+      if (wasCompletedToday) completedToday++;
+      if (!isCompleted && isDueToday) pendingToday++;
+
+      // Agrupar por usuário
+      if (!tasksByUser.has(task.responsible_user_id)) {
+        tasksByUser.set(task.responsible_user_id, { total: 0, overdue: 0, completed: 0 });
+      }
+      const userStats = tasksByUser.get(task.responsible_user_id)!;
+      userStats.total++;
+      if (isOverdue) userStats.overdue++;
+      if (isCompleted) userStats.completed++;
+    });
+
+    return {
+      total_tasks: totalTasks,
+      overdue_tasks: overdueTasksCount,
+      completed_today: completedToday,
+      pending_today: pendingToday,
+      tasks_by_user: Array.from(tasksByUser.entries()).map(([user_id, stats]) => ({
+        user_id,
+        user_name: userMap.get(user_id) || 'Desconhecido',
+        total: stats.total,
+        overdue: stats.overdue,
+        completed: stats.completed,
+        completion_rate: stats.total > 0 ? (stats.completed / stats.total) * 100 : 0,
+      })),
+      overdue_tasks_list: overdueTasksList.sort((a, b) => b.days_overdue - a.days_overdue).slice(0, 10),
+    };
+  }
+
+  /**
+   * Processa events e retorna feed de atividades
+   */
+  static async calculateActivityFeed(events: any[], users: KommoUser[]) {
+    const userMap = new Map(users.map(u => [u.id, u.name]));
+    
+    let recentMessages = 0;
+    let missedCalls = 0;
+    let linksFollowed = 0;
+
+    const activities = events.slice(0, 20).map((event: any) => {
+      const type = event.type || '';
+      
+      if (type.includes('message')) recentMessages++;
+      if (type.includes('missed') || type.includes('talk_missed')) missedCalls++;
+      if (type.includes('link')) linksFollowed++;
+
+      return {
+        id: event.id || `${event.created_at}-${event.type}`,
+        type: event.type,
+        type_label: this.getEventLabel(event.type),
+        entity_type: event.entity_type || 'lead',
+        entity_id: event.entity_id || 0,
+        created_at: new Date(event.created_at * 1000),
+        created_by_name: userMap.get(event.created_by) || 'Sistema',
+        description: '',
+      };
+    });
+
+    return {
+      recent_messages: recentMessages,
+      missed_calls: missedCalls,
+      links_followed: linksFollowed,
+      activities,
+    };
+  }
+
+  /**
+   * Processa contatos e retorna segmentação
+   */
+  static async calculateClientSegmentation(contacts: any[], processedLeads: ProcessedLead[]) {
+    const now = Date.now();
+    const days90 = 90 * 24 * 60 * 60 * 1000;
+    const days180 = 180 * 24 * 60 * 60 * 1000;
+
+    let active = 0;
+    let warm = 0;
+    let inactive = 0;
+
+    const tagCounts = new Map<string, { color: string; count: number }>();
+
+    contacts.forEach((contact: any) => {
+      const lastInteraction = contact.updated_at * 1000;
+      const daysSinceLastInteraction = (now - lastInteraction) / (24 * 60 * 60 * 1000);
+
+      if (daysSinceLastInteraction <= 90) {
+        active++;
+      } else if (daysSinceLastInteraction <= 180) {
+        warm++;
+      } else {
+        inactive++;
+      }
+
+      // Processar tags
+      contact._embedded?.tags?.forEach((tag: any) => {
+        if (!tagCounts.has(tag.name)) {
+          tagCounts.set(tag.name, { color: tag.color || 'CCCCCC', count: 0 });
+        }
+        tagCounts.get(tag.name)!.count++;
+      });
+    });
+
+    const totalContacts = contacts.length || 1;
+    const byTag = Array.from(tagCounts.entries())
+      .map(([tag_name, data]) => ({
+        tag_name,
+        tag_color: data.color,
+        count: data.count,
+        percentage: (data.count / totalContacts) * 100,
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      active,
+      warm,
+      inactive,
+      by_tag: byTag,
+    };
+  }
+
+  /**
+   * Calcula origem dos leads (UTM tracking)
+   */
+  static calculateLeadOrigin(processedLeads: ProcessedLead[]) {
+    // Por enquanto retorna dados mock pois precisaríamos de custom fields para UTM
+    // Em implementação futura, buscar campos personalizados utm_source, utm_medium, utm_campaign
+    
+    const bySource: any[] = [];
+    let totalWithTracking = 0;
+
+    // Agrupar leads por tags como proxy temporário
+    const sourceMap = new Map<string, { count: number; total_value: number; won: number; total: number }>();
+    
+    processedLeads.forEach(lead => {
+      const source = lead.tags[0] || 'Direto';
+      if (!sourceMap.has(source)) {
+        sourceMap.set(source, { count: 0, total_value: 0, won: 0, total: 0 });
+      }
+      const data = sourceMap.get(source)!;
+      data.count++;
+      data.total_value += lead.price;
+      data.total++;
+      if (lead.status_type === 'won') data.won++;
+      totalWithTracking++;
+    });
+
+    Array.from(sourceMap.entries()).forEach(([source, data]) => {
+      bySource.push({
+        source,
+        medium: 'unknown',
+        campaign: 'unknown',
+        count: data.count,
+        total_value: data.total_value,
+        conversion_rate: data.total > 0 ? (data.won / data.total) * 100 : 0,
+      });
+    });
+
+    return {
+      total_with_tracking: totalWithTracking,
+      by_source: bySource.sort((a, b) => b.total_value - a.total_value).slice(0, 10),
+    };
+  }
+
+  /**
+   * Retorna label legível para tipo de evento
+   */
+  private static getEventLabel(type: string): string {
+    const labels: Record<string, string> = {
+      'incoming_chat_message': 'Mensagem Recebida',
+      'outgoing_chat_message': 'Mensagem Enviada',
+      'talk_missed_event': 'Chamada Perdida',
+      'link_followed': 'Link Clicado',
+      'lead_added': 'Lead Criado',
+      'lead_status_changed': 'Status Alterado',
+      'note_added': 'Nota Adicionada',
+    };
+    return labels[type] || type;
+  }
+
+  /**
    * Método principal: busca todos os dados e retorna métricas processadas
    */
   static async getDashboardData(): Promise<KommoDashboardMetrics> {
     try {
       console.log('🔄 Buscando dados do Kommo CRM...');
       
-      // 1. Buscar todos os leads
-      const leads = await this.getLeads();
+      // 1. Buscar todos os dados em paralelo
+      const [leads, tasks, events, contacts, users] = await Promise.all([
+        this.getLeads(),
+        this.getTasks().catch(() => []),
+        this.getEvents().catch(() => []),
+        this.getContacts().catch(() => []),
+        this.getUsers(),
+      ]);
+      
+      console.log(`📊 Dados obtidos: ${leads.length} leads, ${tasks.length} tasks, ${events.length} events, ${contacts.length} contacts`);
       
       // 2. Processar leads
       const processedLeads = await this.processLeads(leads);
       
-      // 3. Calcular métricas
+      // 3. Calcular métricas básicas
       const metrics = this.calculateDashboardMetrics(processedLeads);
       
+      // 4. Calcular métricas estendidas
+      const taskMetrics = tasks.length > 0 
+        ? await this.calculateTaskMetrics(tasks, users)
+        : undefined;
+      
+      const activityFeed = events.length > 0
+        ? await this.calculateActivityFeed(events, users)
+        : undefined;
+      
+      const clientSegmentation = contacts.length > 0
+        ? await this.calculateClientSegmentation(contacts, processedLeads)
+        : undefined;
+      
+      const leadOrigin = this.calculateLeadOrigin(processedLeads);
+      
+      const extendedMetrics: KommoDashboardMetrics = {
+        ...metrics,
+        task_metrics: taskMetrics,
+        activity_feed: activityFeed,
+        client_segmentation: clientSegmentation,
+        lead_origin: leadOrigin,
+      };
+      
       console.log('✅ Dados do Kommo processados com sucesso');
-      return metrics;
+      return extendedMetrics;
       
     } catch (error) {
       console.error('❌ Erro ao buscar dados do Kommo:', error);
