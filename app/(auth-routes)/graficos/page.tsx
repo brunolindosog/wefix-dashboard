@@ -184,14 +184,15 @@ export default function GraficosPage() {
       });
 
       // Função para buscar TODAS as páginas de um endpoint (COM LIMITE DE SEGURANÇA)
-      const buscarTodasPaginas = async (url: string, maxPaginas: number = 5): Promise<any[]> => {
+      const buscarTodasPaginas = async (url: string, maxPaginas: number = 20): Promise<any[]> => {
         const todosItens: any[] = [];
         let pagina = 1;
+
+        console.log(`🔄 Iniciando busca paginada (até retornar < 100 itens ou ${maxPaginas} páginas)`);
 
         while (pagina <= maxPaginas) {
           const urlComPagina = `${url}${url.includes('?') ? '&' : '?'}pagina=${pagina}&limite=100`;
           
-          console.log(`📄 Buscando página ${pagina}/${maxPaginas}...`);
           const response = await fetch(urlComPagina);
           if (!response.ok) {
             console.error(`❌ Erro ao buscar página ${pagina}: ${response.status}`);
@@ -202,16 +203,16 @@ export default function GraficosPage() {
           
           // Se não tem data ou está vazio, acabou
           if (!data.data || !Array.isArray(data.data) || data.data.length === 0) {
-            console.log(`🛑 Página ${pagina} vazia. Parando.`);
+            console.log(`🛑 Página ${pagina} vazia. Fim da busca.`);
             break;
           }
           
           todosItens.push(...data.data);
-          console.log(`✅ Página ${pagina}: ${data.data.length} itens (Total: ${todosItens.length})`);
+          console.log(`   📄 Página ${pagina}: +${data.data.length} itens (Total: ${todosItens.length})`);
           
           // Se retornou menos que 100, é a última página
           if (data.data.length < 100) {
-            console.log(`🏁 Última página (retornou ${data.data.length} itens < 100)`);
+            console.log(`🏁 Fim: última página retornou ${data.data.length} itens`);
             break;
           }
           
@@ -219,10 +220,10 @@ export default function GraficosPage() {
         }
 
         if (pagina > maxPaginas) {
-          console.warn(`⚠️ Limite de ${maxPaginas} páginas atingido! Total: ${todosItens.length} itens`);
+          console.warn(`⚠️ Atingiu limite de ${maxPaginas} páginas! Pode haver mais dados.`);
         }
 
-        console.log(`✅ Total de itens: ${todosItens.length}`);
+        console.log(`✅ Total: ${todosItens.length} itens em ${pagina - 1} páginas`);
         return todosItens;
       };
 
@@ -252,51 +253,103 @@ export default function GraficosPage() {
         })));
       }
 
-      // 2. BUSCAR OS - usar data_inicio e data_fim da API (conforme documentação)
+      // 2. BUSCAR OS - Buscar com data_fim ESTENDIDO (3 meses antes) para pegar OS antigas que terminaram no período
       console.log('📦 Buscando OS...');
+      
+      // Calcular data_fim estendido (adicionar margem de 3 meses antes para pegar OS que começaram antes mas terminaram no período)
+      const dataInicioDate = new Date(dataInicio);
+      const dataFimEstendidoDate = new Date(dataFim);
+      dataFimEstendidoDate.setMonth(dataFimEstendidoDate.getMonth() + 3); // +3 meses de margem
+      const dataFimEstendidoStr = dataFimEstendidoDate.toISOString().split('T')[0];
+      
+      console.log(`� Usando data_fim estendido: ${dataFimEstendidoStr} (original: ${dataFimStr}) para pegar OS antigas`);
       
       let todasOSArray: any[] = [];
       
       if (situacoesOSSelecionadas.length > 0) {
-        // Se tem situação selecionada, buscar por situação
+        // Se tem situação selecionada, buscar por situação COM data_fim ESTENDIDO
         console.log(`🔍 Buscando OS com ${situacoesOSSelecionadas.length} situações selecionadas...`);
         
         const osPromises = situacoesOSSelecionadas.map(async (situacaoId) => {
           const osParams = new URLSearchParams({
             loja_id: '204472',
             situacao_id: situacaoId,
-            data_inicio: dataInicioStr,
-            data_fim: dataFimStr,
+            data_fim: dataFimEstendidoStr,  // data_fim ESTENDIDO
           });
           
           if (process.env.NODE_ENV === 'development') {
             osParams.append('bypass', 'true');
           }
           
-          console.log(`   📋 Buscando situação ${situacaoId}...`);
-          const osData = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 10);
+          console.log(`   📋 Buscando situação ${situacaoId} (data_fim=${dataFimEstendidoStr})...`);
+          const osData = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 20);
           console.log(`   ✅ Situação ${situacaoId}: ${osData.length} OS`);
+          
+          // 🔍 Verificar se os códigos faltantes estão nesta situação
+          const codigosEsperados = ['5281', '5508', '5536', '5618', '5650', '5651'];
+          const codigosNestaSituacao = osData
+            .filter(os => codigosEsperados.includes(os.codigo))
+            .map(os => ({ codigo: os.codigo, data_saida: os.data_saida, data_entrada: os.data_entrada }));
+          
+          if (codigosNestaSituacao.length > 0) {
+            console.log(`   🎯 ENCONTRADOS ${codigosNestaSituacao.length} códigos esperados na situação ${situacaoId}:`, codigosNestaSituacao);
+          }
+          
           return osData;
         });
         
         const osArrays = await Promise.all(osPromises);
         todasOSArray = osArrays.flat();
       } else {
-        // Sem filtro de situação
+        // Sem filtro de situação - buscar todas COM data_fim ESTENDIDO
         const osParams = new URLSearchParams({
           loja_id: '204472',
-          data_inicio: dataInicioStr,
-          data_fim: dataFimStr,
+          data_fim: dataFimEstendidoStr,
         });
         
         if (process.env.NODE_ENV === 'development') {
           osParams.append('bypass', 'true');
         }
         
-        todasOSArray = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 3); // MÁXIMO 3 PÁGINAS (300 itens)
+        todasOSArray = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 20);
       }
       
-      console.log(`✅ ${todasOSArray.length} OS encontradas (antes do filtro de data_saida)`);
+      console.log(`✅ ${todasOSArray.length} OS encontradas ANTES de remover duplicatas`);
+
+      // REMOVER DUPLICATAS por ID
+      const osUnicas = Array.from(
+        new Map(todasOSArray.map(os => [os.id, os])).values()
+      );
+      
+      console.log(`✅ ${osUnicas.length} OS ÚNICAS após remover ${todasOSArray.length - osUnicas.length} duplicatas`);
+      
+      // 🔍 DEBUG: Verificar se os códigos problemáticos estão presentes
+      const codigosEsperados = ['5281', '5508', '5536', '5618', '5650', '5651'];
+      const osEncontradas = osUnicas.filter(os => codigosEsperados.includes(String(os.codigo)));
+      
+      console.log(`🔍 DEBUG: Códigos esperados encontrados (${osEncontradas.length}/${codigosEsperados.length}):`, 
+        osEncontradas.map(os => ({
+          codigo: os.codigo,
+          id: os.id,
+          situacao_id: os.situacao_id,
+          data_entrada: os.data_entrada,
+          data_saida: os.data_saida
+        }))
+      );
+      
+      // 🔍 DEBUG: Mostrar TODOS os códigos que vieram (primeiros 20)
+      const todosCodigos = osUnicas.map(os => os.codigo).sort((a, b) => parseInt(a) - parseInt(b));
+      console.log(`📋 DEBUG: Primeiros 20 códigos na busca:`, todosCodigos.slice(0, 20));
+      console.log(`📋 DEBUG: Últimos 20 códigos na busca:`, todosCodigos.slice(-20));
+      
+      // 🔍 DEBUG: Verificar se os códigos esperados estão no array completo
+      const codigosFaltantes = codigosEsperados.filter(cod => !todosCodigos.includes(parseInt(cod)));
+      if (codigosFaltantes.length > 0) {
+        console.error(`❌ DEBUG: Códigos NÃO encontrados na API:`, codigosFaltantes);
+        console.log(`💡 Esses ${codigosFaltantes.length} códigos não vieram da API. Situação selecionada: ${situacoesOSSelecionadas.join(', ')}`);
+      }
+      
+      todasOSArray = osUnicas;
 
       // 3. BUSCAR FUNCIONÁRIOS
       console.log('👥 Buscando funcionários...');
@@ -353,10 +406,15 @@ export default function GraficosPage() {
       let osSemData = 0;
       
       let osFiltradas = todasOSArray.filter(os => {
+        const ehCodigoEsperado = codigosEsperados.includes(String(os.codigo));
+        
         // Filtrar por data_saida
         const dataParaFiltrar = os.data_saida || os.data_entrada || os.data;
         if (!dataParaFiltrar) {
           osSemData++;
+          if (ehCodigoEsperado) {
+            console.log(`❌ DEBUG: Código ${os.codigo} REJEITADO - sem data`);
+          }
           return false;
         }
         
@@ -367,6 +425,13 @@ export default function GraficosPage() {
         
         if (!dentroData) {
           osForaDoPeriodo++;
+          if (ehCodigoEsperado) {
+            console.log(`❌ DEBUG: Código ${os.codigo} REJEITADO - fora do período`, {
+              data_saida: os.data_saida,
+              data_entrada: os.data_entrada,
+              periodo: `${dataInicioStr} a ${dataFimStr}`
+            });
+          }
         }
         
         // Se já buscamos por situação, não precisamos filtrar novamente
@@ -374,10 +439,40 @@ export default function GraficosPage() {
         const dentroDaSituacao = situacoesOSSelecionadas.length === 0 || 
                                  situacoesOSSelecionadas.includes(String(os.situacao_id));
         
+        if (!dentroDaSituacao && ehCodigoEsperado) {
+          console.log(`❌ DEBUG: Código ${os.codigo} REJEITADO - situação ${os.situacao_id} não selecionada`);
+        }
+        
+        if (dentroData && dentroDaSituacao && ehCodigoEsperado) {
+          console.log(`✅ DEBUG: Código ${os.codigo} APROVADO!`);
+        }
+        
         return dentroData && dentroDaSituacao;
       });
       
       console.log(`✅ OS filtradas: ${osFiltradas.length} | Fora do período: ${osForaDoPeriodo} | Sem data: ${osSemData}`);
+      
+      // Log adicional: mostrar algumas OS que ficaram de fora
+      if (osForaDoPeriodo > 0 && todasOSArray.length > 0) {
+        const osForaExemplos = todasOSArray
+          .filter(os => {
+            const data = os.data_saida || os.data_entrada || os.data;
+            if (!data) return false;
+            const dataOS = new Date(data);
+            return dataOS < dataInicioObj || dataOS > dataFimObj;
+          })
+          .slice(0, 3);
+        
+        console.log('📊 Exemplos de OS fora do período:', osForaExemplos.map(os => ({
+          id: os.id,
+          codigo: os.codigo,
+          data_saida: os.data_saida,
+          data_entrada: os.data_entrada
+        })));
+      }
+      
+      console.log(`🎯 Período selecionado: ${dataInicioStr} a ${dataFimStr}`);
+      console.log(`📊 Resumo: ${todasOSArray.length} total → ${osFiltradas.length} no período (${((osFiltradas.length / todasOSArray.length) * 100).toFixed(1)}%)`);
 
       console.log('📊 Dados após filtros:', {
         vendas: vendasFiltradas.length,
@@ -417,30 +512,42 @@ export default function GraficosPage() {
       const funcionariosComFaturamento = funcionarios.map((func: any) => {
         const funcionarioId = String(func.id);
         
-        // VENDAS: apenas onde este funcionário é o VENDEDOR
-        const vendasFuncionario = vendasFiltradas.filter((v: any) => 
+        // 1. VENDAS NORMAIS: onde este funcionário é o VENDEDOR em VENDAS
+        const vendasNormais = vendasFiltradas.filter((v: any) => 
           String(v.vendedor_id) === funcionarioId
         );
-        const faturamentoVendas = vendasFuncionario.reduce((sum: number, v: any) => {
+        const faturamentoVendasNormais = vendasNormais.reduce((sum: number, v: any) => {
           return sum + parseFloat(v.valor_total || '0');
         }, 0);
 
-        // OS: apenas onde este funcionário é o TÉCNICO
-        const osFuncionario = osFiltradas.filter((os: any) => 
+        // 2. VENDAS DE OS: onde este funcionário é o VENDEDOR em OS
+        const vendasOS = osFiltradas.filter((os: any) => 
+          String(os.vendedor_id) === funcionarioId
+        );
+        const faturamentoVendasOS = vendasOS.reduce((sum: number, os: any) => {
+          return sum + parseFloat(os.valor_total || '0');
+        }, 0);
+
+        // 3. OS EXECUTADAS: onde este funcionário é o TÉCNICO em OS
+        const osExecutadas = osFiltradas.filter((os: any) => 
           String(os.tecnico_id) === funcionarioId
         );
-        const faturamentoOS = osFuncionario.reduce((sum: number, os: any) => {
+        const faturamentoOSExecutadas = osExecutadas.reduce((sum: number, os: any) => {
           return sum + parseFloat(os.valor_total || '0');
         }, 0);
 
         return {
           id: funcionarioId,
           nome: func.nome,
-          faturamentoVendas,  // Faturamento como VENDEDOR (apenas vendas)
-          faturamentoOS,      // Faturamento como TÉCNICO (apenas OS)
-          faturamentoTotal: (faturamentoVendas || 0) + (faturamentoOS || 0),  // Total combinado com proteção
-          totalVendas: vendasFuncionario.length,
-          totalOS: osFuncionario.length,
+          faturamentoVendasNormais,     // Faturamento em vendas normais
+          faturamentoVendasOS,          // Faturamento em vendas de OS
+          faturamentoOSExecutadas,      // Faturamento em OS executadas
+          faturamentoOS: faturamentoOSExecutadas,  // Alias para compatibilidade com gráfico de técnicos
+          faturamentoTotal: (faturamentoVendasNormais || 0) + (faturamentoVendasOS || 0) + (faturamentoOSExecutadas || 0),
+          totalVendasNormais: vendasNormais.length,
+          totalVendasOS: vendasOS.length,
+          totalOSExecutadas: osExecutadas.length,
+          totalOS: osExecutadas.length,  // Alias para compatibilidade
         };
       });
 
@@ -457,9 +564,24 @@ export default function GraficosPage() {
         })
         .sort((a: any, b: any) => b.faturamentoTotal - a.faturamentoTotal); // Ordena por faturamento TOTAL (vendas + OS)
 
+      // Debug: Mostrar detalhes dos vendedores
+      console.log('📊 [Vendedores] Detalhes:', vendedores.map((v: any) => ({
+        nome: v.nome,
+        vendasNormais: `${v.totalVendasNormais} (R$ ${v.faturamentoVendasNormais.toFixed(2)})`,
+        vendasOS: `${v.totalVendasOS} (R$ ${v.faturamentoVendasOS.toFixed(2)})`,
+        osExecutadas: `${v.totalOSExecutadas} (R$ ${v.faturamentoOSExecutadas.toFixed(2)})`,
+        total: `R$ ${v.faturamentoTotal.toFixed(2)}`
+      })));
+
       // Gráfico de TÉCNICOS: ordena por faturamento de OS (mantém todos)
       const tecnicos = funcionariosComFaturamento
         .sort((a: any, b: any) => b.faturamentoOS - a.faturamentoOS);
+
+      // Debug: Mostrar detalhes dos técnicos
+      console.log('🔧 [Técnicos] Detalhes:', tecnicos.slice(0, 5).map((t: any) => ({
+        nome: t.nome,
+        osExecutadas: `${t.totalOS} OS (R$ ${(t.faturamentoOS || 0).toFixed(2)})`
+      })));
 
       setFuncionarios({ vendedores, tecnicos });
       
@@ -949,7 +1071,7 @@ export default function GraficosPage() {
                   <CardHeader>
                     <CardTitle>Vendedores</CardTitle>
                     <CardDescription>
-                      Faturamento total por vendedor - Vendas + OS (Meta: R$ 10.000,00 por vendedor)
+                      Faturamento total por vendedor - Vendas Normais + Vendas de OS + OS Executadas (Meta: R$ 10.000,00 por vendedor)
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -965,7 +1087,7 @@ export default function GraficosPage() {
                               <div className="flex-1">
                                 <p className="font-semibold text-sm">{vendedor.nome}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {vendedor.totalVendas} venda(s) + {vendedor.totalOS} OS
+                                  {vendedor.totalVendasNormais} venda(s) + {vendedor.totalVendasOS} venda(s) de OS + {vendedor.totalOSExecutadas} OS executada(s)
                                 </p>
                               </div>
                               <div className="text-right">
@@ -981,13 +1103,19 @@ export default function GraficosPage() {
                                     currency: 'BRL',
                                     minimumFractionDigits: 0,
                                     maximumFractionDigits: 0,
-                                  }).format(vendedor.faturamentoVendas)} | 
-                                  OS: {new Intl.NumberFormat('pt-BR', {
+                                  }).format(vendedor.faturamentoVendasNormais)} | 
+                                  Vendas OS: {new Intl.NumberFormat('pt-BR', {
                                     style: 'currency',
                                     currency: 'BRL',
                                     minimumFractionDigits: 0,
                                     maximumFractionDigits: 0,
-                                  }).format(vendedor.faturamentoOS)}
+                                  }).format(vendedor.faturamentoVendasOS)} | 
+                                  OS Exec: {new Intl.NumberFormat('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL',
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0,
+                                  }).format(vendedor.faturamentoOSExecutadas)}
                                 </p>
                                 <p className={cn(
                                   "text-xs font-medium",

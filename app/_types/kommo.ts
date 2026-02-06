@@ -312,7 +312,9 @@ export interface KommoActivityFeed {
 
 export interface KommoLeadFilters {
   pipeline_id?: number;
+  pipeline_ids?: number[]; // Múltiplos funis
   responsible_user_id?: number;
+  tags?: number[]; // Array de IDs de tags
   custom_fields?: {
     dispositivo?: string;
     servico?: string;

@@ -14,10 +14,20 @@ export default function PodiumTecnicosChart({ funcionarios }: PodiumTecnicosChar
     if (!funcionarios || !Array.isArray(funcionarios)) return [];
     
     return funcionarios
-      .filter((f: any) => f.faturamentoOS > 0)
-      .sort((a: any, b: any) => b.faturamentoOS - a.faturamentoOS)
+      .filter((f: any) => {
+        const faturamento = (f.faturamentoOS || 0);
+        return faturamento > 0 && !isNaN(faturamento);
+      })
+      .sort((a: any, b: any) => {
+        const fatA = (a.faturamentoOS || 0);
+        const fatB = (b.faturamentoOS || 0);
+        return fatB - fatA;
+      })
       .slice(0, 3);
   }, [funcionarios]);
+
+  console.log('🔧 [PodiumTecnicos] Funcionários recebidos:', funcionarios?.length);
+  console.log('🔧 [PodiumTecnicos] Top 3:', top3Tecnicos);
 
   if (top3Tecnicos.length === 0) {
     return null;
@@ -57,10 +67,10 @@ export default function PodiumTecnicosChart({ funcionarios }: PodiumTecnicosChar
                 {new Intl.NumberFormat('pt-BR', { 
                   style: 'currency', 
                   currency: 'BRL' 
-                }).format(top3Tecnicos[1].faturamentoOS)}
+                }).format(top3Tecnicos[1].faturamentoOS || 0)}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {top3Tecnicos[1].totalOS} OS(s)
+                {top3Tecnicos[1].totalOS || 0} OS(s)
               </div>
             </div>
           )}
@@ -77,10 +87,10 @@ export default function PodiumTecnicosChart({ funcionarios }: PodiumTecnicosChar
                 {new Intl.NumberFormat('pt-BR', { 
                   style: 'currency', 
                   currency: 'BRL' 
-                }).format(top3Tecnicos[0].faturamentoOS)}
+                }).format(top3Tecnicos[0].faturamentoOS || 0)}
               </div>
               <div className="text-xs text-blue-700 dark:text-blue-400 mt-2 font-semibold">
-                {top3Tecnicos[0].totalOS} OS(s)
+                {top3Tecnicos[0].totalOS || 0} OS(s)
               </div>
             </div>
           )}
@@ -97,10 +107,10 @@ export default function PodiumTecnicosChart({ funcionarios }: PodiumTecnicosChar
                 {new Intl.NumberFormat('pt-BR', { 
                   style: 'currency', 
                   currency: 'BRL' 
-                }).format(top3Tecnicos[2].faturamentoOS)}
+                }).format(top3Tecnicos[2].faturamentoOS || 0)}
               </div>
               <div className="text-xs text-green-600 dark:text-green-500 mt-1">
-                {top3Tecnicos[2].totalOS} OS(s)
+                {top3Tecnicos[2].totalOS || 0} OS(s)
               </div>
             </div>
           )}

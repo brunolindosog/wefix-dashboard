@@ -33,8 +33,8 @@ interface Pipeline {
 }
 
 export default function KommoDashboardPage() {
-  const [selectedPipelineId, setSelectedPipelineId] = useState<number | null>(null);
-  const [selectedPipeline, setSelectedPipeline] = useState<Pipeline | null>(null);
+  const [selectedPipelineIds, setSelectedPipelineIds] = useState<number[]>([]);
+  const [selectedPipelines, setSelectedPipelines] = useState<Pipeline[]>([]);
   const [stagesData, setStagesData] = useState<any[]>([]);
   const [loadingStages, setLoadingStages] = useState(false);
   const [additionalFilters, setAdditionalFilters] = useState<KommoLeadFilters>({});
@@ -44,16 +44,25 @@ export default function KommoDashboardPage() {
   
   const { data, loading, error, refresh } = useKommoDashboard(false);
 
+  const handlePipelineChange = (pipelineIds: number[], pipelines: Pipeline[]) => {
+    setSelectedPipelineIds(pipelineIds);
+    setSelectedPipelines(pipelines);
+    setFiltersApplied(false); // Reset quando mudar funil
+    setFilteredData(null);
+  };
+
   // Buscar contagem de leads por etapa quando o pipeline ou filtros mudarem
   useEffect(() => {
-    if (!selectedPipelineId || !selectedPipeline) return;
+    if (selectedPipelineIds.length === 0) return;
 
     async function fetchStagesData() {
       setLoadingStages(true);
       try {
-        // Construir query params
-        const params = new URLSearchParams({
-          pipeline_id: String(selectedPipelineId),
+        // Construir query params para múltiplos funis
+        const params = new URLSearchParams();
+        
+        selectedPipelineIds.forEach(id => {
+          params.append('pipeline_id', String(id));
         });
 
         if (additionalFilters.responsible_user_id) {
@@ -93,20 +102,27 @@ export default function KommoDashboardPage() {
           });
         });
 
-        // Combinar com informações das etapas do pipeline
-        if (selectedPipeline && selectedPipeline._embedded && selectedPipeline._embedded.statuses) {
-          const stagesWithData = selectedPipeline._embedded.statuses.map(status => ({
-            id: status.id,
-            name: status.name,
-            sort: status.sort,
-            color: status.color,
-            type: status.type,
-            leadCount: stagesMap.get(status.id)?.count || 0,
-            totalValue: stagesMap.get(status.id)?.totalValue || 0,
-          }));
+        // Combinar com informações das etapas de todos os pipelines selecionados
+        const allStages: any[] = [];
+        selectedPipelines.forEach(pipeline => {
+          if (pipeline && pipeline._embedded && pipeline._embedded.statuses) {
+            pipeline._embedded.statuses.forEach(status => {
+              const stageData = stagesMap.get(status.id);
+              allStages.push({
+                id: status.id,
+                name: status.name,
+                sort: status.sort,
+                color: status.color,
+                type: status.type,
+                leadCount: stageData?.count || 0,
+                totalValue: stageData?.totalValue || 0,
+                pipeline_name: pipeline.name
+              });
+            });
+          }
+        });
 
-          setStagesData(stagesWithData);
-        }
+        setStagesData(allStages);
       } catch (error) {
         console.error('Erro ao buscar dados das etapas:', error);
       } finally {
@@ -115,12 +131,7 @@ export default function KommoDashboardPage() {
     }
 
     fetchStagesData();
-  }, [selectedPipelineId, selectedPipeline, additionalFilters]);
-
-  const handlePipelineChange = (pipelineId: number, pipeline: Pipeline) => {
-    setSelectedPipelineId(pipelineId);
-    setSelectedPipeline(pipeline);
-  };
+  }, [selectedPipelineIds, selectedPipelines, additionalFilters]);
 
   const handleFiltersChange = async (filters: KommoLeadFilters) => {
     setAdditionalFilters(filters);
@@ -131,12 +142,19 @@ export default function KommoDashboardPage() {
       // Construir query params dos filtros
       const params = new URLSearchParams();
       
-      if (selectedPipelineId) {
-        params.append('pipeline_id', String(selectedPipelineId));
-      }
+      // Adicionar múltiplos pipeline_ids
+      selectedPipelineIds.forEach(id => {
+        params.append('pipeline_id', String(id));
+      });
       
       if (filters.responsible_user_id) {
         params.append('responsible_user_id', String(filters.responsible_user_id));
+      }
+      
+      if (filters.tags && filters.tags.length > 0) {
+        filters.tags.forEach(tagId => {
+          params.append('tags', String(tagId));
+        });
       }
       
       if (filters.custom_fields?.dispositivo) {
@@ -265,24 +283,24 @@ export default function KommoDashboardPage() {
 
       {/* Filtro de Pipeline */}
       <PipelineSelector 
-        selectedPipelineId={selectedPipelineId}
+        selectedPipelineIds={selectedPipelineIds}
         onPipelineChange={handlePipelineChange}
       />
 
       {/* Filtros Avançados */}
-      {selectedPipelineId && (
+      {selectedPipelineIds.length > 0 && (
         <LeadFilters 
           onFiltersChange={handleFiltersChange}
         />
       )}
 
       {/* Cards de Etapas do Funil */}
-      {selectedPipelineId && (
+      {selectedPipelineIds.length > 0 && (
         <PipelineStagesCards stages={stagesData} loading={loadingStages} />
       )}
 
       {/* Mensagem antes de aplicar filtros */}
-      {selectedPipelineId && !filtersApplied && (
+      {selectedPipelineIds.length > 0 && !filtersApplied && (
         <div className="mt-8 p-8 border-2 border-dashed border-gray-300 rounded-lg text-center bg-gray-50/50">
           <Filter className="h-12 w-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-700 mb-2">
@@ -295,7 +313,7 @@ export default function KommoDashboardPage() {
       )}
 
       {/* Conteúdo só aparece APÓS aplicar filtros */}
-      {selectedPipelineId && filtersApplied && (
+      {selectedPipelineIds.length > 0 && filtersApplied && (
         <>
           {loadingFiltered ? (
             <div className="flex items-center justify-center py-12">

@@ -23,10 +23,17 @@ interface KommoUser {
   email: string;
 }
 
+interface KommoTag {
+  id: number;
+  name: string;
+  color: string | null;
+}
+
 export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
   const [responsibleUserId, setResponsibleUserId] = useState<string>("");
   const [dispositivo, setDispositivo] = useState("");
   const [servico, setServico] = useState("");
+  const [selectedTags, setSelectedTags] = useState<number[]>([]);
   const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
   
@@ -34,8 +41,10 @@ export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
   const [dispositivos, setDispositivos] = useState<CustomFieldOption[]>([]);
   const [servicos, setServicos] = useState<CustomFieldOption[]>([]);
   const [users, setUsers] = useState<KommoUser[]>([]);
+  const [tags, setTags] = useState<KommoTag[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [loadingUsers, setLoadingUsers] = useState(true);
+  const [loadingTags, setLoadingTags] = useState(true);
 
   // Buscar consultores (custom field) do Kommo
   useEffect(() => {
@@ -80,11 +89,43 @@ export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
     fetchCustomFieldOptions();
   }, []);
 
+  // Buscar tags do Kommo
+  useEffect(() => {
+    async function fetchTags() {
+      try {
+        console.log('🏷️ [LeadFilters] Buscando tags...');
+        const response = await fetch('/api/kommo/tags');
+        if (response.ok) {
+          const data = await response.json();
+          console.log(`✅ [LeadFilters] ${data.tags?.length || 0} tags carregadas:`, data.tags);
+          setTags(data.tags || []);
+        } else {
+          console.error('❌ [LeadFilters] Erro ao buscar tags:', response.status);
+        }
+      } catch (error) {
+        console.error('❌ [LeadFilters] Erro ao buscar tags:', error);
+      } finally {
+        setLoadingTags(false);
+      }
+    }
+
+    fetchTags();
+  }, []);
+
+  const handleToggleTag = (tagId: number) => {
+    setSelectedTags(prev => 
+      prev.includes(tagId) 
+        ? prev.filter(id => id !== tagId)
+        : [...prev, tagId]
+    );
+  };
+
   // Contador de filtros ativos
   const activeFiltersCount = [
     responsibleUserId && responsibleUserId !== "",
     dispositivo && dispositivo !== "",
     servico && servico !== "",
+    selectedTags.length > 0,
     dateFrom,
     dateTo,
   ].filter(Boolean).length;
@@ -94,6 +135,10 @@ export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
 
     if (responsibleUserId && responsibleUserId !== "") {
       filters.responsible_user_id = parseInt(responsibleUserId);
+    }
+
+    if (selectedTags.length > 0) {
+      filters.tags = selectedTags;
     }
 
     if ((dispositivo && dispositivo !== "") || (servico && servico !== "")) {
@@ -122,6 +167,7 @@ export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
     setResponsibleUserId("");
     setDispositivo("");
     setServico("");
+    setSelectedTags([]);
     setDateFrom("");
     setDateTo("");
     onFiltersChange({});
@@ -216,6 +262,53 @@ export function LeadFilters({ onFiltersChange }: LeadFiltersProps) {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Tags - Múltipla Seleção */}
+          <div className="space-y-2 col-span-full">
+            <Label>
+              Tags {!loadingTags && `(${tags.length} disponíveis)`}
+              {selectedTags.length > 0 && (
+                <span className="ml-2 text-xs text-[#faba33] font-semibold">
+                  {selectedTags.length} selecionada{selectedTags.length > 1 ? 's' : ''}
+                </span>
+              )}
+            </Label>
+            <div className="flex flex-wrap gap-2 p-3 border border-input rounded-md bg-background min-h-[42px]">
+              {loadingTags ? (
+                <span className="text-sm text-muted-foreground">Carregando tags...</span>
+              ) : tags.length === 0 ? (
+                <span className="text-sm text-muted-foreground">Nenhuma tag disponível</span>
+              ) : (
+                tags.map((tag) => {
+                  const isSelected = selectedTags.includes(tag.id);
+                  const bgColor = tag.color ? `#${tag.color}` : '#999999';
+                  
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      onClick={() => handleToggleTag(tag.id)}
+                      className={`
+                        inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium 
+                        transition-all duration-200 border-2
+                        ${isSelected 
+                          ? 'border-[#faba33] ring-2 ring-[#faba33]/30' 
+                          : 'border-transparent hover:border-gray-300'
+                        }
+                      `}
+                      style={{
+                        backgroundColor: isSelected ? bgColor : `${bgColor}40`,
+                        color: isSelected ? '#ffffff' : '#000000',
+                      }}
+                    >
+                      {isSelected && <span>✓</span>}
+                      <span>{tag.name}</span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
 
           {/* Data de Criação - De */}

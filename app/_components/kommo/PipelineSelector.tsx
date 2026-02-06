@@ -29,11 +29,11 @@ interface Pipeline {
 }
 
 interface PipelineSelectorProps {
-  selectedPipelineId: number | null;
-  onPipelineChange: (pipelineId: number, pipeline: Pipeline) => void;
+  selectedPipelineIds: number[];
+  onPipelineChange: (pipelineIds: number[], pipelines: Pipeline[]) => void;
 }
 
-export function PipelineSelector({ selectedPipelineId, onPipelineChange }: PipelineSelectorProps) {
+export function PipelineSelector({ selectedPipelineIds, onPipelineChange }: PipelineSelectorProps) {
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -52,10 +52,10 @@ export function PipelineSelector({ selectedPipelineId, onPipelineChange }: Pipel
         const pipelinesList = data._embedded?.pipelines || [];
         setPipelines(pipelinesList);
 
-        // Se não houver pipeline selecionado, selecionar o principal
-        if (!selectedPipelineId && pipelinesList.length > 0) {
-          const mainPipeline = pipelinesList.find((p: Pipeline) => p.is_main) || pipelinesList[0];
-          onPipelineChange(mainPipeline.id, mainPipeline);
+        // Se não houver pipeline selecionado, selecionar todos
+        if (selectedPipelineIds.length === 0 && pipelinesList.length > 0) {
+          const allIds = pipelinesList.map((p: Pipeline) => p.id);
+          onPipelineChange(allIds, pipelinesList);
         }
       } catch (error) {
         console.error('Erro ao carregar pipelines:', error);
@@ -67,7 +67,42 @@ export function PipelineSelector({ selectedPipelineId, onPipelineChange }: Pipel
     fetchPipelines();
   }, []);
 
-  const selectedPipeline = pipelines.find(p => p.id === selectedPipelineId);
+  const handleTogglePipeline = (pipelineId: number) => {
+    let newSelectedIds: number[];
+    
+    if (selectedPipelineIds.includes(pipelineId)) {
+      // Remove se já está selecionado
+      newSelectedIds = selectedPipelineIds.filter(id => id !== pipelineId);
+    } else {
+      // Adiciona se não está selecionado
+      newSelectedIds = [...selectedPipelineIds, pipelineId];
+    }
+    
+    // Se ficou vazio, seleciona todos
+    if (newSelectedIds.length === 0) {
+      newSelectedIds = pipelines.map(p => p.id);
+    }
+    
+    const selectedPipelines = pipelines.filter(p => newSelectedIds.includes(p.id));
+    onPipelineChange(newSelectedIds, selectedPipelines);
+  };
+
+  const handleSelectAll = () => {
+    const allIds = pipelines.map(p => p.id);
+    onPipelineChange(allIds, pipelines);
+  };
+
+  const allSelected = selectedPipelineIds.length === pipelines.length;
+  const getDisplayText = () => {
+    if (allSelected || selectedPipelineIds.length === 0) {
+      return 'Todos os funis';
+    }
+    if (selectedPipelineIds.length === 1) {
+      const pipeline = pipelines.find(p => p.id === selectedPipelineIds[0]);
+      return pipeline?.name || 'Selecione...';
+    }
+    return `${selectedPipelineIds.length} funis selecionados`;
+  };
 
   if (loading) {
     return (
@@ -99,7 +134,7 @@ export function PipelineSelector({ selectedPipelineId, onPipelineChange }: Pipel
                   className="w-full justify-between text-left font-normal"
                 >
                   <span className="truncate">
-                    {selectedPipeline ? selectedPipeline.name : 'Selecione um funil'}
+                    {getDisplayText()}
                   </span>
                   <ChevronDown className="h-4 w-4 opacity-50 ml-2 flex-shrink-0" />
                 </Button>
@@ -108,19 +143,42 @@ export function PipelineSelector({ selectedPipelineId, onPipelineChange }: Pipel
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <Filter className="h-5 w-5 text-[#faba33]" />
-                    Selecionar Funil de Vendas
+                    Selecionar Funis de Vendas
                   </DialogTitle>
                 </DialogHeader>
                 <div className="mt-4 space-y-2">
+                  {/* Opção "Todos os funis" */}
+                  <button
+                    onClick={handleSelectAll}
+                    className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
+                      allSelected
+                        ? 'border-[#faba33] bg-[#faba33]/10'
+                        : 'border-gray-200 dark:border-gray-700 hover:border-[#faba33]/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <p className="font-semibold text-gray-900 dark:text-white">
+                          Todos os funis
+                        </p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                          {pipelines.length} funis disponíveis
+                        </p>
+                      </div>
+                      {allSelected && (
+                        <Check className="h-5 w-5 text-[#faba33] flex-shrink-0" />
+                      )}
+                    </div>
+                  </button>
+
+                  <div className="border-t border-gray-200 dark:border-gray-700 my-2" />
+
                   {pipelines.map((pipeline) => (
                     <button
                       key={pipeline.id}
-                      onClick={() => {
-                        onPipelineChange(pipeline.id, pipeline);
-                        setOpen(false);
-                      }}
+                      onClick={() => handleTogglePipeline(pipeline.id)}
                       className={`w-full p-3 rounded-lg border-2 transition-all text-left ${
-                        selectedPipelineId === pipeline.id
+                        selectedPipelineIds.includes(pipeline.id)
                           ? 'border-[#faba33] bg-[#faba33]/10'
                           : 'border-gray-200 dark:border-gray-700 hover:border-[#faba33]/50'
                       }`}
@@ -141,7 +199,7 @@ export function PipelineSelector({ selectedPipelineId, onPipelineChange }: Pipel
                             {pipeline._embedded.statuses.length} etapas
                           </p>
                         </div>
-                        {selectedPipelineId === pipeline.id && (
+                        {selectedPipelineIds.includes(pipeline.id) && (
                           <Check className="h-5 w-5 text-[#faba33] flex-shrink-0" />
                         )}
                       </div>
