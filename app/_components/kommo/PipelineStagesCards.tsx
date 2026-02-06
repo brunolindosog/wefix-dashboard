@@ -11,6 +11,7 @@ interface PipelineStage {
   type: number; // 0 = not completed, 1 = successfully completed, 2 = unsuccessfully completed
   leadCount: number;
   totalValue: number;
+  pipeline_name?: string; // Nome do pipeline (funil)
 }
 
 interface PipelineStagesCardsProps {
@@ -64,6 +65,13 @@ export function PipelineStagesCards({ stages, loading }: PipelineStagesCardsProp
             style={{ borderTopColor: stage.color || '#faba33' }}
           >
             <CardHeader className="pb-3">
+              {/* Nome do Pipeline */}
+              {stage.pipeline_name && (
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+                  <TrendingUp className="h-3 w-3" />
+                  {stage.pipeline_name}
+                </div>
+              )}
               <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400 flex items-center justify-between">
                 <span className="truncate">{stage.name}</span>
                 <span className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">

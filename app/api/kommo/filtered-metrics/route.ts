@@ -8,16 +8,18 @@ const KOMMO_ACCESS_TOKEN = process.env.KOMMO_ACCESS_TOKEN || '';
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
-    const pipelineId = searchParams.get('pipeline_id');
-    const responsibleUserId = searchParams.get('responsible_user_id');
+    const pipelineIds = searchParams.getAll('pipeline_id'); // Pegar todos os pipeline_ids
+    const consultorId = searchParams.get('responsible_user_id'); // Campo customizado Consultor
+    const tagsParam = searchParams.getAll('tags'); // Pegar todas as tags
     const dispositivo = searchParams.get('dispositivo');
     const servico = searchParams.get('servico');
     const createdFrom = searchParams.get('created_from');
     const createdTo = searchParams.get('created_to');
     
     console.log('📊 [KOMMO FILTERED METRICS] Buscando métricas filtradas...', { 
-      pipelineId, 
-      responsibleUserId,
+      pipelineIds, 
+      consultorId, // Campo customizado "Consultor"
+      tags: tagsParam,
       dispositivo,
       servico,
       createdFrom,
@@ -30,13 +32,19 @@ export async function GET(request: NextRequest) {
       with: 'contacts,custom_fields_values',
     });
 
-    if (pipelineId) {
-      leadsParams.append('filter[pipeline_id]', pipelineId);
+    // Adicionar múltiplos pipeline_ids se existirem
+    if (pipelineIds.length > 0) {
+      // Se houver múltiplos pipelines, buscar de todos (sem filtro específico)
+      // e filtrar localmente depois, pois a API Kommo não suporta múltiplos pipeline_ids
+      // Alternativamente, podemos buscar de cada pipeline separadamente
+      if (pipelineIds.length === 1) {
+        leadsParams.append('filter[pipeline_id]', pipelineIds[0]);
+      }
+      // Se múltiplos pipelines, não adicionar filtro de pipeline (buscar todos)
     }
 
-    if (responsibleUserId) {
-      leadsParams.append('filter[responsible_user_id]', responsibleUserId);
-    }
+    // NÃO filtrar por responsible_user_id na API, pois sempre é "We Fix"
+    // Vamos filtrar pelo campo customizado "Consultor" localmente
 
     if (createdFrom) {
       leadsParams.append('filter[created_at][from]', createdFrom);
@@ -53,7 +61,10 @@ export async function GET(request: NextRequest) {
     while (hasMore && page <= 10) {
       leadsParams.set('page', page.toString());
 
-      const response = await fetch(`${KOMMO_API_URL}/leads?${leadsParams.toString()}`, {
+      const kommoUrl = `${KOMMO_API_URL}/leads?${leadsParams.toString()}`;
+      console.log(`📞 [KOMMO FILTERED METRICS] Buscando página ${page}:`, kommoUrl);
+
+      const response = await fetch(kommoUrl, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${KOMMO_ACCESS_TOKEN}`,
@@ -64,10 +75,27 @@ export async function GET(request: NextRequest) {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('[KOMMO FILTERED METRICS] Erro na resposta:', errorText);
+        console.error('[KOMMO FILTERED METRICS] Status:', response.status);
+        console.error('[KOMMO FILTERED METRICS] Headers:', Object.fromEntries(response.headers.entries()));
         throw new Error(`API Error: ${response.status} - ${errorText}`);
       }
 
-      const data = await response.json();
+      const responseText = await response.text();
+      
+      if (!responseText || responseText.trim() === '') {
+        console.error('[KOMMO FILTERED METRICS] Resposta vazia da API Kommo');
+        throw new Error('API Kommo retornou resposta vazia');
+      }
+
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('[KOMMO FILTERED METRICS] Erro ao fazer parse do JSON:', parseError);
+        console.error('[KOMMO FILTERED METRICS] Resposta recebida:', responseText.substring(0, 500));
+        throw new Error('Resposta da API Kommo não é um JSON válido');
+      }
+
       const leads = data._embedded?.leads || [];
       
       allLeads = allLeads.concat(leads);
@@ -77,6 +105,40 @@ export async function GET(request: NextRequest) {
       } else {
         hasMore = false;
       }
+    }
+
+    // Filtrar por tags se especificado
+    if (tagsParam && tagsParam.length > 0) {
+      const tagIds = tagsParam.map(id => parseInt(id));
+      allLeads = allLeads.filter(lead => {
+        const leadTags = lead._embedded?.tags || [];
+        // Verificar se o lead tem pelo menos uma das tags selecionadas
+        return leadTags.some((tag: any) => tagIds.includes(tag.id));
+      });
+      console.log(`🏷️  [KOMMO FILTERED METRICS] Após filtro de tags: ${allLeads.length} leads`);
+    }
+
+    // Filtrar por Consultor (campo customizado) se especificado
+    if (consultorId) {
+      allLeads = allLeads.filter(lead => {
+        const customFields = lead.custom_fields_values || [];
+        const consultorField = customFields.find((cf: any) => 
+          cf.field_name?.toLowerCase().includes('consultor') ||
+          cf.field_code?.toLowerCase().includes('consultor') ||
+          cf.field_id === 1386537 // ID específico do campo Consultor
+        );
+        
+        if (!consultorField) return false;
+        
+        // Verificar se o enum_id do consultor bate
+        const hasConsultor = consultorField.values?.some((v: any) => 
+          String(v.enum_id) === String(consultorId) || 
+          String(v.value).includes(consultorId)
+        );
+        
+        return hasConsultor;
+      });
+      console.log(`👤 [KOMMO FILTERED METRICS] Após filtro de consultor (${consultorId}): ${allLeads.length} leads`);
     }
 
     // Filtrar por campos customizados (dispositivo e serviço)
@@ -115,29 +177,40 @@ export async function GET(request: NextRequest) {
 
     console.log(`✅ [KOMMO FILTERED METRICS] Total de leads filtrados: ${allLeads.length}`);
 
-    // Buscar informações do pipeline para pegar nomes e cores dos status
+    // Se temos múltiplos pipelines selecionados, filtrar leads localmente
+    if (pipelineIds.length > 1) {
+      const pipelineIdNumbers = pipelineIds.map(id => parseInt(id));
+      allLeads = allLeads.filter(lead => pipelineIdNumbers.includes(lead.pipeline_id));
+      console.log(`📊 [KOMMO FILTERED METRICS] Após filtro de múltiplos pipelines: ${allLeads.length} leads`);
+    }
+
+    // Buscar informações dos pipelines para pegar nomes e cores dos status
     let pipelineStatuses: any = {};
-    if (pipelineId) {
+    if (pipelineIds.length > 0) {
       try {
-        const pipelineResponse = await fetch(`${KOMMO_API_URL}/leads/pipelines/${pipelineId}`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${KOMMO_ACCESS_TOKEN}`,
-            'Content-Type': 'application/json',
-          },
-        });
-        
-        if (pipelineResponse.ok) {
-          const pipelineData = await pipelineResponse.json();
-          const statuses = pipelineData._embedded?.statuses || [];
-          pipelineStatuses = statuses.reduce((acc: any, status: any) => {
-            acc[status.id] = {
-              name: status.name,
-              color: status.color,
-            };
-            return acc;
-          }, {});
-          console.log(`📋 [KOMMO FILTERED METRICS] ${statuses.length} status do pipeline carregados`);
+        // Buscar informações de cada pipeline selecionado
+        for (const pipelineId of pipelineIds) {
+          const pipelineResponse = await fetch(`${KOMMO_API_URL}/leads/pipelines/${pipelineId}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${KOMMO_ACCESS_TOKEN}`,
+              'Content-Type': 'application/json',
+            },
+          });
+          
+          if (pipelineResponse.ok) {
+            const pipelineData = await pipelineResponse.json();
+            const statuses = pipelineData._embedded?.statuses || [];
+            // Adicionar status de todos os pipelines
+            statuses.forEach((status: any) => {
+              pipelineStatuses[status.id] = {
+                name: status.name,
+                color: status.color,
+                pipeline_id: pipelineId,
+              };
+            });
+            console.log(`📋 [KOMMO FILTERED METRICS] ${statuses.length} status do pipeline ${pipelineId} carregados`);
+          }
         }
       } catch (err) {
         console.error('⚠️ [KOMMO FILTERED METRICS] Erro ao buscar pipeline:', err);
@@ -197,8 +270,9 @@ export async function GET(request: NextRequest) {
       lost_leads: lostLeads,
       conversion_rate: conversionRate,
       filters_applied: {
-        pipeline_id: pipelineId,
-        responsible_user_id: responsibleUserId,
+        pipeline_ids: pipelineIds, // Array de IDs dos pipelines
+        consultor_id: consultorId, // Campo customizado Consultor
+        tags: tagsParam,
         dispositivo,
         servico,
         created_from: createdFrom,

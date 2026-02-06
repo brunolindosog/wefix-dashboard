@@ -210,11 +210,6 @@ export function PipelineSelector({ selectedPipelineIds, onPipelineChange }: Pipe
             </Dialog>
           </div>
         </div>
-        {selectedPipeline && (
-          <div className="text-sm text-gray-600 dark:text-gray-400 flex-shrink-0">
-            {selectedPipeline._embedded.statuses.length} etapas
-          </div>
-        )}
       </div>
     </Card>
   );

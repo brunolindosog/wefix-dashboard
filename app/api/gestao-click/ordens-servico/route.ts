@@ -24,13 +24,13 @@ export async function GET(req: NextRequest) {
     const lojaId = searchParams.get('loja_id');
     const codigo = searchParams.get('codigo');
     const nome = searchParams.get('nome');
-    const page = searchParams.get('page') || '1';
-    const limit = searchParams.get('limit') || '5000'; // SEM LIMITE - buscar tudo
+    const pagina = searchParams.get('pagina') || '1'; // CORRIGIDO: era 'page', agora 'pagina'
+    const limite = searchParams.get('limite') || '100'; // CORRIGIDO: era 'limit', agora 'limite'
 
     // Construir query string
     const params = new URLSearchParams({
-      pagina: page,
-      limite: limit,
+      pagina: pagina,
+      limite: limite,
     });
 
     if (dataInicio) params.append('data_inicio', dataInicio);

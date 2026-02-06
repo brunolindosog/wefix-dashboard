@@ -184,14 +184,32 @@ export default function GraficosPage() {
       });
 
       // Função para buscar TODAS as páginas de um endpoint (COM LIMITE DE SEGURANÇA)
-      const buscarTodasPaginas = async (url: string, maxPaginas: number = 20): Promise<any[]> => {
+      const buscarTodasPaginas = async (url: string, maxPaginas: number = 50, idsGlobais?: Set<string>): Promise<any[]> => {
         const todosItens: any[] = [];
         let pagina = 1;
 
         console.log(`🔄 Iniciando busca paginada (até retornar < 100 itens ou ${maxPaginas} páginas)`);
 
         while (pagina <= maxPaginas) {
-          const urlComPagina = `${url}${url.includes('?') ? '&' : '?'}pagina=${pagina}&limite=100`;
+          // IMPORTANTE: Remover parâmetro pagina existente antes de adicionar o novo
+          const urlBase = url.split('?')[0];
+          const paramsExistentes = new URLSearchParams(url.split('?')[1] || '');
+          paramsExistentes.delete('pagina'); // Remove pagina antiga se existir
+          paramsExistentes.set('pagina', String(pagina)); // Adiciona nova página
+          paramsExistentes.set('limite', '100');
+          
+          const urlComPagina = `${urlBase}?${paramsExistentes.toString()}`;
+          
+          if (pagina === 1) {
+            console.log(`   🌐 REQUEST (PÁGINA 1): ${urlComPagina}`);
+          } else if (pagina === 2) {
+            console.log(`   🌐 REQUEST (PÁGINA 2): ${urlComPagina}`);
+          }
+          
+          // Respeitar limite de 3 req/segundo (esperar 350ms entre requisições)
+          if (pagina > 1) {
+            await new Promise(resolve => setTimeout(resolve, 350));
+          }
           
           const response = await fetch(urlComPagina);
           if (!response.ok) {
@@ -207,13 +225,15 @@ export default function GraficosPage() {
             break;
           }
           
+          // Adicionar TODOS os itens SEM filtrar duplicatas aqui
           todosItens.push(...data.data);
-          console.log(`   📄 Página ${pagina}: +${data.data.length} itens (Total: ${todosItens.length})`);
+          console.log(`   📄 Página ${pagina}: ${data.data.length} itens | Total: ${todosItens.length}`);
           
-          // Se retornou menos que 100, é a última página
+          // Se retornou menos que 100, é a última página - buscar +1 página de segurança
           if (data.data.length < 100) {
-            console.log(`🏁 Fim: última página retornou ${data.data.length} itens`);
-            break;
+            console.log(`🏁 Última página retornou ${data.data.length} itens - buscando +1 página de segurança...`);
+            pagina++; // Buscar mais uma página
+            continue; // Continuar o loop ao invés de break
           }
           
           pagina++;
@@ -253,47 +273,40 @@ export default function GraficosPage() {
         })));
       }
 
-      // 2. BUSCAR OS - Buscar com data_fim ESTENDIDO (3 meses antes) para pegar OS antigas que terminaram no período
+      // 2. BUSCAR OS - IMPORTANTE: Usar data_inicio E data_fim para paginação funcionar corretamente
       console.log('📦 Buscando OS...');
       
-      // Calcular data_fim estendido (adicionar margem de 3 meses antes para pegar OS que começaram antes mas terminaram no período)
-      const dataInicioDate = new Date(dataInicio);
-      const dataFimEstendidoDate = new Date(dataFim);
-      dataFimEstendidoDate.setMonth(dataFimEstendidoDate.getMonth() + 3); // +3 meses de margem
-      const dataFimEstendidoStr = dataFimEstendidoDate.toISOString().split('T')[0];
+      // Calcular data_inicio estendido: 12 meses ANTES da data_inicio selecionada (para pegar OS antigas)
+      const dataInicioEstendidoDate = new Date(dataInicio);
+      dataInicioEstendidoDate.setMonth(dataInicioEstendidoDate.getMonth() - 12); // -12 meses (1 ano)
+      const dataInicioEstendidoStr = dataInicioEstendidoDate.toISOString().split('T')[0];
       
-      console.log(`� Usando data_fim estendido: ${dataFimEstendidoStr} (original: ${dataFimStr}) para pegar OS antigas`);
+      console.log(`🗓️ Buscando OS de ${dataInicioEstendidoStr} (12 meses antes) até ${dataFimStr}`);
+      console.log(`   Isso vai pegar OS que começaram até 1 ano antes mas foram concluídas no período`);
       
       let todasOSArray: any[] = [];
       
       if (situacoesOSSelecionadas.length > 0) {
-        // Se tem situação selecionada, buscar por situação COM data_fim ESTENDIDO
+        // Se tem situação selecionada, buscar por situação COM data_inicio estendido
         console.log(`🔍 Buscando OS com ${situacoesOSSelecionadas.length} situações selecionadas...`);
         
         const osPromises = situacoesOSSelecionadas.map(async (situacaoId) => {
           const osParams = new URLSearchParams({
             loja_id: '204472',
             situacao_id: situacaoId,
-            data_fim: dataFimEstendidoStr,  // data_fim ESTENDIDO
+            data_inicio: dataInicioEstendidoStr,  // 6 meses antes
+            data_fim: dataFimStr,  // data_fim que o usuário selecionou
           });
           
           if (process.env.NODE_ENV === 'development') {
             osParams.append('bypass', 'true');
           }
           
-          console.log(`   📋 Buscando situação ${situacaoId} (data_fim=${dataFimEstendidoStr})...`);
-          const osData = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 20);
+          const fullUrl = `/api/gestao-click/ordens-servico?${osParams.toString()}`;
+          console.log(`   📋 Buscando situação ${situacaoId}`);
+          console.log(`   🌐 URL COMPLETA: ${fullUrl}`);
+          const osData = await buscarTodasPaginas(fullUrl, 50);
           console.log(`   ✅ Situação ${situacaoId}: ${osData.length} OS`);
-          
-          // 🔍 Verificar se os códigos faltantes estão nesta situação
-          const codigosEsperados = ['5281', '5508', '5536', '5618', '5650', '5651'];
-          const codigosNestaSituacao = osData
-            .filter(os => codigosEsperados.includes(os.codigo))
-            .map(os => ({ codigo: os.codigo, data_saida: os.data_saida, data_entrada: os.data_entrada }));
-          
-          if (codigosNestaSituacao.length > 0) {
-            console.log(`   🎯 ENCONTRADOS ${codigosNestaSituacao.length} códigos esperados na situação ${situacaoId}:`, codigosNestaSituacao);
-          }
           
           return osData;
         });
@@ -301,53 +314,28 @@ export default function GraficosPage() {
         const osArrays = await Promise.all(osPromises);
         todasOSArray = osArrays.flat();
       } else {
-        // Sem filtro de situação - buscar todas COM data_fim ESTENDIDO
+        // Sem filtro de situação - buscar todas COM data_inicio estendido
         const osParams = new URLSearchParams({
           loja_id: '204472',
-          data_fim: dataFimEstendidoStr,
+          data_inicio: dataInicioEstendidoStr,  // 6 meses antes
+          data_fim: dataFimStr,
         });
         
         if (process.env.NODE_ENV === 'development') {
           osParams.append('bypass', 'true');
         }
         
-        todasOSArray = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 20);
+        todasOSArray = await buscarTodasPaginas(`/api/gestao-click/ordens-servico?${osParams.toString()}`, 50);
       }
       
       console.log(`✅ ${todasOSArray.length} OS encontradas ANTES de remover duplicatas`);
-
-      // REMOVER DUPLICATAS por ID
+      
+      // REMOVER DUPLICATAS por ID (agora que juntou todas as situações)
       const osUnicas = Array.from(
         new Map(todasOSArray.map(os => [os.id, os])).values()
       );
       
       console.log(`✅ ${osUnicas.length} OS ÚNICAS após remover ${todasOSArray.length - osUnicas.length} duplicatas`);
-      
-      // 🔍 DEBUG: Verificar se os códigos problemáticos estão presentes
-      const codigosEsperados = ['5281', '5508', '5536', '5618', '5650', '5651'];
-      const osEncontradas = osUnicas.filter(os => codigosEsperados.includes(String(os.codigo)));
-      
-      console.log(`🔍 DEBUG: Códigos esperados encontrados (${osEncontradas.length}/${codigosEsperados.length}):`, 
-        osEncontradas.map(os => ({
-          codigo: os.codigo,
-          id: os.id,
-          situacao_id: os.situacao_id,
-          data_entrada: os.data_entrada,
-          data_saida: os.data_saida
-        }))
-      );
-      
-      // 🔍 DEBUG: Mostrar TODOS os códigos que vieram (primeiros 20)
-      const todosCodigos = osUnicas.map(os => os.codigo).sort((a, b) => parseInt(a) - parseInt(b));
-      console.log(`📋 DEBUG: Primeiros 20 códigos na busca:`, todosCodigos.slice(0, 20));
-      console.log(`📋 DEBUG: Últimos 20 códigos na busca:`, todosCodigos.slice(-20));
-      
-      // 🔍 DEBUG: Verificar se os códigos esperados estão no array completo
-      const codigosFaltantes = codigosEsperados.filter(cod => !todosCodigos.includes(parseInt(cod)));
-      if (codigosFaltantes.length > 0) {
-        console.error(`❌ DEBUG: Códigos NÃO encontrados na API:`, codigosFaltantes);
-        console.log(`💡 Esses ${codigosFaltantes.length} códigos não vieram da API. Situação selecionada: ${situacoesOSSelecionadas.join(', ')}`);
-      }
       
       todasOSArray = osUnicas;
 
@@ -361,23 +349,44 @@ export default function GraficosPage() {
       const funcionarios = funcData.data || [];
 
       // 4. FILTRAR VENDAS por data E por situação no frontend
-      const dataInicioObj = new Date(dataInicio);
-      dataInicioObj.setHours(0, 0, 0, 0);
-      const dataFimObj = new Date(dataFim);
-      dataFimObj.setHours(23, 59, 59, 999);
+      // Normalizar datas para garantir comparação correta (criar a partir das strings)
+      const [anoInicio, mesInicio, diaInicio] = dataInicioStr.split('-');
+      const dataInicioObj = new Date(parseInt(anoInicio), parseInt(mesInicio) - 1, parseInt(diaInicio), 0, 0, 0, 0);
+      
+      const [anoFim, mesFim, diaFim] = dataFimStr.split('-');
+      const dataFimObj = new Date(parseInt(anoFim), parseInt(mesFim) - 1, parseInt(diaFim), 23, 59, 59, 999);
+      
+      console.log(`🔍 Filtrando vendas por data:`);
+      console.log(`   Início: ${dataInicioObj.toISOString()} (${dataInicioStr})`);
+      console.log(`   Fim: ${dataFimObj.toISOString()} (${dataFimStr})`);
+
+      // Pegar timestamps uma vez só para comparação de vendas
+      const timestampInicioVendas = dataInicioObj.getTime();
+      const timestampFimVendas = dataFimObj.getTime();
+
+      let vendasForaDoPeriodo = 0;
+      let vendasSemData = 0;
 
       let vendasFiltradas = todasVendasArray.filter(venda => {
         // Filtrar por data (campo "data" da venda)
         const dataVenda = venda.data || venda.data_venda || venda.prazo_entrega;
         if (!dataVenda) {
-          console.log('⚠️ Venda sem data:', venda.id);
+          vendasSemData++;
           return false;
         }
         
-        const dataVendaObj = new Date(dataVenda);
-        dataVendaObj.setHours(0, 0, 0, 0);
+        // Criar data da mesma forma que fizemos para OS - parsear string
+        const dataVendaStr = String(dataVenda).split('T')[0].split(' ')[0];
+        const [anoV, mesV, diaV] = dataVendaStr.split('-');
+        const dataVendaObj = new Date(parseInt(anoV), parseInt(mesV) - 1, parseInt(diaV), 12, 0, 0, 0);
         
-        const dentroData = dataVendaObj >= dataInicioObj && dataVendaObj <= dataFimObj;
+        // Usar timestamps numéricos para comparação
+        const timestampVenda = dataVendaObj.getTime();
+        const dentroData = timestampVenda >= timestampInicioVendas && timestampVenda <= timestampFimVendas;
+        
+        if (!dentroData) {
+          vendasForaDoPeriodo++;
+        }
         
         // Filtrar por situação se selecionada
         const dentroDaSituacao = situacoesVendasSelecionadas.length === 0 || 
@@ -387,6 +396,8 @@ export default function GraficosPage() {
       });
 
       console.log(`✅ Vendas após filtro de data: ${vendasFiltradas.length}`);
+      console.log(`   📊 Vendas fora do período: ${vendasForaDoPeriodo}`);
+      console.log(`   ⚠️  Vendas sem data: ${vendasSemData}`);
 
       // 5. FILTRAR OS por data_saida no frontend E por situação
 
@@ -405,47 +416,57 @@ export default function GraficosPage() {
       let osForaDoPeriodo = 0;
       let osSemData = 0;
       
+      console.log(`🔍 Filtrando ${todasOSArray.length} OS por data (${dataInicioStr} a ${dataFimStr})...`);
+      console.log(`📅 Referências de comparação:`);
+      console.log(`   dataInicioObj: ${dataInicioObj.toISOString()} | getTime: ${dataInicioObj.getTime()}`);
+      console.log(`   dataFimObj: ${dataFimObj.toISOString()} | getTime: ${dataFimObj.getTime()}`);
+      
+      // Pegar timestamps uma vez só para comparação
+      const timestampInicio = dataInicioObj.getTime();
+      const timestampFim = dataFimObj.getTime();
+      
       let osFiltradas = todasOSArray.filter(os => {
-        const ehCodigoEsperado = codigosEsperados.includes(String(os.codigo));
-        
         // Filtrar por data_saida
         const dataParaFiltrar = os.data_saida || os.data_entrada || os.data;
         if (!dataParaFiltrar) {
           osSemData++;
-          if (ehCodigoEsperado) {
-            console.log(`❌ DEBUG: Código ${os.codigo} REJEITADO - sem data`);
-          }
           return false;
         }
         
-        const dataOS = new Date(dataParaFiltrar);
-        dataOS.setHours(0, 0, 0, 0);
+        // Criar data SEM timezone para comparação correta
+        // Remover parte de hora se existir (ex: "2025-12-01T00:00:00" -> "2025-12-01")
+        const dataStr = String(dataParaFiltrar).split('T')[0].split(' ')[0];
+        const [ano, mes, dia] = dataStr.split('-');
+        const dataOS = new Date(parseInt(ano), parseInt(mes) - 1, parseInt(dia), 12, 0, 0, 0); // Meio-dia para evitar edge cases de timezone
         
-        const dentroData = dataOS >= dataInicioObj && dataOS <= dataFimObj;
+        // Usar timestamps numéricos para comparação mais precisa
+        const timestampOS = dataOS.getTime();
+        const dentroData = timestampOS >= timestampInicio && timestampOS <= timestampFim;
+        
+        // Debug detalhado para OS específicas que deveriam passar mas não passam
+        if (os.codigo && ['5595', '5281', '5508'].includes(String(os.codigo))) {
+          console.log(`🔍 DEBUG OS ${os.codigo}:`, {
+            data_saida_raw: dataParaFiltrar,
+            dataStr,
+            parsed_date: `${ano}-${mes}-${dia}`,
+            dataOS_iso: dataOS.toISOString(),
+            timestampOS,
+            timestampInicio,
+            timestampFim,
+            comparison: `${timestampOS} >= ${timestampInicio} && ${timestampOS} <= ${timestampFim}`,
+            result_dentroData: dentroData,
+            passou_filtro: dentroData && (situacoesOSSelecionadas.length === 0 || situacoesOSSelecionadas.includes(String(os.situacao_id)))
+          });
+        }
         
         if (!dentroData) {
           osForaDoPeriodo++;
-          if (ehCodigoEsperado) {
-            console.log(`❌ DEBUG: Código ${os.codigo} REJEITADO - fora do período`, {
-              data_saida: os.data_saida,
-              data_entrada: os.data_entrada,
-              periodo: `${dataInicioStr} a ${dataFimStr}`
-            });
-          }
         }
         
         // Se já buscamos por situação, não precisamos filtrar novamente
         // Se não buscamos por situação (todas), filtrar se houver seleção
         const dentroDaSituacao = situacoesOSSelecionadas.length === 0 || 
                                  situacoesOSSelecionadas.includes(String(os.situacao_id));
-        
-        if (!dentroDaSituacao && ehCodigoEsperado) {
-          console.log(`❌ DEBUG: Código ${os.codigo} REJEITADO - situação ${os.situacao_id} não selecionada`);
-        }
-        
-        if (dentroData && dentroDaSituacao && ehCodigoEsperado) {
-          console.log(`✅ DEBUG: Código ${os.codigo} APROVADO!`);
-        }
         
         return dentroData && dentroDaSituacao;
       });
@@ -1003,6 +1024,104 @@ export default function GraficosPage() {
                 <p className="text-xs text-muted-foreground mt-2">
                   Dica: Selecione um período com dados reais (ex: 2024 ou 2025).
                 </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Debug Table - OS Filtradas */}
+          {!loadingMetricas && osFiltradas.length > 0 && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>🔍 Debug: OS Filtradas ({osFiltradas.length})</CardTitle>
+                <CardDescription>
+                  Mostrando as primeiras 20 OS que passaram no filtro de data
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-2">Código</th>
+                        <th className="text-left p-2">Cliente</th>
+                        <th className="text-left p-2">Data Saída</th>
+                        <th className="text-left p-2">Situação</th>
+                        <th className="text-right p-2">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {osFiltradas.slice(0, 20).map((os: any, idx: number) => (
+                        <tr key={idx} className="border-b hover:bg-muted/50">
+                          <td className="p-2 font-mono">{os.codigo}</td>
+                          <td className="p-2">{os.cliente?.nome || 'N/A'}</td>
+                          <td className="p-2 font-mono">{os.data_saida || os.data_entrada || 'N/A'}</td>
+                          <td className="p-2">{os.situacao?.nome || `ID:${os.situacao_id}`}</td>
+                          <td className="p-2 text-right font-mono">
+                            {new Intl.NumberFormat('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL'
+                            }).format(parseFloat(os.total_os || '0'))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {osFiltradas.length > 20 && (
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                      ... e mais {osFiltradas.length - 20} OS
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Debug Table - Vendas Filtradas */}
+          {!loadingMetricas && vendasFiltradas.length > 0 && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>🔍 Debug: Vendas Filtradas ({vendasFiltradas.length})</CardTitle>
+                <CardDescription>
+                  Mostrando as primeiras 20 vendas que passaram no filtro de data
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-2">ID</th>
+                        <th className="text-left p-2">Cliente</th>
+                        <th className="text-left p-2">Data</th>
+                        <th className="text-left p-2">Situação</th>
+                        <th className="text-right p-2">Total</th>
+                        <th className="text-left p-2">Vendedor</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {vendasFiltradas.slice(0, 20).map((venda: any, idx: number) => (
+                        <tr key={idx} className="border-b hover:bg-muted/50">
+                          <td className="p-2 font-mono">{venda.id}</td>
+                          <td className="p-2">{venda.cliente?.nome || 'N/A'}</td>
+                          <td className="p-2 font-mono">{venda.data || venda.data_venda || 'N/A'}</td>
+                          <td className="p-2">{venda.situacao?.nome || `ID:${venda.situacao_id}`}</td>
+                          <td className="p-2 text-right font-mono">
+                            {new Intl.NumberFormat('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL'
+                            }).format(parseFloat(venda.total || '0'))}
+                          </td>
+                          <td className="p-2">{venda.funcionario?.nome || 'N/A'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {vendasFiltradas.length > 20 && (
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                      ... e mais {vendasFiltradas.length - 20} vendas
+                    </p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}

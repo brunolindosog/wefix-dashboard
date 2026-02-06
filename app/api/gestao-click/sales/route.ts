@@ -23,12 +23,12 @@ export async function GET(req: NextRequest) {
   try {
     // Obter parâmetros de consulta
     const searchParams = req.nextUrl.searchParams;
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '5000'); // SEM LIMITE - buscar tudo
+    const pagina = parseInt(searchParams.get('pagina') || '1'); // CORRIGIDO: era 'page'
+    const limite = parseInt(searchParams.get('limite') || '100'); // CORRIGIDO: era 'limit', limite padrão 100
     const bypassAuth = searchParams.get('bypass') === 'true';
     
     // Informações para debug
-    console.log(`[DEBUG] GET /api/gestao-click/sales - Params: page=${page}, limit=${limit}, bypass=${bypassAuth}`);
+    console.log(`[DEBUG] GET /api/gestao-click/sales - Params: pagina=${pagina}, limite=${limite}, bypass=${bypassAuth}`);
 
     // Verificar autenticação
     let userId = '1'; // Valor padrão para teste
@@ -147,7 +147,7 @@ export async function GET(req: NextRequest) {
     try {
       console.log('[DEBUG] Calling GestaoClickClientService.getVendas()');
       // Buscar vendas do Gestão Click
-      const result = await gestaoClickService.getVendas(filtros, page, limit);
+      const result = await gestaoClickService.getVendas(filtros, pagina, limite);
       console.log(`[DEBUG] API returned data for sales query`);
       
       // Calcular somatório das vendas

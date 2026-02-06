@@ -86,9 +86,31 @@ export default function KommoDashboardPage() {
         }
 
         const response = await fetch(`/api/kommo/leads?${params.toString()}`);
-        if (!response.ok) throw new Error('Erro ao buscar leads');
         
-        const data = await response.json();
+        if (!response.ok) {
+          let errorData;
+          const contentType = response.headers.get('content-type');
+          
+          if (contentType && contentType.includes('application/json')) {
+            errorData = await response.json();
+          } else {
+            const textError = await response.text();
+            console.error('❌ [ERROR] Resposta não-JSON da API leads:', textError);
+            throw new Error(`Erro ${response.status}: ${textError || 'Resposta vazia'}`);
+          }
+          
+          console.error('❌ [ERROR] Erro ao buscar leads:', errorData);
+          throw new Error(errorData.error || 'Erro ao buscar leads');
+        }
+        
+        const responseText = await response.text();
+        
+        if (!responseText || responseText.trim() === '') {
+          console.error('❌ [ERROR] Resposta vazia da API leads');
+          throw new Error('API de leads retornou resposta vazia');
+        }
+        
+        const data = JSON.parse(responseText);
         const leads = data._embedded?.leads || [];
 
         // Agrupar leads por status_id
@@ -177,12 +199,29 @@ export default function KommoDashboardPage() {
       const response = await fetch(`/api/kommo/filtered-metrics?${params.toString()}`);
       
       if (!response.ok) {
-        const errorData = await response.json();
+        let errorData;
+        const contentType = response.headers.get('content-type');
+        
+        if (contentType && contentType.includes('application/json')) {
+          errorData = await response.json();
+        } else {
+          const textError = await response.text();
+          console.error('❌ [ERROR] Resposta não-JSON da API:', textError);
+          throw new Error(`Erro ${response.status}: ${textError || 'Resposta vazia'}`);
+        }
+        
         console.error('❌ [ERROR] Resposta da API:', errorData);
         throw new Error(errorData.error || 'Erro ao buscar métricas filtradas');
       }
       
-      const filteredMetrics = await response.json();
+      const responseText = await response.text();
+      
+      if (!responseText || responseText.trim() === '') {
+        console.error('❌ [ERROR] Resposta vazia da API');
+        throw new Error('API retornou resposta vazia');
+      }
+      
+      const filteredMetrics = JSON.parse(responseText);
       
       console.log('📊 [DEBUG] Resposta da API:', filteredMetrics);
       console.log('📊 [DEBUG] Estrutura:', {
