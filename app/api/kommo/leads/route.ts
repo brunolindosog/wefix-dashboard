@@ -62,11 +62,11 @@ export async function GET(request: NextRequest) {
 
     let allLeads: any[] = [];
     let page = 1;
-    let hasMore = true;
     const seenIds = new Set<number>(); // Para evitar duplicatas
+    const MAX_PAGES = 50; // Aumentar limite para garantir que pegamos todos os leads
 
-    // Buscar todas as páginas - aumentar limite para pegar todos os ~2900 leads
-    while (hasMore && page <= 20) { // 20 páginas × 250 = 5000 leads max
+    // Buscar todas as páginas - continuar enquanto receber leads
+    while (page <= MAX_PAGES) {
       params.set('page', page.toString());
 
       console.log(`📄 [KOMMO LEADS] Buscando página ${page}...`);
@@ -88,6 +88,12 @@ export async function GET(request: NextRequest) {
       const data = await response.json();
       const leads = data._embedded?.leads || [];
       
+      // Se não recebeu nenhum lead, parar
+      if (leads.length === 0) {
+        console.log(`🏁 [KOMMO LEADS] Última página (nenhum lead retornado)`);
+        break;
+      }
+      
       // Filtrar duplicatas pelo ID
       let newLeads = 0;
       let duplicates = 0;
@@ -102,25 +108,21 @@ export async function GET(request: NextRequest) {
         }
       });
       
-      console.log(`✅ [KOMMO LEADS] Página ${page}: ${leads.length} leads (${newLeads} novos, ${duplicates} duplicatas)`);
+      console.log(`✅ [KOMMO LEADS] Página ${page}: ${leads.length} leads (${newLeads} novos, ${duplicates} duplicatas, total acumulado: ${allLeads.length})`);
 
       // Se recebeu menos de 250 leads, não há mais páginas
       if (leads.length < 250) {
         console.log(`🏁 [KOMMO LEADS] Última página (recebeu ${leads.length} < 250)`);
-        hasMore = false;
-      } else if (data._links?.next) {
-        page++;
-      } else {
-        console.log(`🏁 [KOMMO LEADS] Sem link "next" na resposta`);
-        hasMore = false;
+        break;
       }
+      
+      // Continuar para próxima página
+      page++;
     }
 
-    if (page > 20) {
-      console.warn(`⚠️ [KOMMO LEADS] Atingiu limite de 20 páginas! Pode haver mais leads.`);
+    if (page > MAX_PAGES) {
+      console.warn(`⚠️ [KOMMO LEADS] Atingiu limite de ${MAX_PAGES} páginas! Pode haver mais leads.`);
     }
-
-    console.log(`📊 [KOMMO LEADS] Total de leads únicos: ${allLeads.length}`);
 
     console.log(`📊 [KOMMO LEADS] Total de leads únicos: ${allLeads.length}`);
 
