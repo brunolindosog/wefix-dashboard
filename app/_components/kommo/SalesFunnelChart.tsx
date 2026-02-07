@@ -82,11 +82,13 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
         </p>
       </div>
 
-      <ResponsiveContainer width="100%" height={400}>
+      <ResponsiveContainer width="100%" height={Math.max(600, dataWithColors.length * 50)}>
         <BarChart
           data={dataWithColors}
           layout="vertical"
-          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+          margin={{ top: 30, right: 40, left: 20, bottom: 30 }}
+          barCategoryGap="40%"
+          barGap={12}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
           <XAxis type="number" stroke="#6b7280" />
@@ -95,8 +97,13 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
             dataKey="status_name" 
             stroke="#6b7280"
             width={200}
-            style={{ fontSize: '13px', fontWeight: '500' }}
-            tick={{ fill: '#374151' }}
+            tick={{ 
+              fill: '#f9fafb',
+              fontWeight: '700',
+              fontSize: '14px'
+            }}
+            axisLine={{ stroke: '#6b7280' }}
+            tickMargin={10}
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend />
@@ -104,6 +111,7 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
             dataKey="count" 
             name="Quantidade de Leads"
             radius={[0, 8, 8, 0]}
+            barSize={35}
           >
             {dataWithColors.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={entry.displayColor} />
@@ -111,7 +119,7 @@ export function SalesFunnelChart({ data }: SalesFunnelChartProps) {
             <LabelList 
               dataKey="count" 
               position="right" 
-              style={{ fill: '#111827', fontSize: '13px', fontWeight: 'bold' }}
+              style={{ fill: '#ffffff', fontSize: '14px', fontWeight: 'bold' }}
             />
           </Bar>
         </BarChart>

@@ -11,9 +11,9 @@ export async function GET() {
       );
     }
 
-    console.log('🔍 [KOMMO CONSULTORES] Buscando consultores do campo customizado (ID: 1386537)...');
+    console.log('🔍 [KOMMO CONSULTORES] Buscando consultores do custom field...');
 
-    // Buscar o campo customizado "Consultor" (ID: 1386537) para pegar os enums
+    // Buscar o campo customizado "Consultor" (ID: 1386537)
     const response = await fetch('https://wethreeslz.kommo.com/api/v4/leads/custom_fields/1386537', {
       headers: {
         'Authorization': `Bearer ${accessToken}`,
@@ -37,13 +37,12 @@ export async function GET() {
     
     // Formatar para o formato esperado
     const formattedConsultores = consultores.map((c: any) => ({
-      id: c.id, // enum_id - é isso que usamos para filtrar pelo campo customizado!
+      id: c.id, // enum_id
       name: c.value,
       sort: c.sort,
     })).sort((a: any, b: any) => a.sort - b.sort);
 
-    console.log(`✅ [KOMMO CONSULTORES] ${formattedConsultores.length} consultores encontrados:`, 
-      formattedConsultores.map((c: any) => `${c.name} (enum_id: ${c.id})`));
+    console.log(`✅ [KOMMO CONSULTORES] ${formattedConsultores.length} consultores encontrados:`, formattedConsultores.map((c: any) => c.name));
 
     return NextResponse.json({
       consultores: formattedConsultores,

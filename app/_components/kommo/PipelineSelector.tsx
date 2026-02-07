@@ -31,14 +31,23 @@ interface Pipeline {
 interface PipelineSelectorProps {
   selectedPipelineIds: number[];
   onPipelineChange: (pipelineIds: number[], pipelines: Pipeline[]) => void;
+  pipelines?: Pipeline[]; // Opcional: se fornecido, não busca da API
 }
 
-export function PipelineSelector({ selectedPipelineIds, onPipelineChange }: PipelineSelectorProps) {
-  const [pipelines, setPipelines] = useState<Pipeline[]>([]);
-  const [loading, setLoading] = useState(true);
+export function PipelineSelector({ selectedPipelineIds, onPipelineChange, pipelines: externalPipelines }: PipelineSelectorProps) {
+  const [pipelines, setPipelines] = useState<Pipeline[]>(externalPipelines || []);
+  const [loading, setLoading] = useState(!externalPipelines);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    // Se pipelines externos foram fornecidos, usa eles
+    if (externalPipelines) {
+      setPipelines(externalPipelines);
+      setLoading(false);
+      return;
+    }
+
+    // Caso contrário, busca da API
     async function fetchPipelines() {
       try {
         setLoading(true);
@@ -65,7 +74,7 @@ export function PipelineSelector({ selectedPipelineIds, onPipelineChange }: Pipe
     }
 
     fetchPipelines();
-  }, []);
+  }, [externalPipelines]); // Reexecutar se pipelines externos mudarem
 
   const handleTogglePipeline = (pipelineId: number) => {
     let newSelectedIds: number[];

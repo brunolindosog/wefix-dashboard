@@ -69,33 +69,7 @@ interface KPIGridProps {
 export function KPIGrid({ metrics }: KPIGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <KPICard
-        title="Volume Total"
-        value={metrics.total_leads}
-        icon={<Target className="h-6 w-6 text-[#faba33]" />}
-        format="number"
-      />
-      
-      <KPICard
-        title="Valor em Pipeline"
-        value={metrics.total_pipeline_value}
-        icon={<DollarSign className="h-6 w-6 text-[#faba33]" />}
-        format="currency"
-      />
-      
-      <KPICard
-        title="Ticket Médio"
-        value={metrics.average_ticket}
-        icon={<TrendingUp className="h-6 w-6 text-[#faba33]" />}
-        format="currency"
-      />
-      
-      <KPICard
-        title="Tempo Médio de Ciclo"
-        value={metrics.average_cycle_time}
-        icon={<Clock className="h-6 w-6 text-[#faba33]" />}
-        format="days"
-      />
+ 
     </div>
   );
 }
