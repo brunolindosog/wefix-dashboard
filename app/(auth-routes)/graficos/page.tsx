@@ -564,7 +564,7 @@ export default function GraficosPage() {
           faturamentoVendasOS,          // Faturamento em vendas de OS
           faturamentoOSExecutadas,      // Faturamento em OS executadas
           faturamentoOS: faturamentoOSExecutadas,  // Alias para compatibilidade com gráfico de técnicos
-          faturamentoTotal: (faturamentoVendasNormais || 0) + (faturamentoVendasOS || 0) + (faturamentoOSExecutadas || 0),
+          faturamentoTotal: (faturamentoVendasNormais || 0) + (faturamentoVendasOS || 0),
           totalVendasNormais: vendasNormais.length,
           totalVendasOS: vendasOS.length,
           totalOSExecutadas: osExecutadas.length,
@@ -1028,104 +1028,6 @@ export default function GraficosPage() {
             </Card>
           )}
 
-          {/* Debug Table - OS Filtradas */}
-          {!loadingMetricas && osFiltradas.length > 0 && (
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle>🔍 Debug: OS Filtradas ({osFiltradas.length})</CardTitle>
-                <CardDescription>
-                  Mostrando as primeiras 20 OS que passaram no filtro de data
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">Código</th>
-                        <th className="text-left p-2">Cliente</th>
-                        <th className="text-left p-2">Data Saída</th>
-                        <th className="text-left p-2">Situação</th>
-                        <th className="text-right p-2">Total</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {osFiltradas.slice(0, 20).map((os: any, idx: number) => (
-                        <tr key={idx} className="border-b hover:bg-muted/50">
-                          <td className="p-2 font-mono">{os.codigo}</td>
-                          <td className="p-2">{os.cliente?.nome || 'N/A'}</td>
-                          <td className="p-2 font-mono">{os.data_saida || os.data_entrada || 'N/A'}</td>
-                          <td className="p-2">{os.situacao?.nome || `ID:${os.situacao_id}`}</td>
-                          <td className="p-2 text-right font-mono">
-                            {new Intl.NumberFormat('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL'
-                            }).format(parseFloat(os.total_os || '0'))}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {osFiltradas.length > 20 && (
-                    <p className="text-xs text-muted-foreground mt-2 text-center">
-                      ... e mais {osFiltradas.length - 20} OS
-                    </p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Debug Table - Vendas Filtradas */}
-          {!loadingMetricas && vendasFiltradas.length > 0 && (
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle>🔍 Debug: Vendas Filtradas ({vendasFiltradas.length})</CardTitle>
-                <CardDescription>
-                  Mostrando as primeiras 20 vendas que passaram no filtro de data
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">ID</th>
-                        <th className="text-left p-2">Cliente</th>
-                        <th className="text-left p-2">Data</th>
-                        <th className="text-left p-2">Situação</th>
-                        <th className="text-right p-2">Total</th>
-                        <th className="text-left p-2">Vendedor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {vendasFiltradas.slice(0, 20).map((venda: any, idx: number) => (
-                        <tr key={idx} className="border-b hover:bg-muted/50">
-                          <td className="p-2 font-mono">{venda.id}</td>
-                          <td className="p-2">{venda.cliente?.nome || 'N/A'}</td>
-                          <td className="p-2 font-mono">{venda.data || venda.data_venda || 'N/A'}</td>
-                          <td className="p-2">{venda.situacao?.nome || `ID:${venda.situacao_id}`}</td>
-                          <td className="p-2 text-right font-mono">
-                            {new Intl.NumberFormat('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL'
-                            }).format(parseFloat(venda.total || '0'))}
-                          </td>
-                          <td className="p-2">{venda.funcionario?.nome || 'N/A'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {vendasFiltradas.length > 20 && (
-                    <p className="text-xs text-muted-foreground mt-2 text-center">
-                      ... e mais {vendasFiltradas.length - 20} vendas
-                    </p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Gráficos */}
           {metricas && (
             <div className="space-y-6">
@@ -1190,7 +1092,7 @@ export default function GraficosPage() {
                   <CardHeader>
                     <CardTitle>Vendedores</CardTitle>
                     <CardDescription>
-                      Faturamento total por vendedor - Vendas Normais + Vendas de OS + OS Executadas (Meta: R$ 10.000,00 por vendedor)
+                      Faturamento total por vendedor - Vendas Normais + Vendas de OS (Meta: R$ 10.000,00 por vendedor)
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1206,7 +1108,7 @@ export default function GraficosPage() {
                               <div className="flex-1">
                                 <p className="font-semibold text-sm">{vendedor.nome}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {vendedor.totalVendasNormais} venda(s) + {vendedor.totalVendasOS} venda(s) de OS + {vendedor.totalOSExecutadas} OS executada(s)
+                                  {vendedor.totalVendasNormais} venda(s) + {vendedor.totalVendasOS} venda(s) de OS
                                 </p>
                               </div>
                               <div className="text-right">
@@ -1228,13 +1130,7 @@ export default function GraficosPage() {
                                     currency: 'BRL',
                                     minimumFractionDigits: 0,
                                     maximumFractionDigits: 0,
-                                  }).format(vendedor.faturamentoVendasOS)} | 
-                                  OS Exec: {new Intl.NumberFormat('pt-BR', {
-                                    style: 'currency',
-                                    currency: 'BRL',
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0,
-                                  }).format(vendedor.faturamentoOSExecutadas)}
+                                  }).format(vendedor.faturamentoVendasOS)}
                                 </p>
                                 <p className={cn(
                                   "text-xs font-medium",

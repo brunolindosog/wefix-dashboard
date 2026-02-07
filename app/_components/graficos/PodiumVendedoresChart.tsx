@@ -50,7 +50,7 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
           Pódio de Vendedores
         </CardTitle>
         <CardDescription>
-          Top 3 vendedores por faturamento total (Vendas Normais + Vendas de OS + OS Executadas)
+          Top 3 vendedores por faturamento total (Vendas Normais + Vendas de OS)
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -70,7 +70,7 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
                 }).format(top3Vendedores[1].faturamentoTotal || 0)}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {top3Vendedores[1].totalVendasNormais || 0} venda(s) + {top3Vendedores[1].totalVendasOS || 0} venda(s) OS + {top3Vendedores[1].totalOSExecutadas || 0} OS exec
+                {top3Vendedores[1].totalVendasNormais || 0} venda(s) + {top3Vendedores[1].totalVendasOS || 0} venda(s) OS
               </div>
             </div>
           )}
@@ -90,7 +90,7 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
                 }).format(top3Vendedores[0].faturamentoTotal || 0)}
               </div>
               <div className="text-xs text-yellow-700 dark:text-yellow-400 mt-2 font-semibold">
-                {top3Vendedores[0].totalVendasNormais || 0} venda(s) + {top3Vendedores[0].totalVendasOS || 0} venda(s) OS + {top3Vendedores[0].totalOSExecutadas || 0} OS exec
+                {top3Vendedores[0].totalVendasNormais || 0} venda(s) + {top3Vendedores[0].totalVendasOS || 0} venda(s) OS
               </div>
             </div>
           )}
@@ -110,7 +110,7 @@ export default function PodiumVendedoresChart({ funcionarios }: PodiumVendedores
                 }).format(top3Vendedores[2].faturamentoTotal || 0)}
               </div>
               <div className="text-xs text-orange-600 dark:text-orange-500 mt-1">
-                {top3Vendedores[2].totalVendasNormais || 0} venda(s) + {top3Vendedores[2].totalVendasOS || 0} venda(s) OS + {top3Vendedores[2].totalOSExecutadas || 0} OS exec
+                {top3Vendedores[2].totalVendasNormais || 0} venda(s) + {top3Vendedores[2].totalVendasOS || 0} venda(s) OS
               </div>
             </div>
           )}
