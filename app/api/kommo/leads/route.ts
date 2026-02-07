@@ -128,11 +128,34 @@ export async function GET(request: NextRequest) {
 
     // Filtrar leads fechados (closed_at) e deletados (is_deleted)
     const leadsBeforeClose = allLeads.length;
+    
+    // Verificar se há leads fechados recentemente (últimas 24 horas) que podem estar sendo contados como ativos no Kommo
+    const now = Math.floor(Date.now() / 1000);
+    const twentyFourHoursAgo = now - (24 * 60 * 60);
+    
+    const recentlyClosedLeads = allLeads.filter(lead => 
+      lead.closed_at && 
+      lead.closed_at > twentyFourHoursAgo && 
+      !lead.is_deleted
+    );
+    
+    if (recentlyClosedLeads.length > 0) {
+      console.log(`⚠️ [KOMMO LEADS] ${recentlyClosedLeads.length} leads fechados nas últimas 24h (podem estar sendo contados como ativos no Kommo)`);
+    }
+    
+    // Filtrar leads fechados e deletados
     allLeads = allLeads.filter(lead => !lead.closed_at && !lead.is_deleted);
     const closedCount = leadsBeforeClose - allLeads.length;
     
     console.log(`🚫 [KOMMO LEADS] Removidos ${closedCount} leads fechados/deletados`);
     console.log(`✅ [KOMMO LEADS] Leads ativos: ${allLeads.length}`);
+    
+    // Se a diferença for pequena (menos de 10), pode ser cache/timing do Kommo
+    const expectedActive = 2923;
+    const difference = expectedActive - allLeads.length;
+    if (difference > 0 && difference <= 10) {
+      console.log(`ℹ️ [KOMMO LEADS] Diferença de ${difference} leads pode ser devido a cache/timing do Kommo (esperado: ${expectedActive}, obtido: ${allLeads.length})`);
+    }
 
     // Filtrar por campos customizados (dispositivo e serviço)
     let filteredLeads = allLeads;

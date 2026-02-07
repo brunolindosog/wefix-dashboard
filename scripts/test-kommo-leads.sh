@@ -102,37 +102,101 @@ echo "   IDs únicos: $UNIQUE_IDS"
 
 # Verificar leads fechados e deletados
 echo ""
-echo -e "${YELLOW}Verificando leads fechados e deletados...${NC}"
+echo -e "${YELLOW}════════════════════════════════════════${NC}"
+echo -e "${YELLOW}Análise Detalhada dos Leads${NC}"
+echo -e "${YELLOW}════════════════════════════════════════${NC}\n"
+
 CLOSED_COUNT=0
 DELETED_COUNT=0
 ACTIVE_COUNT=0
+CLOSED_AND_DELETED=0
+WITHOUT_PIPELINE=0
+NULL_PIPELINE=0
 
-for page_file in /tmp/kommo_page_*.json; do
-  if [ -f "$page_file" ]; then
-    CLOSED=$(jq '[._embedded.leads[] | select(.closed_at != null)] | length' "$page_file" 2>/dev/null || echo "0")
-    DELETED=$(jq '[._embedded.leads[] | select(.is_deleted == true)] | length' "$page_file" 2>/dev/null || echo "0")
-    ACTIVE=$(jq '[._embedded.leads[] | select(.closed_at == null and (.is_deleted != true))] | length' "$page_file" 2>/dev/null || echo "0")
-    
-    CLOSED_COUNT=$((CLOSED_COUNT + CLOSED))
-    DELETED_COUNT=$((DELETED_COUNT + DELETED))
-    ACTIVE_COUNT=$((ACTIVE_COUNT + ACTIVE))
-  fi
-done
+# Consolidar todos os leads em um arquivo único para análise
+ALL_LEADS_FILE="/tmp/kommo_all_leads.json"
+jq -s '[.[]._embedded.leads[]]' /tmp/kommo_page_*.json > "$ALL_LEADS_FILE" 2>/dev/null || echo "[]" > "$ALL_LEADS_FILE"
 
+# Análise detalhada
+echo -e "${BLUE}📊 Contando por status...${NC}"
+CLOSED_COUNT=$(jq '[.[] | select(.closed_at != null)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+DELETED_COUNT=$(jq '[.[] | select(.is_deleted == true)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+CLOSED_AND_DELETED=$(jq '[.[] | select(.closed_at != null and .is_deleted == true)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+ACTIVE_COUNT=$(jq '[.[] | select(.closed_at == null and (.is_deleted != true)))] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+
+echo "   ✅ Leads fechados (closed_at != null): $CLOSED_COUNT"
+echo "   🗑️  Leads deletados (is_deleted == true): $DELETED_COUNT"
+echo "   ⚠️  Leads fechados E deletados: $CLOSED_AND_DELETED"
+echo "   ✅ Leads ativos (não fechados e não deletados): $ACTIVE_COUNT"
+echo "   📊 Total bruto: $UNIQUE_IDS"
+echo "   📊 Total esperado no Kommo: 2923"
+echo "   📊 Diferença: $((2923 - UNIQUE_IDS))"
+
+# Verificar leads sem pipeline_id
+echo ""
+echo -e "${BLUE}📊 Verificando pipeline_id...${NC}"
+NULL_PIPELINE=$(jq '[.[] | select(.pipeline_id == null)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+echo "   Leads com pipeline_id null: $NULL_PIPELINE"
+
+# Verificar se há leads com status específicos
+echo ""
+echo -e "${BLUE}📊 Verificando status_id...${NC}"
+STATUS_COUNT=$(jq '[.[] | .status_id] | unique | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+echo "   Total de status_id únicos: $STATUS_COUNT"
+
+# Verificar leads que podem estar sendo filtrados incorretamente
+echo ""
+echo -e "${BLUE}📊 Verificando leads que podem estar sendo filtrados incorretamente...${NC}"
+LEADS_WITH_CLOSED_AT_NULL=$(jq '[.[] | select(.closed_at == null)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+LEADS_WITH_IS_DELETED_FALSE=$(jq '[.[] | select(.is_deleted == false)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+LEADS_WITH_IS_DELETED_NULL=$(jq '[.[] | select(.is_deleted == null)] | length' "$ALL_LEADS_FILE" 2>/dev/null || echo "0")
+
+echo "   Leads com closed_at == null: $LEADS_WITH_CLOSED_AT_NULL"
+echo "   Leads com is_deleted == false: $LEADS_WITH_IS_DELETED_FALSE"
+echo "   Leads com is_deleted == null: $LEADS_WITH_IS_DELETED_NULL"
+
+# Verificar se há leads que não estão sendo retornados pela API
+echo ""
+echo -e "${BLUE}📊 Comparando com total esperado...${NC}"
+if [ "$UNIQUE_IDS" -lt 2923 ]; then
+  MISSING=$((2923 - UNIQUE_IDS))
+  echo -e "${YELLOW}⚠️  Faltam $MISSING leads para chegar aos 2923 esperados${NC}"
+  echo "   Possíveis causas:"
+  echo "   1. Leads que não estão sendo retornados pela API (filtros implícitos)"
+  echo "   2. Leads com status específico que não aparecem na listagem padrão"
+  echo "   3. Leads arquivados ou com configurações especiais"
+fi
+
+# Salvar leads ativos para análise
+ACTIVE_LEADS_FILE="/tmp/kommo_active_leads.json"
+jq '[.[] | select(.closed_at == null and (.is_deleted != true))]' "$ALL_LEADS_FILE" > "$ACTIVE_LEADS_FILE" 2>/dev/null
+ACTIVE_COUNT_FROM_FILE=$(jq 'length' "$ACTIVE_LEADS_FILE" 2>/dev/null || echo "0")
+echo ""
+echo -e "${GREEN}✅ Leads ativos salvos em: $ACTIVE_LEADS_FILE (${ACTIVE_COUNT_FROM_FILE} leads)${NC}"
+
+echo ""
+echo -e "${YELLOW}════════════════════════════════════════${NC}"
+echo -e "${GREEN}📊 RESUMO FINAL${NC}"
+echo -e "${YELLOW}════════════════════════════════════════${NC}"
+echo "   Total de leads brutos: $UNIQUE_IDS"
 echo "   Leads fechados: $CLOSED_COUNT"
 echo "   Leads deletados: $DELETED_COUNT"
 echo "   Leads ativos: $ACTIVE_COUNT"
-echo "   Total (fechados + deletados + ativos): $((CLOSED_COUNT + DELETED_COUNT + ACTIVE_COUNT))"
+echo "   Total esperado no Kommo: 2923"
+echo "   Diferença: $((2923 - UNIQUE_IDS))"
 
-# Limpar arquivos temporários
-rm -f /tmp/kommo_page_*.json
+# Limpar arquivos temporários (mas manter o arquivo consolidado para análise)
+# rm -f /tmp/kommo_page_*.json
 rm -f "$ALL_LEAD_IDS_FILE"
 
 echo ""
-if [ "$UNIQUE_IDS" -eq 2920 ]; then
-  echo -e "${GREEN}✅ SUCESSO! Conseguimos exatamente os 2920 leads!${NC}"
-elif [ "$UNIQUE_IDS" -ge 2920 ]; then
-  echo -e "${GREEN}✅ Conseguimos ${UNIQUE_IDS} leads (mais que os 2920 esperados)${NC}"
+if [ "$UNIQUE_IDS" -eq 2923 ]; then
+  echo -e "${GREEN}✅ SUCESSO! Conseguimos exatamente os 2923 leads!${NC}"
+elif [ "$UNIQUE_IDS" -ge 2923 ]; then
+  echo -e "${GREEN}✅ Conseguimos ${UNIQUE_IDS} leads (mais que os 2923 esperados)${NC}"
 else
-  echo -e "${YELLOW}⚠️  Conseguimos ${UNIQUE_IDS} leads (esperado: 2920, faltam $((2920 - UNIQUE_IDS)))${NC}"
+  echo -e "${YELLOW}⚠️  Conseguimos ${UNIQUE_IDS} leads (esperado: 2923, faltam $((2923 - UNIQUE_IDS)))${NC}"
+  echo -e "${BLUE}💡 Arquivos salvos para análise:${NC}"
+  echo "   - Todos os leads: $ALL_LEADS_FILE"
+  echo "   - Leads ativos: $ACTIVE_LEADS_FILE"
 fi

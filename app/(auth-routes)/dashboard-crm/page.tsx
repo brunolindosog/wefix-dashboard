@@ -75,6 +75,7 @@ export default function KommoDashboardPage() {
           if (age < CACHE_DURATION) {
             console.log('✅ Usando dados do cache (idade:', Math.round(age / 1000), 'segundos)');
             const cached = JSON.parse(cachedData);
+            console.log(`📊 [CACHE] Leads no cache: ${cached.leads?.length || 0}`);
             setAllLeads(cached.leads);
             setAllPipelines(cached.pipelines);
             setPipelineStats(cached.stats);
@@ -100,6 +101,7 @@ export default function KommoDashboardPage() {
         const closedCount = leadsBeforeFilter - leads.length;
         
         console.log(`✅ Leads após remover fechados/deletados: ${leads.length} (removidos: ${closedCount})`);
+        console.log(`📊 [DASHBOARD] Definindo allLeads com ${leads.length} leads`);
         setAllLeads(leads);
         
         // Buscar todos os pipelines
@@ -112,6 +114,8 @@ export default function KommoDashboardPage() {
           
           // Calcular estatísticas por pipeline
           const stats: Record<number, { name: string; count: number; value: number }> = {};
+          const pipelineIds = new Set(pipelines.map(p => p.id));
+          
           pipelines.forEach((pipeline: Pipeline) => {
             const pipelineLeads = leads.filter((lead: any) => lead.pipeline_id === pipeline.id);
             stats[pipeline.id] = {
@@ -120,8 +124,21 @@ export default function KommoDashboardPage() {
               value: pipelineLeads.reduce((sum: number, lead: any) => sum + (lead.price || 0), 0)
             };
           });
+          
+          // Verificar leads que não pertencem a nenhum pipeline conhecido
+          const leadsWithoutPipeline = leads.filter((lead: any) => !pipelineIds.has(lead.pipeline_id));
+          if (leadsWithoutPipeline.length > 0) {
+            console.warn(`⚠️ [DASHBOARD] ${leadsWithoutPipeline.length} leads não pertencem a nenhum pipeline conhecido:`, 
+              leadsWithoutPipeline.map((l: any) => ({ id: l.id, pipeline_id: l.pipeline_id }))
+            );
+          }
+          
+          // Verificar total
+          const totalInStats = Object.values(stats).reduce((sum, s) => sum + s.count, 0);
+          console.log(`📊 Stats por pipeline:`, stats);
+          console.log(`📊 Total de leads nos stats: ${totalInStats}, Total de leads: ${leads.length}, Diferença: ${leads.length - totalInStats}`);
+          
           setPipelineStats(stats);
-          console.log('📊 Stats por pipeline:', stats);
           
           // Salvar no cache
           localStorage.setItem('kommo_leads_cache', JSON.stringify({
@@ -186,6 +203,15 @@ export default function KommoDashboardPage() {
     localStorage.removeItem('kommo_leads_cache_timestamp');
     window.location.reload();
   };
+
+  // Monitorar mudanças no allLeads
+  useEffect(() => {
+    console.log(`📊 [DASHBOARD] allLeads atualizado: ${allLeads.length} leads`);
+    const pipelineIds = new Set(allPipelines.map(p => p.id));
+    const leadsWithoutPipeline = allLeads.filter((lead: any) => !pipelineIds.has(lead.pipeline_id));
+    const totalInStats = Object.values(pipelineStats).reduce((sum, s) => sum + s.count, 0);
+    console.log(`📊 [DASHBOARD] Total nos stats: ${totalInStats}, Leads sem pipeline: ${leadsWithoutPipeline.length}, Diferença: ${allLeads.length - totalInStats}`);
+  }, [allLeads, allPipelines, pipelineStats]);
 
   // 2. APLICAR FILTROS NO FRONTEND sempre que os filtros mudarem
   useEffect(() => {
@@ -649,6 +675,30 @@ export default function KommoDashboardPage() {
               </div>
             </div>
           ))}
+          {/* Card para leads sem pipeline */}
+          {(() => {
+            const pipelineIds = new Set(allPipelines.map(p => p.id));
+            const leadsWithoutPipeline = allLeads.filter((lead: any) => !pipelineIds.has(lead.pipeline_id));
+            const totalInStats = Object.values(pipelineStats).reduce((sum, s) => sum + s.count, 0);
+            const missingLeads = allLeads.length - totalInStats;
+            
+            if (missingLeads > 0 || leadsWithoutPipeline.length > 0) {
+              return (
+                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg shadow-sm border border-yellow-200 dark:border-yellow-800">
+                  <div className="text-sm font-medium text-yellow-600 dark:text-yellow-400 mb-1">
+                    ⚠️ Sem Pipeline
+                  </div>
+                  <div className="text-2xl font-bold text-yellow-900 dark:text-yellow-200">
+                    {leadsWithoutPipeline.length}
+                  </div>
+                  <div className="text-xs text-yellow-500 dark:text-yellow-400 mt-1">
+                    Leads sem pipeline conhecido
+                  </div>
+                </div>
+              );
+            }
+            return null;
+          })()}
         </div>
       </div>
 
