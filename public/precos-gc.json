@@ -1,0 +1,224 @@
+{
+  "updated_at": "2026-05-28T01:04:47.138Z",
+  "source": "gestaoclick",
+  "loja_id": "204472",
+  "loja_nome": "We Fix - W3 Fix",
+  "prices": {
+    "tela-11": {
+      "Original": 2171.64,
+      "Premium": 520.83
+    },
+    "tela-11p": {
+      "Original": 3059.19,
+      "Premium": 602.79
+    },
+    "tela-11pm": {
+      "Original": 3522.68,
+      "Premium": 733.94
+    },
+    "tela-12": {
+      "Original": 3059.19,
+      "Premium": 783.12
+    },
+    "tela-12m": {
+      "Original": 2607.01,
+      "Premium": 834.13
+    },
+    "tela-12p": {
+      "Original": 3059.19,
+      "Premium": 783.12
+    },
+    "tela-12pm": {
+      "Original": 3522.68,
+      "Premium": 1045.42
+    },
+    "tela-13": {
+      "Original": 3059.19,
+      "Premium": 914.27
+    },
+    "tela-13m": {
+      "Original": 2607.01,
+      "Premium": 1078.2
+    },
+    "tela-13pm": {
+      "Original": 3522.68,
+      "Premium": 1078.2
+    },
+    "tela-14": {
+      "Original": 3059.19,
+      "Premium": 914.27
+    },
+    "tela-14pl": {
+      "Original": 3522.68,
+      "Premium": 955.25
+    },
+    "tela-14p": {
+      "Original": 3522.68,
+      "Premium": 1651.97
+    },
+    "tela-14pm": {
+      "Original": 4225.86,
+      "Premium": 1651.97
+    },
+    "tela-15": {
+      "Original": 3059.19,
+      "Premium": 1733.94
+    },
+    "tela-15pl": {
+      "Original": 3522.68,
+      "Premium": 2200
+    },
+    "tela-15p": {
+      "Original": 3522.68,
+      "Premium": 1733.94
+    },
+    "tela-15pm": {
+      "Original": 4225.86,
+      "Premium": 2143.78
+    },
+    "tela-16": {
+      "Original": 3059.19,
+      "Premium": 2090.03
+    },
+    "tela-16pl": {
+      "Original": 3522.68,
+      "Premium": 2090
+    },
+    "tela-16p": {
+      "Original": 3522.68,
+      "Premium": 2148.37
+    },
+    "tela-16pm": {
+      "Original": 4225.86,
+      "Premium": 2148.37
+    },
+    "tela-17": {
+      "Original": 3522.68,
+      "Premium": 2143.78
+    },
+    "tela-17air": {
+      "Original": 3522.68,
+      "Premium": 2143.78
+    },
+    "tela-17p": {
+      "Original": 3522.68,
+      "Premium": 2143.78
+    },
+    "tela-17pm": {
+      "Original": 4225.86,
+      "Premium": 2143.78
+    },
+    "tela-13p": {
+      "Original": 1991.1,
+      "Premium": 1078.2
+    },
+    "bat-11": {
+      "Original": 808.09,
+      "Premium": 438.86
+    },
+    "bat-11p": {
+      "Original": 808.09,
+      "Premium": 471.64
+    },
+    "bat-11pm": {
+      "Original": 808.09,
+      "Premium": 488.04
+    },
+    "bat-12": {
+      "Original": 808.09,
+      "Premium": 555.12
+    },
+    "bat-12m": {
+      "Original": 808.09,
+      "Premium": 555.12
+    },
+    "bat-12p": {
+      "Original": 808.09,
+      "Premium": 555.12
+    },
+    "bat-12pm": {
+      "Original": 808.09,
+      "Premium": 555.12
+    },
+    "bat-13": {
+      "Original": 808.09,
+      "Premium": 571.2
+    },
+    "bat-13m": {
+      "Original": 808.09,
+      "Premium": 599.01
+    },
+    "bat-13p": {
+      "Original": 808.09,
+      "Premium": 571.64
+    },
+    "bat-13pm": {
+      "Original": 808.09,
+      "Premium": 571.64
+    },
+    "bat-14": {
+      "Original": 857.56,
+      "Premium": 671.64
+    },
+    "bat-14pl": {
+      "Original": 857.56,
+      "Premium": 671.64
+    },
+    "bat-14p": {
+      "Original": 857.56,
+      "Premium": 671.64
+    },
+    "bat-14pm": {
+      "Original": 857.56,
+      "Premium": 671.64
+    },
+    "bat-15": {
+      "Original": 857.56,
+      "Premium": 671.64
+    },
+    "bat-15pl": {
+      "Original": 897.56,
+      "Premium": 671.64
+    },
+    "bat-15p": {
+      "Original": 897.56,
+      "Premium": 671.64
+    },
+    "bat-15pm": {
+      "Original": 897.56,
+      "Premium": 671.64
+    },
+    "bat-16": {
+      "Original": 857.56,
+      "Premium": 771.64
+    },
+    "bat-16pl": {
+      "Original": 857.56,
+      "Premium": 771.64
+    },
+    "bat-16p": {
+      "Original": 999,
+      "Premium": 771.64
+    },
+    "bat-16pm": {
+      "Original": 999,
+      "Premium": 771.64
+    },
+    "bat-17": {
+      "Original": 1099,
+      "Premium": 871.64
+    },
+    "bat-17air": {
+      "Original": 1099,
+      "Premium": 871.64
+    },
+    "bat-17p": {
+      "Original": 1099,
+      "Premium": 871.64
+    },
+    "bat-17pm": {
+      "Original": 1098.98,
+      "Premium": 871.64
+    }
+  }
+}

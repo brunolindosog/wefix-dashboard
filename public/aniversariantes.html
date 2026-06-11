@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aniversariantes | WeFix Store</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1c2128;
+      --border:    #30363d;
+      --green:     #3fb950;
+      --green-dim: #1a4729;
+      --blue:      #58a6ff;
+      --yellow:    #d29922;
+      --red:       #f85149;
+      --text:      #c9d1d9;
+      --muted:     #6e7681;
+      --wpp:       #25d366;
+      --wpp-dark:  #128c7e;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-logo { font-size: 22px; }
+    .header-title { font-weight: 700; font-size: 16px; color: #e6edf3; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .date-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .date-badge span { color: var(--green); margin-left: 4px; }
+
+    /* ── BUTTONS ─────────────────────────────── */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background .15s, border-color .15s;
+      text-decoration: none;
+    }
+    .btn:hover { background: #21262d; border-color: #8b949e; }
+    .btn-green {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 600;
+    }
+    .btn-green:hover { background: #1f4d32; }
+    .btn-wpp {
+      background: #1a3a27;
+      border-color: var(--wpp);
+      color: var(--wpp);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background .15s;
+    }
+    .btn-wpp:hover { background: #1f4d32; }
+
+    /* ── CONFIG PANEL ────────────────────────── */
+    .config-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      transition: max-height .3s ease;
+    }
+    .config-wrap.hidden { max-height: 0; }
+    .config-wrap.visible { max-height: 600px; }
+    .config-inner {
+      padding: 20px 24px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) { .config-inner { grid-template-columns: 1fr; } }
+    .config-section { display: flex; flex-direction: column; gap: 10px; }
+    .config-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .config-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .config-hint a { color: var(--blue); }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    input[type="text"], select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      width: 100%;
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    select option { background: #161b22; }
+    .cols-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .col-field { display: flex; flex-direction: column; gap: 4px; }
+    .col-field label { font-size: 11px; color: var(--muted); }
+    .col-hint { font-size: 11px; color: #3f5a3f; background: #1a2d1a; border: 1px solid #2a4a2a; border-radius: 4px; padding: 4px 8px; }
+
+    /* ── MAIN ────────────────────────────────── */
+    .main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-title h2 { font-size: 16px; font-weight: 700; color: #e6edf3; }
+    .badge {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-muted {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ── BIRTHDAY CARDS ──────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .bday-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color .2s, transform .2s;
+    }
+    .bday-card:hover { border-color: var(--green); transform: translateY(-2px); }
+    .bday-card.today { border-color: #2d5a3d; background: #0d1f14; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .card-name { font-weight: 700; font-size: 16px; color: #e6edf3; line-height: 1.3; }
+    .card-age {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .card-date { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .card-phone { font-size: 14px; color: var(--blue); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .bday-icon { font-size: 28px; }
+
+    /* ── WEEK TABLE ──────────────────────────── */
+    .week-table {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .week-table table { width: 100%; border-collapse: collapse; }
+    .week-table th {
+      background: var(--surface2);
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .week-table td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid #1c2128;
+    }
+    .week-table tr:last-child td { border-bottom: none; }
+    .week-table tr:hover td { background: #1c2128; }
+    .days-away {
+      background: var(--surface2);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--yellow);
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    /* ── EMPTY / STATUS STATES ────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; line-height: 1.6; }
+
+    .status-bar {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-bar.loading { background: #1c2d46; border: 1px solid var(--blue); color: var(--blue); }
+    .status-bar.success { background: var(--green-dim); border: 1px solid var(--green); color: var(--green); }
+    .status-bar.error { background: #3d1c1c; border: 1px solid var(--red); color: var(--red); }
+    .status-bar.hidden { display: none; }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── SETUP GUIDE ─────────────────────────── */
+    .setup-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .setup-guide h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: #e6edf3; }
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num {
+      background: var(--blue);
+      color: #0d1117;
+      border-radius: 50%;
+      width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step p { font-size: 13px; color: var(--text); line-height: 1.5; }
+    .step code {
+      background: #1c2128;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      color: var(--yellow);
+    }
+    .sheet-example {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      margin-top: 16px;
+    }
+    .sheet-example table { border-collapse: collapse; min-width: 100%; }
+    .sheet-example th, .sheet-example td {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      font-size: 13px;
+      text-align: left;
+    }
+    .sheet-example th { background: var(--surface2); color: var(--green); font-weight: 700; text-transform: lowercase; }
+    .sheet-example td { color: var(--muted); }
+    .sheet-example tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">🎂</span>
+    <span class="header-title">WeFix — Aniversariantes</span>
+  </div>
+  <div class="header-right">
+    <span class="date-badge" id="todayBadge">Carregando...</span>
+    <button class="btn" onclick="toggleConfig()" id="cfgBtn">⚙ Configurações</button>
+    <button class="btn btn-green" onclick="loadData()">🔄 Atualizar</button>
+  </div>
+</header>
+
+<!-- ══ CONFIG PANEL ════════════════════════════ -->
+<div class="config-wrap hidden" id="configPanel">
+  <div class="config-inner">
+
+    <!-- Google Sheets URL -->
+    <div class="config-section" style="grid-column: 1 / -1;">
+      <div class="config-label">🔗 URL do Google Sheets</div>
+      <div class="input-row">
+        <input type="text" id="sheetsUrl" placeholder="Cole aqui a URL publicada do Google Sheets (Arquivo > Compartilhar > Publicar na Web)">
+        <button class="btn btn-green" onclick="saveAndLoad()" style="white-space:nowrap;">Salvar e Carregar</button>
+      </div>
+      <p class="config-hint">
+        Para funcionar, a planilha precisa ser <strong>publicada na web</strong>: no Google Sheets, vá em
+        <strong>Arquivo → Compartilhar → Publicar na Web</strong>, selecione a aba, formato <strong>Valores separados por vírgulas (.csv)</strong> e clique em Publicar.
+        Cole a URL gerada acima.
+      </p>
+    </div>
+
+    <!-- Column mapping -->
+    <div class="config-section">
+      <div class="config-label">📋 Nome das colunas na planilha</div>
+      <div class="cols-grid">
+        <div class="col-field">
+          <label>Nome do cliente</label>
+          <input type="text" id="colNome" placeholder="nome">
+        </div>
+        <div class="col-field">
+          <label>Telefone/WhatsApp</label>
+          <input type="text" id="colTel" placeholder="telefone">
+        </div>
+        <div class="col-field">
+          <label>Data de nascimento</label>
+          <input type="text" id="colBday" placeholder="aniversario">
+        </div>
+      </div>
+      <div class="cols-grid" style="margin-top:6px;">
+        <div class="col-field" style="grid-column:1/4">
+          <label>Formato da data</label>
+          <select id="dateFormat">
+            <option value="DD/MM/YYYY">DD/MM/YYYY (ex: 25/12/1990)</option>
+            <option value="DD/MM">DD/MM (sem ano, ex: 25/12)</option>
+            <option value="MM/DD/YYYY">MM/DD/YYYY (ex: 12/25/1990)</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD (ex: 1990-12-25)</option>
+          </select>
+        </div>
+      </div>
+      <p class="col-hint">Os nomes devem corresponder exatamente ao cabeçalho da planilha (sem acento, minúsculo)</p>
+    </div>
+
+    <!-- Message template -->
+    <div class="config-section">
+      <div class="config-label">💬 Mensagem padrão do WhatsApp</div>
+      <textarea id="msgTemplate" rows="4" placeholder="Use {NOME} para inserir o nome do cliente..."></textarea>
+      <p class="config-hint">Use <strong>{NOME}</strong> onde quer que o nome do cliente apareça na mensagem.</p>
+      <button class="btn" onclick="saveSettings()" style="align-self:flex-start;">💾 Salvar configurações</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MAIN ═════════════════════════════════════ -->
+<main class="main">
+
+  <!-- Status -->
+  <div class="status-bar hidden" id="statusBar">
+    <div class="spinner" id="statusSpinner"></div>
+    <span id="statusMsg"></span>
+  </div>
+
+  <!-- HOJE -->
+  <div class="section-title">
+    <span style="font-size:20px;">🎉</span>
+    <h2>Aniversariantes Hoje</h2>
+    <span class="badge" id="todayCount">0</span>
+  </div>
+  <div id="todaySection">
+    <!-- Cards injected here -->
+  </div>
+
+  <!-- PRÓXIMOS 7 DIAS -->
+  <div class="section-title" style="margin-top:8px;">
+    <span style="font-size:18px;">📅</span>
+    <h2>Próximos 7 dias</h2>
+    <span class="badge-muted" id="weekCount">0</span>
+  </div>
+  <div class="week-table" id="weekSection" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Nome</th>
+          <th>Telefone</th>
+          <th>Faltam</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="weekTableBody"></tbody>
+    </table>
+  </div>
+  <div id="weekEmpty" style="display:none;">
+    <div class="empty-state">
+      <div class="empty-icon">📆</div>
+      <p>Nenhum aniversário nos próximos 7 dias.</p>
+    </div>
+  </div>
+
+  <!-- Setup guide (shown before URL configured) -->
+  <div class="setup-guide" id="setupGuide">
+    <h3>🚀 Como configurar — Passo a passo</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <p>Crie uma planilha no Google Sheets com as colunas: <code>nome</code>, <code>telefone</code> e <code>aniversario</code></p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <p>Preencha os dados dos seus clientes. A data pode ser <code>25/12/1990</code> ou só <code>25/12</code> (sem o ano)</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <p>No Google Sheets: <strong>Arquivo → Compartilhar → Publicar na Web</strong> → selecione a aba, formato <strong>.csv</strong> → clique em <strong>Publicar</strong></p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <p>Cole a URL gerada nas <strong>⚙ Configurações</strong> acima e clique em <strong>Salvar e Carregar</strong></p>
+      </div>
+    </div>
+
+    <div class="sheet-example">
+      <table>
+        <thead>
+          <tr><th>nome</th><th>telefone</th><th>aniversario</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>João Silva</td><td>11999990000</td><td>27/05/1988</td></tr>
+          <tr><td>Maria Souza</td><td>11988880000</td><td>03/06/1992</td></tr>
+          <tr><td>Pedro Costa</td><td>11977770000</td><td>15/07</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── DADOS EMBUTIDOS (201 clientes — sincronizado em 27/05/2026) ───────
+const CLIENTES_EMBEDDED = [{"nome":"Danilo Matos Costa","telefone":"98984301450","aniversario":"01/05/1992"},{"nome":"Igor Cauã Santos Matos","telefone":"98984637717","aniversario":"01/05/2007"},{"nome":"LUANA NAYARA CAMPOS GOMES","telefone":"(98) 970104453","aniversario":"01/05/1994"},{"nome":"Maria Adriana Murad Sarney Caminha","telefone":"98 991720847","aniversario":"01/05/1985"},{"nome":"Tiago Garrido - Lojista","telefone":"99981908737","aniversario":"01/05/1989"},{"nome":"Marcos Pereira Da Silva Filho","telefone":"(98)99144-5921","aniversario":"01/05/1969"},{"nome":"Gabriel Espírito Santo Chaves Araújo","telefone":"(98)98526-5896","aniversario":"01/05/1998"},{"nome":"Israel Kelton Costa de Sousa","telefone":"98984855614","aniversario":"02/05/1993"},{"nome":"Odete Maria de Aguiar Lopes","telefone":"98982065455","aniversario":"02/05/1951"},{"nome":"Thiago Nascimento de Oliveira","telefone":"","aniversario":"02/05/1985"},{"nome":"Brenda Viana Lessa","telefone":"98987482020","aniversario":"03/05/1998"},{"nome":"Luna Myrella Costa Oliveira Ferro","telefone":"98984804334","aniversario":"03/05/1982"},{"nome":"Maria Denise Silva Sobreira","telefone":"98989121740","aniversario":"03/05/1986"},{"nome":"Rita Carreiro Barros e Xavier","telefone":"98988042020","aniversario":"03/05/1949"},{"nome":"Erika Parmen Dos Santos Sá","telefone":"(98)98781-0832","aniversario":"03/05/2000"},{"nome":"João Pedro de Castro e Lima Baesse","telefone":"(98)99193-5720","aniversario":"03/05/1994"},{"nome":"Edilazio Silva Junior","telefone":"98981118821","aniversario":"04/05/1981"},{"nome":"IvanildoNunes de Oliveira","telefone":"98988294500","aniversario":"04/05/1945"},{"nome":"Luciano Nunes de Farias","telefone":"(98)99161-1204","aniversario":"04/05/1979"},{"nome":"Israel do espirito Santo Mendonca","telefone":"(98)99139-4286","aniversario":"04/05/1991"},{"nome":"BRANDON LEE","telefone":"98982678567","aniversario":"05/05/1996"},{"nome":"ROBERT MARCOS COSTA CANTALHEDE JUNIOR","telefone":"98984724352","aniversario":"05/05/1998"},{"nome":"Tamer Moraes Heluy","telefone":"98991165860","aniversario":"05/05/1979"},{"nome":"Vangela dos Santos Miranda","telefone":"94981555542","aniversario":"05/05/1989"},{"nome":"Maria Clara Pinho Lima","telefone":"(98)98402-9274","aniversario":"05/05/2000"},{"nome":"Eduardo Lindoso Pereira","telefone":"(98)98596-8026","aniversario":"05/05/2003"},{"nome":"Sara Dayse Castro Mendes","telefone":"(98)98217-2987","aniversario":"05/05/1993"},{"nome":"Jéssyca Batalha Almeida","telefone":"(98)98587-0195","aniversario":"05/05/2002"},{"nome":"Guilherme De jesus Sousa Sirino","telefone":"(98)98871-7559","aniversario":"05/05/1989"},{"nome":"Carlos Eduardo Santos Soares","telefone":"98996121275","aniversario":"06/05/1992"},{"nome":"Herbeth Sandro Bezerra","telefone":"98981133299","aniversario":"06/05/1986"},{"nome":"Josuel Silva Muniz","telefone":"(98)98885-1929","aniversario":"06/05/1988"},{"nome":"Ferdinando Marco Gomes Serejo Sousa","telefone":"(98)99993-1550","aniversario":"06/05/1978"},{"nome":"Gabriel Alan Vieira da Silva","telefone":"(98)98546-2706","aniversario":"06/05/2006"},{"nome":"Sarah Cristina do Rego Santos","telefone":"(98)98440-2537","aniversario":"06/05/1997"},{"nome":"Aldo Peres da SIlva","telefone":"(21)98335-9998","aniversario":"06/05/1972"},{"nome":"Milon Menestrina","telefone":"(47)99148-8563","aniversario":"06/05/1984"},{"nome":"Ruan Rodrigues Leite De Jesus","telefone":"98981851341","aniversario":"07/05/2003"},{"nome":"Maurício José Da Silva Barros","telefone":"(98)98283-7230","aniversario":"07/05/1989"},{"nome":"Aureamelia Brito Lima Soares","telefone":"(99)99141-6565","aniversario":"07/05/1974"},{"nome":"Andressa Rocha Saraiva","telefone":"98981814178","aniversario":"08/05/1996"},{"nome":"Karliane Soares Rabelo","telefone":"(98)988818676","aniversario":"08/05/1997"},{"nome":"Renato Belfort Miranda Lopes","telefone":"98984946721","aniversario":"08/05/2002"},{"nome":"Antonia Machado Monteiro","telefone":"98999023948","aniversario":"09/05/1958"},{"nome":"Bruno Aráujo Neves","telefone":"98982721603","aniversario":"09/05/1994"},{"nome":"LUCAS COSTA MORAES","telefone":"98991981408","aniversario":"09/05/1975"},{"nome":"Luciara Freitas de Melo","telefone":"98983005517","aniversario":"09/05/1995"},{"nome":"Nery Eloi Oliveira","telefone":"98985339696","aniversario":"09/05/1975"},{"nome":"Nese Pereira dos Anjos","telefone":"(98)97015-4248","aniversario":"09/05/1997"},{"nome":"Alessio Souza Costa","telefone":"98984026596","aniversario":"10/05/1991"},{"nome":"Caio Andre Galeno Cardoso","telefone":"086999353525","aniversario":"10/05/1999"},{"nome":"Fernando de Paiva Magalhães","telefone":"98992388400","aniversario":"10/05/1993"},{"nome":"LUIS FERNANDO PAVÃO DOS SANTOS","telefone":"98984221305","aniversario":"10/05/1997"},{"nome":"PAMELLA RAIANE SOARES DA SILVA","telefone":"98984456271","aniversario":"10/05/1989"},{"nome":"Paulo Victor Costa Mesquita Pinto","telefone":"98991741075","aniversario":"10/05/1997"},{"nome":"José Marconi Barros Da Nobrega","telefone":"(98)98567-0228","aniversario":"10/05/1964"},{"nome":"ADRIELE FERREIRA","telefone":"98984789554","aniversario":"11/05/1998"},{"nome":"EVALDINEIA SALES LESSA DA SILVA","telefone":"98984607105","aniversario":"11/05/1977"},{"nome":"Marcos Ferreira Gomes","telefone":"98984443674","aniversario":"11/05/1988"},{"nome":"Romulo Felipe Negreiros de Sousa","telefone":"98982499689","aniversario":"11/05/2002"},{"nome":"Victor Araujo dos Santos","telefone":"(98)98838-3218","aniversario":"11/05/1989"},{"nome":"Antônio Carlos Oliveira Mendes Junior- Lojista","telefone":"98991306350","aniversario":"12/05/1996"},{"nome":"Higor de Jesus Trindade","telefone":"98988743955","aniversario":"12/05/1980"},{"nome":"Igor Ribeiro Guimarães","telefone":"98984035228","aniversario":"12/05/1993"},{"nome":"PEDRO ISAAC COSTA","telefone":"98987018523","aniversario":"12/05/2007"},{"nome":"Vitor Rafael Silva Matos","telefone":"98991038181","aniversario":"12/05/1984"},{"nome":"Matheus Costa Rosales","telefone":"(98)98235-1247","aniversario":"12/05/1998"},{"nome":"Carlos Nilo Soares Batista","telefone":"(98)98800-3030","aniversario":"12/05/1986"},{"nome":"Denice Oliveira da SIlva","telefone":"(98)98229-8358","aniversario":"12/05/1987"},{"nome":"MARIA HELENA DE MEDEIROS MOURA","telefone":"(98)98491-7561","aniversario":"12/05/1996"},{"nome":"Patrícia Elaine Alves Matos","telefone":"(98)8853-1358","aniversario":"12/05/1995"},{"nome":"Clarissa Brito Val","telefone":"+559891142572","aniversario":"12/05/1976"},{"nome":"Ana Cristina Leda Falcão","telefone":"98988354509","aniversario":"13/05/1971"},{"nome":"DESIRÉE WILNA MESQUITA SODRÉ","telefone":"98989341860","aniversario":"13/05/1992"},{"nome":"Francisco Raimundo Lima Diniz","telefone":"98985303447","aniversario":"13/05/1964"},{"nome":"LIA RAQUEL VIANA DE ABREU","telefone":"98984755509","aniversario":"13/05/1998"},{"nome":"Raphael Oliveira Palhano","telefone":"98988427313","aniversario":"13/05/1977"},{"nome":"Sandro Ubiratan Gomes dos Santos Júnior","telefone":"98981625853","aniversario":"13/05/1993"},{"nome":"Jeane Ferreira","telefone":"(98)98423-1636","aniversario":"13/05/1986"},{"nome":"Mariana De Paula Silva","telefone":"(98)98165-1260","aniversario":"13/05/2005"},{"nome":"Lucas Gabriel Gomes Do Espirito Santo","telefone":"(98)98194-5471","aniversario":"13/05/1997"},{"nome":"Adeley Costa de Nascimento","telefone":"99982454757","aniversario":"14/05/1981"},{"nome":"Angela Vanessa Carvalho Lima","telefone":"98984578800","aniversario":"14/05/1999"},{"nome":"INGRIND FEITOZA MUNIZ","telefone":"98991713922","aniversario":"14/05/1997"},{"nome":"JADER LUIZ COSTA SILVA","telefone":"98991699535","aniversario":"14/05/1976"},{"nome":"Julyana Hellen Macedo de Lima","telefone":"(98)82616181","aniversario":"14/05/1997"},{"nome":"Rafaela Carvalho Ximenes","telefone":"9884168975","aniversario":"14/05/1998"},{"nome":"RODRIGO COELHO NABATE","telefone":"98986033588","aniversario":"14/05/1996"},{"nome":"Aurilene Silva Dos Santos","telefone":"(98)98786-6946","aniversario":"14/05/2001"},{"nome":"Leonardo Sarmento Pires De Sá","telefone":"(98)98411-2164","aniversario":"14/05/1980"},{"nome":"Ivo André Spiazzi","telefone":"(51)99448-6060","aniversario":"14/05/1997"},{"nome":"Adriano Lobão Souza","telefone":"98981388714","aniversario":"15/05/1990"},{"nome":"Raphael Barros de Oliveira Palmer","telefone":"98988569667","aniversario":"15/05/1990"},{"nome":"Renan Raylson Silva Bezerra","telefone":"98984317082","aniversario":"15/05/1992"},{"nome":"Gabriel Bastos Viana","telefone":"(98)98604-9441","aniversario":"15/05/1998"},{"nome":"Camila Bianca Alvares Santos da Costa","telefone":"(98)98136-9465","aniversario":"15/05/1999"},{"nome":"André Gustavo Vieira da Costa","telefone":"(98)98539-8832","aniversario":"15/05/2005"},{"nome":"Mikael Gerson Dos Santos Carvalho","telefone":"(98)98769-3985","aniversario":"15/05/1992"},{"nome":"Beatriz dos Santos de Jesus","telefone":"98985161439","aniversario":"16/05/2000"},{"nome":"JOHN HERLLICH WATANABE DOS ANJOS","telefone":"98981687458","aniversario":"16/05/1998"},{"nome":"higor dos Santos Coltinho","telefone":"98981597716","aniversario":"17/05/1987"},{"nome":"Leudimar Carvalho Soares Filho","telefone":"98996115546","aniversario":"17/05/1989"},{"nome":"Rhavelly Cavalcanti M De Araujo Bouchines","telefone":"98991288061","aniversario":"17/05/1985"},{"nome":"Jhonatas Cardoso Rodrigues","telefone":"(39)98498-4751","aniversario":"17/05/2000"},{"nome":"Leandra de Paula","telefone":"(98)99187-5063","aniversario":"17/05/1995"},{"nome":"Thayane Ribeiro","telefone":"(98)98466-2189","aniversario":"17/05/1995"},{"nome":"Abnner Setubal Pinheiro dos Santos","telefone":"(98)985731856","aniversario":"18/05/1996"},{"nome":"Isadora Lima Pereira","telefone":"98991424244","aniversario":"18/05/1990"},{"nome":"Rafhael Campos Santos","telefone":"98999037869","aniversario":"18/05/1989"},{"nome":"Renato Sousa Pinto","telefone":"98984201440","aniversario":"18/05/1983"},{"nome":"Thalyta Froes","telefone":"98982101987","aniversario":"18/05/1987"},{"nome":"Alex Miranda Leite","telefone":"(98)99156-1109","aniversario":"18/05/1988"},{"nome":"Rodrigo Matos","telefone":"(98)98136-3660","aniversario":"18/05/1978"},{"nome":"DAVI DE RAIUMUNDO RODRIGUES MENDES","telefone":"98982172987","aniversario":"19/05/1993"},{"nome":"EMERSON FONSECA COSTA","telefone":"98991081519","aniversario":"19/05/1998"},{"nome":"ERIKA VANESSA CARDOSO","telefone":"98982104567","aniversario":"19/05/1994"},{"nome":"Fabio Luis  do Nascimento Cutrim Filho","telefone":"98988526812","aniversario":"19/05/2004"},{"nome":"JOÃO PAULO DE MORAIS SILVA JUNIOR","telefone":"98996015861","aniversario":"19/05/1988"},{"nome":"Jurandir Andrade de Abreu","telefone":"98984285332","aniversario":"19/05/1979"},{"nome":"Levi Merquíades Faray Ferreira","telefone":"(98)98466-3169","aniversario":"19/05/2005"},{"nome":"João Filipe Chaves Costa","telefone":"(98)98456-1641","aniversario":"19/05/1991"},{"nome":"Natália Alves Da Cunha","telefone":"(35)99162-7217","aniversario":"19/05/1989"},{"nome":"Pedro Henrique Albuquerque de Oliveira","telefone":"(98)98429-4032","aniversario":"19/05/2005"},{"nome":"Gustavo André Da Silva Lopes","telefone":"(98)98426-0591","aniversario":"19/05/1984"},{"nome":"ANDERSON SILVA","telefone":"(98)99187-3107","aniversario":"20/05/1992"},{"nome":"CREUDILENE DOS ANJOS SILVA","telefone":"98991661754","aniversario":"20/05/1987"},{"nome":"Isabela Mendonça Batista Alencar","telefone":"98988097788","aniversario":"20/05/1978"},{"nome":"MARCELO DE JESUS SILVA SANTOS","telefone":"98988499006","aniversario":"20/05/1977"},{"nome":"VENANCIA NETA DUARTE GASPAR","telefone":"98982918269","aniversario":"20/05/1981"},{"nome":"Douglas Cordeiro Mendes Dos Santos","telefone":"(94)99271-6954","aniversario":"20/05/1991"},{"nome":"Natalia Maciel Dantas De Araújo","telefone":"(98)99189-1028","aniversario":"20/05/1985"},{"nome":"Hudson Teylon Trovão Da Silva","telefone":"(99)99165-5764","aniversario":"20/05/1993"},{"nome":"Murilo José Santos Silva Junior","telefone":"(98)99218-3939","aniversario":"20/05/1987"},{"nome":"Artur Terças De Almeida","telefone":"98984916443","aniversario":"21/05/1989"},{"nome":"Djanyllson Carlos Silva Santos","telefone":"98992445504","aniversario":"21/05/2002"},{"nome":"José dos Reis Luz Junior","telefone":"(98)987128900","aniversario":"21/05/1983"},{"nome":"PATRICIA DE SOUSA GARCIA","telefone":"98984168091","aniversario":"21/05/1993"},{"nome":"Paula Rogéria Cavalcante Leite Barros","telefone":"(99)981577144","aniversario":"21/05/1987"},{"nome":"Rogério Araújo Guterres","telefone":"(98)98712-8434","aniversario":"21/05/1975"},{"nome":"Joel da Costa Reis","telefone":"(94)98408-2041","aniversario":"21/05/1992"},{"nome":"HORTENCIA TALIA MENDES SILVA","telefone":"98983339086","aniversario":"22/05/1997"},{"nome":"Alina Maria Avelar Silva","telefone":"98989100980","aniversario":"23/05/1977"},{"nome":"Gabriel Almeida Oliveira","telefone":"98991073696","aniversario":"23/05/2004"},{"nome":"Jonas de Souza Oliveira","telefone":"98991990224","aniversario":"23/05/1984"},{"nome":"Nilton de Jesus Pinheiro dos Reis","telefone":"98985613352","aniversario":"23/05/1998"},{"nome":"ROGERIO ROCHA NASCIMENTO","telefone":"98984884966","aniversario":"23/05/2000"},{"nome":"ROSIANE SOUSA CALDAS","telefone":"98992409558","aniversario":"23/05/1980"},{"nome":"ISMAEL DA SILVA PEREIRA","telefone":"98987275975","aniversario":"24/05/1953"},{"nome":"Jhonatan Alves da Silva","telefone":"98981110786","aniversario":"24/05/1999"},{"nome":"Kerlly Silva de Araujo","telefone":"(98)991456535","aniversario":"24/05/1978"},{"nome":"LUZINETE NASCIMENTO FRAZÃO","telefone":"98987365349","aniversario":"24/05/1994"},{"nome":"Saulo RMB Inoue","telefone":"98981279111","aniversario":"24/05/1988"},{"nome":"Jorge Luis Silva Carneiro","telefone":"(98)98424-1690","aniversario":"24/05/1988"},{"nome":"Pedro Augusto de Lima Da Silva","telefone":"(98)98514-9624","aniversario":"24/05/2003"},{"nome":"Alfredo Cristiano da Silva","telefone":"98984422012","aniversario":"25/05/1985"},{"nome":"Ana Luiza Carvalho de A. Araujo","telefone":"98981143683","aniversario":"25/05/2001"},{"nome":"Carlos Eduardo Moraes de Sa","telefone":"98981161373","aniversario":"25/05/1976"},{"nome":"Eline de Carvalho Lima Pinheiro","telefone":"(98)991263258","aniversario":"25/05/1993"},{"nome":"Mateus Santos Da Silva","telefone":"(98)98516-1439","aniversario":"25/05/2000"},{"nome":"Paulo Renato Silva Melo","telefone":"(98)98579-0968","aniversario":"25/05/2003"},{"nome":"JOELMARA FURTADO DOS SANTOS PEREIRA","telefone":"(98)8473-6629","aniversario":"25/05/1988"},{"nome":"Maria Eduarda de Oliveira Costa","telefone":"(98)98453-5439","aniversario":"25/05/1998"},{"nome":"FLAVIA LIMA","telefone":"(98) 991522633","aniversario":"26/05/1986"},{"nome":"RAILA TALIA MACEDO OLIVEIRA","telefone":"98982825070","aniversario":"26/05/1997"},{"nome":"Zaquiel Maciel Ramos","telefone":"98984194300","aniversario":"26/05/1998"},{"nome":"Fabio Carvalho Araújo","telefone":"(98)98839-5516","aniversario":"26/05/1983"},{"nome":"Alessandro Mafra Silva","telefone":"98988806721","aniversario":"27/05/1987"},{"nome":"Raíssa Pinheiro","telefone":"9898203-7269","aniversario":"27/05/1996"},{"nome":"RODRIGO COSTA DE SALES MUNIZ","telefone":"98981866520","aniversario":"27/05/1992"},{"nome":"Frank Gomes","telefone":"(21)99785-2705","aniversario":"27/05/1979"},{"nome":"Facundo Ezequiel Menossi","telefone":"(98)99151-6164","aniversario":"27/05/1979"},{"nome":"Johnny Santos Oliveira","telefone":"(98)98891-5444","aniversario":"27/05/1997"},{"nome":"JEFFERSON RIBAMAR FERREIRA","telefone":"98988221252","aniversario":"28/05/1969"},{"nome":"Paula Ramos Almeida Penha","telefone":"98988210011","aniversario":"28/05/1977"},{"nome":"Ribamar Leite","telefone":"98988916842","aniversario":"28/05/1970"},{"nome":"Kelciane Gonçalves","telefone":"(98)98234-1610","aniversario":"28/05/1983"},{"nome":"Wagner Marques Costa Sobrinho","telefone":"9898127","aniversario":"28/05/1998"},{"nome":"Bruna Caroline Costa Silva","telefone":"","aniversario":"29/05/1996"},{"nome":"ESMERALDO RIBEIRO NETO","telefone":"98992341707","aniversario":"29/05/1990"},{"nome":"HYAMN FERNANDES DINIZ PINHEIRO","telefone":"98985437429","aniversario":"29/05/1999"},{"nome":"Ildemar da Silva Viana","telefone":"98991493616","aniversario":"29/05/1993"},{"nome":"JONEIDE FORTES TEIXEIRA","telefone":"98984552658","aniversario":"29/05/2000"},{"nome":"Kelly Cristine Reis Dantas","telefone":"99982061608","aniversario":"29/05/1887"},{"nome":"Paula Denise Ribeira Aguiar Pessoa","telefone":"98985626151","aniversario":"29/05/1982"},{"nome":"Maria Stella Rodrigues Cooper Magalhães","telefone":"(98)98151-6152","aniversario":"29/05/1983"},{"nome":"Matheus Franca da Luz","telefone":"(98)98435-3893","aniversario":"29/05/1996"},{"nome":"Diogo Dos Santos Ferreira","telefone":"(98)97006-4267","aniversario":"29/05/2006"},{"nome":"CAMILA DIEGUEZ","telefone":"989812004","aniversario":"30/05/2004"},{"nome":"MARLON ROBERTO FERREIRO SILVA","telefone":"98988889978","aniversario":"30/05/1984"},{"nome":"Stela Regina Batista Setúbal","telefone":"98985814222","aniversario":"30/05/1994"},{"nome":"Fernanda Ferro Leitão","telefone":"(98)97004-5757","aniversario":"30/05/1997"},{"nome":"Rossana Aboud Matos de Almeida","telefone":"(98)99128-1955","aniversario":"30/05/1983"},{"nome":"Sarah Moraes Gomes Valois","telefone":"(98)98173-0669","aniversario":"30/05/1991"},{"nome":"Guilherme Santos Soares","telefone":"98989089381","aniversario":"31/05/2002"},{"nome":"Júlia Vilaca Goyata","telefone":"11959061146","aniversario":"31/05/1986"},{"nome":"WILIAM DINI NUNES","telefone":"98988170173","aniversario":"31/05/1984"},{"nome":"Rafael Silva Guterres","telefone":"(98)98704-0464","aniversario":"31/05/2001"},{"nome":"Denilson da Silva","telefone":"(98)98511-1387","aniversario":"31/05/1994"},{"nome":"Amélia Barato","telefone":"(98)98835-6835","aniversario":"31/05/1987"},{"nome":"Allan Christian AlveS Martins","telefone":"(98)98417-1899","aniversario":"31/05/1993"},{"nome":"Gabriel Hagge Ferreira Barreto","telefone":"(98)99993-4584","aniversario":"31/05/2002"}];
+
+// ── DEFAULTS ───────────────────────────────────────────
+const SHEETS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSQ63Rcu-tym68FpjJgJt2eKGGSAFreyYQEK2EWoFAwAAVXQB0gk0Ey_be5LMbmoQ/pub?output=csv';
+
+const DEFAULTS = {
+  sheetsUrl: SHEETS_URL,
+  colNome: 'Nome/Nome Fantasia',
+  colTel: 'Celular',
+  colBday: 'Nascimento',
+  dateFormat: 'DD/MM/YYYY',
+  msgTemplate: 'Olá {NOME}! 🎂 Feliz Aniversário! Desejamos muitas felicidades nesse dia tão especial. Como presentinho, temos um brinde especial e um desconto exclusivo esperando por você aqui na WeFix. Venha nos visitar! 🎉'
+};
+
+let settings = {};
+let allClients = [];
+
+// ── INIT ───────────────────────────────────────────────
+function init() {
+  const saved = localStorage.getItem('bday_settings');
+  // Merge saved over DEFAULTS, but always keep the hardcoded URL
+  settings = saved ? { ...DEFAULTS, ...JSON.parse(saved), sheetsUrl: SHEETS_URL } : { ...DEFAULTS };
+  applySettingsToUI();
+  updateDateBadge();
+  document.getElementById('setupGuide').style.display = 'none';
+  loadData();
+}
+
+function applySettingsToUI() {
+  document.getElementById('sheetsUrl').value = settings.sheetsUrl;
+  document.getElementById('colNome').value = settings.colNome;
+  document.getElementById('colTel').value = settings.colTel;
+  document.getElementById('colBday').value = settings.colBday;
+  document.getElementById('dateFormat').value = settings.dateFormat;
+  document.getElementById('msgTemplate').value = settings.msgTemplate;
+}
+
+function saveSettings() {
+  settings.sheetsUrl = document.getElementById('sheetsUrl').value.trim();
+  settings.colNome = document.getElementById('colNome').value.trim() || 'nome';
+  settings.colTel = document.getElementById('colTel').value.trim() || 'telefone';
+  settings.colBday = document.getElementById('colBday').value.trim() || 'aniversario';
+  settings.dateFormat = document.getElementById('dateFormat').value;
+  settings.msgTemplate = document.getElementById('msgTemplate').value.trim();
+  localStorage.setItem('bday_settings', JSON.stringify(settings));
+}
+
+function saveAndLoad() {
+  saveSettings();
+  document.getElementById('setupGuide').style.display = 'none';
+  loadData();
+}
+
+// ── DATE UTILS ─────────────────────────────────────────
+function updateDateBadge() {
+  const d = new Date();
+  const day = String(d.getDate()).padStart(2,'0');
+  const month = String(d.getMonth()+1).padStart(2,'0');
+  const year = d.getFullYear();
+  const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  document.getElementById('todayBadge').innerHTML =
+    `${days[d.getDay()]} <span>${day}/${month}/${year}</span>`;
+}
+
+function parseBirthday(str) {
+  if (!str) return null;
+  str = str.trim();
+  const fmt = settings.dateFormat;
+  let day, month, year = null;
+
+  if (fmt === 'DD/MM/YYYY') {
+    const p = str.split(/[\/\-]/);
+    day = parseInt(p[0]); month = parseInt(p[1]); year = p[2] ? parseInt(p[2]) : null;
+  } else if (fmt === 'DD/MM') {
+    const p = str.split(/[\/\-]/);
+    day = parseInt(p[0]); month = parseInt(p[1]);
+  } else if (fmt === 'MM/DD/YYYY') {
+    const p = str.split(/[\/\-]/);
+    month = parseInt(p[0]); day = parseInt(p[1]); year = p[2] ? parseInt(p[2]) : null;
+  } else if (fmt === 'YYYY-MM-DD') {
+    const p = str.split('-');
+    year = parseInt(p[0]); month = parseInt(p[1]); day = parseInt(p[2]);
+  } else {
+    // auto-detect: try DD/MM/YYYY, then YYYY-MM-DD
+    let p = str.split('/');
+    if (p.length >= 2) {
+      day = parseInt(p[0]); month = parseInt(p[1]); year = p[2] ? parseInt(p[2]) : null;
+    } else {
+      p = str.split('-');
+      if (p.length === 3 && p[0].length === 4) {
+        year = parseInt(p[0]); month = parseInt(p[1]); day = parseInt(p[2]);
+      }
+    }
+  }
+
+  if (!day || !month || day < 1 || day > 31 || month < 1 || month > 12) return null;
+  return { day, month, year };
+}
+
+function daysUntilBirthday(bday) {
+  const today = new Date();
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const thisYear = today.getFullYear();
+  let next = new Date(thisYear, bday.month - 1, bday.day);
+  if (next < todayMidnight) next = new Date(thisYear + 1, bday.month - 1, bday.day);
+  return Math.round((next - todayMidnight) / 86400000);
+}
+
+function calcAge(bday) {
+  if (!bday.year) return null;
+  const today = new Date();
+  let age = today.getFullYear() - bday.year;
+  if (today.getMonth() + 1 < bday.month ||
+    (today.getMonth() + 1 === bday.month && today.getDate() < bday.day)) age--;
+  return age;
+}
+
+function formatDateDisplay(bday) {
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return `${String(bday.day).padStart(2,'0')} ${months[bday.month-1]}${bday.year ? ' de '+bday.year : ''}`;
+}
+
+// ── PHONE / WHATSAPP ───────────────────────────────────
+function cleanPhone(raw) {
+  const digits = String(raw).replace(/\D/g, '');
+  if (digits.startsWith('55') && digits.length >= 12) return digits;
+  if (digits.length >= 10) return '55' + digits;
+  return digits;
+}
+
+function formatPhoneDisplay(raw) {
+  const d = String(raw).replace(/\D/g, '');
+  if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return raw;
+}
+
+function buildWppUrl(phone, name) {
+  const msg = settings.msgTemplate.replace(/\{NOME\}/g, name);
+  return `https://wa.me/${cleanPhone(phone)}?text=${encodeURIComponent(msg)}`;
+}
+
+// ── GOOGLE SHEETS FETCH ────────────────────────────────
+function buildCSVUrl(rawUrl) {
+  rawUrl = rawUrl.trim();
+
+  // Already a published CSV URL
+  if (rawUrl.includes('/pub') && rawUrl.includes('output=csv')) return rawUrl;
+  if (rawUrl.includes('/pub?')) {
+    const u = new URL(rawUrl);
+    u.searchParams.set('output', 'csv');
+    return u.toString();
+  }
+  // Published URL without output param
+  if (rawUrl.includes('/pub')) {
+    return rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'output=csv';
+  }
+  // Regular edit URL — use export (needs public access, may have CORS issues)
+  const idMatch = rawUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  if (idMatch) {
+    return `https://docs.google.com/spreadsheets/d/${idMatch[1]}/export?format=csv&gid=0`;
+  }
+  return rawUrl;
+}
+
+async function fetchCSV(url) {
+  const csvUrl = buildCSVUrl(url);
+  // Quando aberto como arquivo local (file://) o browser bloqueia fetch externo (CORS null origin).
+  // Usamos um proxy público para contornar.
+  const isLocal = location.protocol === 'file:';
+  const fetchUrl = isLocal
+    ? 'https://corsproxy.io/?' + encodeURIComponent(csvUrl)
+    : csvUrl;
+  const resp = await fetch(fetchUrl);
+  if (!resp.ok) throw new Error(`Erro ${resp.status}: ${resp.statusText}`);
+  return await resp.text();
+}
+
+// ── CSV PARSER ─────────────────────────────────────────
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+    else { cur += c; }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
+  if (!lines.length) return [];
+  const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,''));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const vals = parseCSVLine(lines[i]);
+    const row = {};
+    headers.forEach((h, idx) => { row[h] = (vals[idx] || '').trim(); });
+    rows.push(row);
+  }
+  return rows;
+}
+
+// ── LOAD DATA ──────────────────────────────────────────
+async function loadData() {
+  // Se estiver em servidor (http/https), tenta buscar dados frescos
+  if (location.protocol !== 'file:' && settings.sheetsUrl) {
+    showStatus('loading', 'Buscando dados da planilha...');
+    try {
+      const csv = await fetchCSV(settings.sheetsUrl);
+      const rows = parseCSV(csv);
+      const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+      const colN = norm(settings.colNome);
+      const colT = norm(settings.colTel);
+      const colB = norm(settings.colBday);
+      const clean = v => (!v || v.trim() === '------' || v.trim() === '-') ? '' : v.trim();
+      allClients = rows
+        .map(r => ({
+          nome: clean(r[colN] || r['nome/nome fantasia'] || r['nome'] || ''),
+          telefone: clean(r[colT] || r['celular'] || r['telefone'] || r['tel'] || r['fone'] || r['whatsapp'] || ''),
+          aniversario: clean(r[colB] || r['nascimento'] || r['aniversario'] || r['data_nascimento'] || '')
+        }))
+        .filter(c => c.nome && c.aniversario);
+      showStatus('success', `✓ ${allClients.length} clientes carregados.`);
+      setTimeout(() => showStatus('hidden'), 3000);
+      renderAll();
+      return;
+    } catch(e) { /* cai no fallback abaixo */ }
+  }
+
+  // Fallback: usa dados embutidos no arquivo (sempre funciona offline/local)
+  allClients = CLIENTES_EMBEDDED.filter(c => c.nome && c.aniversario);
+  showStatus('success', `✓ ${allClients.length} clientes — dados de 27/05/2026`);
+  setTimeout(() => showStatus('hidden'), 4000);
+  renderAll();
+}
+
+// ── RENDER ─────────────────────────────────────────────
+function renderAll(forceEmpty = false) {
+  if (forceEmpty || !allClients.length) {
+    renderEmpty();
+    return;
+  }
+
+  const today = [];
+  const week = [];
+
+  allClients.forEach(c => {
+    const bday = parseBirthday(c.aniversario);
+    if (!bday) return;
+    const daysAway = daysUntilBirthday(bday);
+    if (daysAway === 0) today.push({ ...c, bday });
+    else if (daysAway > 0 && daysAway <= 7) week.push({ ...c, bday, daysAway });
+  });
+
+  // Sort week by daysAway
+  week.sort((a, b) => a.daysAway - b.daysAway);
+
+  renderToday(today);
+  renderWeek(week);
+
+  document.getElementById('todayCount').textContent = today.length;
+  document.getElementById('weekCount').textContent = week.length;
+}
+
+function renderToday(list) {
+  const section = document.getElementById('todaySection');
+  if (!list.length) {
+    section.innerHTML = `
+      <div class="empty-state" style="margin-bottom:24px;">
+        <div class="empty-icon">🎈</div>
+        <p>Nenhum aniversariante hoje.<br>Aproveite para checar os próximos dias!</p>
+      </div>`;
+    return;
+  }
+
+  const cards = list.map(c => {
+    const age = calcAge(c.bday);
+    const wppUrl = buildWppUrl(c.telefone, c.nome);
+    return `
+      <div class="bday-card today">
+        <div class="card-top">
+          <div class="card-name">${escHtml(c.nome)}</div>
+          ${age ? `<span class="card-age">🎂 ${age} anos</span>` : '<span class="card-age">🎂 Hoje!</span>'}
+        </div>
+        <div class="card-date">📅 ${formatDateDisplay(c.bday)}</div>
+        ${c.telefone ? `<div class="card-phone">📱 ${formatPhoneDisplay(c.telefone)}</div>` : ''}
+        ${c.telefone ? `<a class="btn-wpp" href="${wppUrl}" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Enviar Parabéns
+        </a>` : '<span style="color:var(--muted);font-size:12px;">Sem telefone</span>'}
+      </div>`;
+  }).join('');
+
+  section.innerHTML = `<div class="cards-grid">${cards}</div>`;
+}
+
+function renderWeek(list) {
+  const tableSection = document.getElementById('weekSection');
+  const emptySection = document.getElementById('weekEmpty');
+  const tbody = document.getElementById('weekTableBody');
+
+  if (!list.length) {
+    tableSection.style.display = 'none';
+    emptySection.style.display = 'block';
+    return;
+  }
+
+  tableSection.style.display = 'block';
+  emptySection.style.display = 'none';
+
+  tbody.innerHTML = list.map(c => {
+    const wppUrl = c.telefone ? buildWppUrl(c.telefone, c.nome) : '';
+    const age = calcAge(c.bday);
+    const dLabel = c.daysAway === 1 ? 'amanhã' : `em ${c.daysAway} dias`;
+    return `
+      <tr>
+        <td>${formatDateDisplay(c.bday)}${age ? ` <span style="color:var(--muted);font-size:12px;">(${age} anos)</span>` : ''}</td>
+        <td style="font-weight:600;color:#e6edf3;">${escHtml(c.nome)}</td>
+        <td style="color:var(--blue);">${c.telefone ? formatPhoneDisplay(c.telefone) : '<span style="color:var(--muted)">—</span>'}</td>
+        <td><span class="days-away">${dLabel}</span></td>
+        <td>${wppUrl ? `<a class="btn-wpp" href="${wppUrl}" target="_blank" style="padding:5px 12px;font-size:12px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>` : '—'}</td>
+      </tr>`;
+  }).join('');
+}
+
+function renderEmpty() {
+  document.getElementById('todaySection').innerHTML = '';
+  document.getElementById('weekSection').style.display = 'none';
+  document.getElementById('weekEmpty').style.display = 'none';
+  document.getElementById('todayCount').textContent = '0';
+  document.getElementById('weekCount').textContent = '0';
+}
+
+// ── UI HELPERS ─────────────────────────────────────────
+function toggleConfig() {
+  const p = document.getElementById('configPanel');
+  if (p.classList.contains('hidden')) {
+    p.classList.remove('hidden'); p.classList.add('visible');
+  } else {
+    p.classList.remove('visible'); p.classList.add('hidden');
+  }
+}
+
+function showStatus(type, msg) {
+  const bar = document.getElementById('statusBar');
+  const spinner = document.getElementById('statusSpinner');
+  const msgEl = document.getElementById('statusMsg');
+  if (type === 'hidden') { bar.className = 'status-bar hidden'; return; }
+  bar.className = `status-bar ${type}`;
+  spinner.style.display = type === 'loading' ? 'block' : 'none';
+  msgEl.textContent = msg;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── START ──────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

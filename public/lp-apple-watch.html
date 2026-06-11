@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assistência Apple Watch em São Luís — We Three | IRP Apple Autorizada</title>
+  <meta name="description" content="Troca de tela, bateria e reparos em Apple Watch em São Luís. Autorizada IRP Apple. Até 2 anos de garantia. Coleta e entrega grátis. Atendimento em até 24h." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #080808; --surface: #111111; --surface2: #161616; --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12); --text: #EFEFEF; --muted: rgba(255,255,255,0.40); --muted2: rgba(255,255,255,0.60); --blue: #2563EB; --blue-glow: rgba(37,99,235,0.25); --green: #22C55E; --r: 20px; --r-lg: 28px; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 60px; background: rgba(8,8,8,0.90); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.3px; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link { font-size: 0.78rem; color: var(--muted); text-decoration: none; font-weight: 500; padding: 5px 10px; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .nav-link.active { color: var(--text); }
+    .nav-cta { display: inline-flex; align-items: center; gap: 7px; background: var(--blue); color: #fff; border-radius: 10px; padding: 8px 18px; font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: opacity 0.2s; margin-left: 8px; }
+    .nav-cta:hover { opacity: 0.88; }
+    @media (max-width: 768px) { .nav-links { display: none; } nav { padding: 0 20px; } }
+    .hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 100px 40px 80px; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37,99,235,0.14) 0%, transparent 70%); pointer-events: none; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border2); border-radius: 100px; padding: 6px 16px; font-size: 0.75rem; font-weight: 500; color: var(--muted2); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 36px; }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 6rem); font-weight: 900; line-height: 1.0; letter-spacing: -3px; max-width: 960px; margin-bottom: 28px; }
+    .hero h1 em { font-style: italic; font-weight: 300; color: var(--muted2); }
+    .hero-sub { font-size: clamp(0.95rem, 1.4vw, 1.15rem); color: var(--muted); line-height: 1.75; max-width: 480px; margin-bottom: 48px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 9px; background: var(--blue); color: #fff; border-radius: 14px; padding: 16px 32px; font-size: 0.95rem; font-weight: 700; text-decoration: none; transition: opacity 0.2s, transform 0.15s; }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 9px; background: transparent; color: var(--muted2); border: 1px solid var(--border2); border-radius: 14px; padding: 16px 28px; font-size: 0.95rem; font-weight: 500; text-decoration: none; transition: border-color 0.2s, color 0.2s; }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+    .scroll-hint { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; }
+    .scroll-hint-line { width: 1px; height: 36px; background: linear-gradient(to bottom, var(--border2), transparent); }
+    .trust-bar { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 20px 40px; }
+    .trust-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; }
+    .trust-item { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-weight: 500; color: var(--muted2); white-space: nowrap; }
+    .trust-divider { width: 1px; height: 20px; background: var(--border); }
+    @media (max-width: 600px) { .trust-divider { display: none; } .trust-inner { gap: 20px; } }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+    .rule { height: 1px; background: var(--border); }
+    .sec-header { padding: 80px 0 52px; }
+    .sec-tag { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin-bottom: 16px; }
+    .sec-title { font-size: clamp(1.8rem, 3.5vw, 3rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1; max-width: 600px; }
+    .sec-title em { font-style: italic; font-weight: 300; color: var(--muted2); }
+    .sec-body { font-size: 1rem; color: var(--muted); line-height: 1.75; max-width: 440px; margin-top: 16px; }
+    .irp-badge { display: inline-flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid rgba(37,99,235,0.35); border-radius: 14px; padding: 12px 20px; font-size: 0.82rem; font-weight: 600; color: var(--text); margin-top: 40px; }
+    .irp-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 8px rgba(37,99,235,0.8); }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding-bottom: 80px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 28px; transition: border-color 0.25s, transform 0.2s; position: relative; overflow: hidden; }
+    .service-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .service-card::after { content: ''; position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; border-radius: 50%; background: var(--blue-glow); filter: blur(40px); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .service-card:hover::after { opacity: 1; }
+    .service-icon { width: 44px; height: 44px; background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .service-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .service-desc { font-size: 0.835rem; color: var(--muted); line-height: 1.65; margin-bottom: 16px; }
+    .service-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .service-tag { font-size: 0.72rem; font-weight: 500; color: var(--muted2); border: 1px solid var(--border2); border-radius: 100px; padding: 3px 10px; }
+    .service-price { font-size: 0.78rem; font-weight: 600; color: var(--muted2); }
+    .service-price strong { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .service-cta { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: gap 0.2s; }
+    .service-cta:hover { gap: 10px; }
+    .service-other { background: var(--surface2); }
+    .photo-section { padding-bottom: 80px; }
+    .photo-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .photo-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .photo-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .photo-grid-featured { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    .photo-slot { background: var(--surface); border: 1px dashed var(--border2); border-radius: var(--r); overflow: hidden; position: relative; }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-slot.tall { aspect-ratio: 4/5; }
+    .photo-slot.square { aspect-ratio: 1/1; }
+    .photo-slot.wide { aspect-ratio: 16/9; }
+    .photo-slot.featured { aspect-ratio: 4/3; }
+    .photo-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; }
+    .photo-placeholder svg { opacity: 0.25; }
+    .photo-placeholder span { font-size: 0.75rem; color: var(--muted); font-weight: 500; line-height: 1.5; }
+    @media (max-width: 600px) { .photo-grid-4, .photo-grid-3 { grid-template-columns: 1fr 1fr; } .photo-grid-featured { grid-template-columns: 1fr; } }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: 80px; }
+    .testimonial-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 28px; }
+    .stars { display: flex; gap: 3px; margin-bottom: 16px; }
+    .star { color: #FBBF24; font-size: 0.85rem; }
+    .testimonial-card blockquote { font-size: 0.875rem; color: var(--muted2); line-height: 1.75; margin-bottom: 20px; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.25); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--blue); overflow: hidden; flex-shrink: 0; }
+    .author-name { font-size: 0.85rem; font-weight: 700; }
+    .author-sub { font-size: 0.75rem; color: var(--muted); }
+    @media (max-width: 768px) { .testimonials-grid { grid-template-columns: 1fr; } }
+    .faq-list { padding-bottom: 80px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q { width: 100%; background: none; border: none; color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 24px 0; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; transition: color 0.2s; }
+    .faq-q:hover { color: var(--muted2); }
+    .faq-icon { flex-shrink: 0; width: 22px; height: 22px; background: var(--surface); border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 0.25s, background 0.2s; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--blue); border-color: var(--blue); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+    .faq-item.open .faq-a { max-height: 300px; }
+    .faq-a p { font-size: 0.875rem; color: var(--muted); line-height: 1.8; padding-bottom: 24px; }
+    .stats-strip { padding: 56px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 80px; }
+    .stat-cell { padding: 28px 32px; border-right: 1px solid var(--border); }
+    .stat-cell:last-child { border-right: none; }
+    .stat-val { font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 900; letter-spacing: -2px; line-height: 1; margin-bottom: 8px; }
+    .stat-val span { color: var(--blue); }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    @media (max-width: 768px) { .stats-strip { grid-template-columns: 1fr 1fr; } .stat-cell { border-right: none; border-bottom: 1px solid var(--border); } }
+    .process-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-bottom: 80px; }
+    .process-step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 28px; }
+    .step-num { font-size: 3rem; font-weight: 900; letter-spacing: -2px; color: rgba(255,255,255,0.05); line-height: 1; margin-bottom: 16px; }
+    .process-step h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; }
+    .process-step p { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+    @media (max-width: 768px) { .process-row { grid-template-columns: 1fr 1fr; } }
+    .cta-final { margin: 0 0 80px; background: linear-gradient(135deg, #0D1F4A 0%, #0D2060 50%, #0A1535 100%); border: 1px solid rgba(37,99,235,0.3); border-radius: 32px; padding: 80px 60px; display: flex; align-items: center; justify-content: space-between; gap: 40px; position: relative; overflow: hidden; }
+    .cta-final::before { content: ''; position: absolute; top: -60px; right: -60px; width: 300px; height: 300px; border-radius: 50%; background: rgba(37,99,235,0.3); filter: blur(80px); pointer-events: none; }
+    .cta-final-text { position: relative; z-index: 1; }
+    .cta-final h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1; margin-bottom: 14px; color: #fff; }
+    .cta-final p { font-size: 1rem; color: rgba(255,255,255,0.6); line-height: 1.7; max-width: 400px; }
+    .cta-final-actions { display: flex; gap: 12px; flex-direction: column; position: relative; z-index: 1; flex-shrink: 0; }
+    .btn-white { display: inline-flex; align-items: center; gap: 9px; background: #fff; color: #0D0D0D; border-radius: 12px; padding: 16px 28px; font-size: 0.9rem; font-weight: 700; text-decoration: none; transition: opacity 0.2s; white-space: nowrap; }
+    .btn-white:hover { opacity: 0.9; }
+    .btn-outline-white { display: inline-flex; align-items: center; gap: 9px; background: transparent; color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 14px 28px; font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: border-color 0.2s, color 0.2s; white-space: nowrap; }
+    .btn-outline-white:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+    @media (max-width: 768px) { .cta-final { flex-direction: column; padding: 48px 32px; } }
+    footer { border-top: 1px solid var(--border); padding: 40px; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+    .footer-logo { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .footer-logo span { color: var(--blue); }
+    .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+    .footer-link { font-size: 0.8rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .footer-link:hover { color: var(--text); }
+    .footer-right { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">We <span>Three</span></a>
+  <div class="nav-links">
+    <a href="lp-iphone.html" class="nav-link">iPhone</a>
+    <a href="lp-ipad.html" class="nav-link">iPad</a>
+    <a href="lp-apple-watch.html" class="nav-link active">Apple Watch</a>
+    <a href="lp-airpods.html" class="nav-link">AirPods</a>
+    <a href="lp-macbook.html" class="nav-link">MacBook</a>
+    <a href="lp-imac.html" class="nav-link">iMac</a>
+  </div>
+  <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20assistência%20para%20meu%20Apple%20Watch." class="nav-cta" target="_blank" rel="noopener">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Falar agora
+  </a>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow"><span class="eyebrow-dot"></span>Autorizada IRP Apple · São Luís, MA</div>
+  <h1>Assistência <em>Apple Watch</em><br>em São Luís.</h1>
+  <p class="hero-sub">Troca de tela, bateria e reparos com até 2 anos de garantia. Coleta e entrega grátis. Atendimento em até 24h.</p>
+  <div class="hero-actions">
+    <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20assistência%20para%20meu%20Apple%20Watch." target="_blank" rel="noopener" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Pedir orçamento agora
+    </a>
+    <a href="#servicos" class="btn-ghost">Ver serviços e preços</a>
+  </div>
+  <div class="irp-badge"><span class="irp-badge-dot"></span>Autorizada IRP Apple — Independent Repair Provider</div>
+  <div class="scroll-hint"><span>Ver mais</span><div class="scroll-hint-line"></div></div>
+</section>
+
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Até 2 anos de garantia</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Coleta e entrega grátis</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Atendimento em até 24h</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Parcele em até 18x</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>IRP Apple Autorizada</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats-strip">
+    <div class="stat-cell"><div class="stat-val">+<span>3.000</span></div><div class="stat-lbl">Dispositivos reparados</div></div>
+    <div class="stat-cell"><div class="stat-val"><span>2</span> anos</div><div class="stat-lbl">Garantia máxima nos reparos</div></div>
+    <div class="stat-cell"><div class="stat-val"><span>30</span> min</div><div class="stat-lbl">Troca de tela e bateria</div></div>
+    <div class="stat-cell"><div class="stat-val"><span>18</span>x</div><div class="stat-lbl">Parcelas no cartão de crédito</div></div>
+  </div>
+</div>
+
+<section id="servicos" class="wrap">
+  <div class="sec-header">
+    <span class="sec-tag">Serviços</span>
+    <h2 class="sec-title">O que consertamos <em>no seu Apple Watch</em></h2>
+    <p class="sec-body">Reparos com peças de qualidade, técnicos certificados e garantia de até 2 anos. Orçamento sem compromisso.</p>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card">
+      <div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3"/></svg></div>
+      <h3>Substituição de Tela</h3>
+      <p class="service-desc">Tela trincada, manchas ou sem resposta ao toque. Substituímos com peça de qualidade preservando o sensor OLED.</p>
+      <div class="service-meta"><span class="service-tag">30 minutos</span><span class="service-tag">Garantia até 2 anos</span></div>
+      <div class="service-price">A partir de <strong>R$ [PREÇO]</strong></div><br>
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20orçamento%20para%20troca%20de%20tela%20do%20Apple%20Watch." target="_blank" rel="noopener" class="service-cta">Pedir orçamento <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3"/></svg></div>
+      <h3>Troca de Vidro Frontal</h3>
+      <p class="service-desc">Vidro trincado mas tela funcionando. Economize até 70% comparado à troca completa do display.</p>
+      <div class="service-meta"><span class="service-tag">Até 3 horas</span><span class="service-tag">Economize até 70%</span></div>
+      <div class="service-price">A partir de <strong>R$ [PREÇO]</strong></div><br>
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20orçamento%20para%20troca%20de%20vidro%20do%20Apple%20Watch." target="_blank" rel="noopener" class="service-cta">Pedir orçamento <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><rect x="6" y="7" width="12" height="11" rx="1"/><path d="M9 7V5a3 3 0 016 0v2"/><line x1="12" y1="12" x2="12" y2="14"/></svg></div>
+      <h3>Troca de Bateria</h3>
+      <p class="service-desc">Watch que não dura o dia ou com capacidade abaixo de 80%. Restauramos a autonomia original em 30 minutos.</p>
+      <div class="service-meta"><span class="service-tag">30 minutos</span><span class="service-tag">Garantia até 2 anos</span></div>
+      <div class="service-price">A partir de <strong>R$ [PREÇO]</strong></div><br>
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20orçamento%20para%20troca%20de%20bateria%20do%20Apple%20Watch." target="_blank" rel="noopener" class="service-cta">Pedir orçamento <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <h3>Troca do Sensor Traseiro</h3>
+      <p class="service-desc">Sensor de batimento cardíaco falhou ou não detecta oxigênio no sangue. Restauramos as funções de saúde.</p>
+      <div class="service-meta"><span class="service-tag">Até 1 dia</span><span class="service-tag">Garantia até 2 anos</span></div>
+      <div class="service-price">A partir de <strong>R$ [PREÇO]</strong></div><br>
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20orçamento%20para%20troca%20do%20sensor%20do%20Apple%20Watch." target="_blank" rel="noopener" class="service-cta">Pedir orçamento <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/></svg></div>
+      <h3>Troca do Botão Crown / Power</h3>
+      <p class="service-desc">Digital Crown travado, com folga ou botão lateral sem resposta. Restauramos a navegação completa do watch.</p>
+      <div class="service-meta"><span class="service-tag">30 minutos</span><span class="service-tag">Garantia até 2 anos</span></div>
+      <div class="service-price">A partir de <strong>R$ [PREÇO]</strong></div><br>
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20orçamento%20para%20troca%20do%20botão%20do%20Apple%20Watch." target="_blank" rel="noopener" class="service-cta">Pedir orçamento <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+    <div class="service-card service-other">
+      <h3>Outros Reparos</h3>
+      <p class="service-desc">Reparo de placa · Troca de microfone · Desoxidação (dano por suor/água) · Diagnóstico completo</p><br>
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20orçamento%20para%20reparo%20no%20meu%20Apple%20Watch." target="_blank" rel="noopener" class="service-cta">Consultar disponibilidade <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+    </div>
+
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- FOTOS: REPAROS -->
+<section class="wrap photo-section">
+  <div class="sec-header"><span class="sec-tag">Nossos Reparos</span><h2 class="sec-title">Resultado que <em>fala por si</em></h2><p class="sec-body">Fotos reais dos nossos reparos em Apple Watch. Precisão e acabamento de nível profissional.</p></div>
+  <div class="photo-grid-featured" style="margin-bottom:12px;">
+    <div class="photo-slot featured"><div class="photo-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Reparo de tela Apple Watch (antes e depois)</span></div></div>
+    <div style="display:grid;gap:12px;">
+      <div class="photo-slot square"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Troca de bateria Watch</span></div></div>
+      <div class="photo-slot square"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Troca do vidro frontal</span></div></div>
+    </div>
+  </div>
+  <div class="photo-grid-4">
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Troca do sensor traseiro</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Troca do botão Crown</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Reparo de placa Watch</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Watch desoxidado</span></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section class="wrap">
+  <div class="sec-header"><span class="sec-tag">Como Funciona</span><h2 class="sec-title">Simples, rápido <em>e sem burocracia</em></h2></div>
+  <div class="process-row">
+    <div class="process-step"><div class="step-num">01</div><h4>Fale no WhatsApp</h4><p>Descreva o problema. Nosso técnico te responde com diagnóstico e valor em minutos.</p></div>
+    <div class="process-step"><div class="step-num">02</div><h4>Coleta grátis</h4><p>Combinamos a retirada. Buscamos o seu Apple Watch sem custo em São Luís.</p></div>
+    <div class="process-step"><div class="step-num">03</div><h4>Reparo em até 24h</h4><p>Técnicos certificados realizam o conserto. Você acompanha em tempo real.</p></div>
+    <div class="process-step"><div class="step-num">04</div><h4>Entrega com garantia</h4><p>Devolvemos o Apple Watch consertado com nota de serviço e garantia de até 2 anos.</p></div>
+  </div>
+</section>
+
+<!-- FOTOS: PROCESSO -->
+<section class="wrap photo-section">
+  <div class="sec-header" style="padding-top:0;"><span class="sec-tag">Nosso Processo</span><h2 class="sec-title">Veja como <em>trabalhamos</em></h2><p class="sec-body">Ferramentas especializadas e técnicos treinados para reparos de alta precisão em Apple Watch.</p></div>
+  <div class="photo-grid-3">
+    <div class="photo-slot tall"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Bancada com ferramentas de precisão</span></div></div>
+    <div class="photo-slot tall"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Técnico reparando Apple Watch</span></div></div>
+    <div class="photo-slot tall"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Teste pós-reparo / controle de qualidade</span></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- FOTOS: EMPRESA -->
+<section class="wrap photo-section">
+  <div class="sec-header"><span class="sec-tag">Nossa Empresa</span><h2 class="sec-title">Visite a <em>nossa loja</em></h2><p class="sec-body">Estamos no Windows Open Mall Jardim Renascença, São Luís — MA.</p></div>
+  <div class="photo-grid-2" style="margin-bottom:12px;">
+    <div class="photo-slot wide"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Fachada / entrada da loja</span></div></div>
+    <div class="photo-slot wide"><div class="photo-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Interior da loja / recepção</span></div></div>
+  </div>
+  <div class="photo-grid-3">
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Foto da equipe</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Atendimento ao cliente</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Certificado IRP Apple</span></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section class="wrap">
+  <div class="sec-header"><span class="sec-tag">Depoimentos</span><h2 class="sec-title">O que nossos <em>clientes falam</em></h2></div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card"><div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div><blockquote>"Troquei a tela do meu Apple Watch Series 8 aqui. Ficou como novo! Atendimento super rápido e preço bem melhor que a Apple Store."</blockquote><div class="testimonial-author"><div class="author-avatar">L</div><div><div class="author-name">Lucas A. S.</div><div class="author-sub">Apple Watch S8 · Troca de tela</div></div></div></div>
+    <div class="testimonial-card"><div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div><blockquote>"Bateria do meu Watch Ultra estava com 70% de capacidade. Trocaram, ficou excelente. Cumpriram o prazo e a garantia está valendo."</blockquote><div class="testimonial-author"><div class="author-avatar">P</div><div><div class="author-name">Patricia O.</div><div class="author-sub">Apple Watch Ultra · Bateria</div></div></div></div>
+    <div class="testimonial-card"><div class="stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div><blockquote>"O Digital Crown do meu Watch travou. Achei que ia perder o relógio, mas consertaram na hora. Sensacional! Recomendo 100%."</blockquote><div class="testimonial-author"><div class="author-avatar">G</div><div><div class="author-name">Gabriel T.</div><div class="author-sub">Apple Watch S7 · Digital Crown</div></div></div></div>
+  </div>
+</section>
+
+<!-- FOTOS: CLIENTES -->
+<section class="wrap photo-section" style="padding-top:0;">
+  <div class="sec-header" style="padding-top:32px;"><span class="sec-tag">Nossos Clientes</span><h2 class="sec-title">Clientes <em>satisfeitos</em></h2><p class="sec-body">Fotos e stories de clientes que compartilharam a experiência com a We Three.</p></div>
+  <div class="photo-grid-4">
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Foto do cliente 01</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Foto do cliente 02</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Foto do cliente 03</span></div></div>
+    <div class="photo-slot square"><div class="photo-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Foto do cliente 04</span></div></div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section class="wrap">
+  <div class="sec-header"><span class="sec-tag">Dúvidas Frequentes</span><h2 class="sec-title">Antes de ligar, <em>veja isso</em></h2></div>
+  <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Consertam todas as versões de Apple Watch?<span class="faq-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><p>Atendemos Apple Watch Series 3 até Ultra 2. Confirme a disponibilidade de peças para o seu modelo pelo WhatsApp antes do envio.</p></div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">O Watch mantém resistência à água após o reparo?<span class="faq-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><p>Realizamos a vedação correta após reparos. No entanto, para manutenção oficial da certificação de resistência à água, recomendamos o teste na Apple. Informamos tudo isso antes de qualquer serviço.</p></div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Vocês usam peças originais Apple?<span class="faq-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><p>Somos uma assistência autorizada IRP Apple. Utilizamos peças Apple genuínas e de alta qualidade certificada, garantindo total compatibilidade com o seu Apple Watch.</p></div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Posso parcelar o serviço?<span class="faq-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><p>Sim! Parcelamos em até 18x no cartão de crédito. Aceitamos também PIX, débito e dinheiro.</p></div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Como funciona a coleta e entrega?<span class="faq-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><p>Após o orçamento aprovado, agendamos a coleta no endereço de sua preferência em São Luís. Devolvemos o Apple Watch consertado com garantia, sem nenhum custo adicional.</p></div></div>
+  </div>
+</section>
+
+<div class="wrap" style="padding-bottom:80px;">
+  <div class="cta-final">
+    <div class="cta-final-text"><h2>Seu Apple Watch merece<br>o melhor cuidado.</h2><p>Fale agora pelo WhatsApp. Diagnóstico rápido, orçamento sem compromisso e coleta grátis em São Luís.</p></div>
+    <div class="cta-final-actions">
+      <a href="https://wa.me/5598988523663?text=Olá!%20Preciso%20de%20assistência%20para%20meu%20Apple%20Watch." target="_blank" rel="noopener" class="btn-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Falar no WhatsApp agora</a>
+      <a href="tel:+559898852-3663" class="btn-outline-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12a19.79 19.79 0 01-3.07-8.67A2 2 0 013.6 1.27h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L7.91 8.91a16 16 0 006.18 6.18l.91-.91a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>(98) 98852-3663</a>
+    </div>
+  </div>
+</div>
+
+<footer><div class="footer-inner"><div class="footer-logo">We <span>Three</span></div><div class="footer-links"><a href="lp-iphone.html" class="footer-link">iPhone</a><a href="lp-ipad.html" class="footer-link">iPad</a><a href="lp-apple-watch.html" class="footer-link">Apple Watch</a><a href="lp-airpods.html" class="footer-link">AirPods</a><a href="lp-macbook.html" class="footer-link">MacBook</a><a href="lp-imac.html" class="footer-link">iMac</a></div><div class="footer-right">Windows Open Mall · São Luís, MA · CNPJ 21.870.212/0001-08</div></div></footer>
+<script>function toggleFaq(btn){const item=btn.closest('.faq-item');const isOpen=item.classList.contains('open');document.querySelectorAll('.faq-item.open').forEach(el=>el.classList.remove('open'));if(!isOpen)item.classList.add('open');}</script>
+</body>
+</html>

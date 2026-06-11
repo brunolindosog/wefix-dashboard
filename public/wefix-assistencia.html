@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>We Fix — Assistência Técnica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080808;
+      --surface:  #111111;
+      --surface2: #161616;
+      --border:   rgba(255,255,255,0.07);
+      --border2:  rgba(255,255,255,0.12);
+      --text:     #EFEFEF;
+      --muted:    rgba(255,255,255,0.40);
+      --muted2:   rgba(255,255,255,0.60);
+      --blue:     #2563EB;
+      --blue-glow:rgba(37,99,235,0.25);
+      --r:        20px;
+      --r-lg:     28px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 60px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 1.05rem; font-weight: 800; letter-spacing: -0.3px;
+      color: var(--text);
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-link {
+      font-size: 0.82rem; color: var(--muted); text-decoration: none;
+      font-weight: 500; transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--blue); color: #fff;
+      border-radius: 10px; padding: 8px 18px;
+      font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.88; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 40px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37,99,235,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border2);
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 0.75rem; font-weight: 500; color: var(--muted2);
+      letter-spacing: 0.5px; text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+    .hero-eyebrow-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue); flex-shrink: 0;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 7vw, 7rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -3px;
+      max-width: 900px;
+      margin-bottom: 28px;
+    }
+    .hero h1 em {
+      font-style: italic; font-weight: 300;
+      color: var(--muted2);
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      color: var(--muted); line-height: 1.7;
+      max-width: 480px; margin-bottom: 48px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--blue); color: #fff;
+      border-radius: 14px; padding: 16px 32px;
+      font-size: 0.95rem; font-weight: 700;
+      text-decoration: none; transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: transparent; color: var(--muted2);
+      border: 1px solid var(--border2);
+      border-radius: 14px; padding: 16px 28px;
+      font-size: 0.95rem; font-weight: 500;
+      text-decoration: none; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-hint {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .scroll-hint-line {
+      width: 1px; height: 36px;
+      background: linear-gradient(to bottom, var(--border2), transparent);
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+
+    /* ── DIVIDER ── */
+    .rule { height: 1px; background: var(--border); }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      padding: 56px 40px;
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+    }
+    .stat-cell {
+      padding: 32px 40px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-val {
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 900; letter-spacing: -2px; line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-val span { color: var(--blue); }
+    .stat-lbl {
+      font-size: 0.85rem; color: var(--muted); line-height: 1.5;
+    }
+
+    /* ── SECTION HEADER ── */
+    .sec-header { padding: 80px 0 52px; }
+    .sec-tag {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 16px;
+    }
+    .sec-title {
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+      max-width: 600px;
+    }
+    .sec-title em { font-style: italic; font-weight: 300; color: var(--muted2); }
+    .sec-body {
+      font-size: 1rem; color: var(--muted); line-height: 1.75;
+      max-width: 440px; margin-top: 16px;
+    }
+
+    /* ── JOURNEY ── */
+    .journey { padding-bottom: 80px; }
+
+    /* Statement cards — full width */
+    .journey-statement {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 52px 60px;
+      margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px;
+      position: relative; overflow: hidden;
+    }
+    .journey-statement::after {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: var(--blue-glow);
+      filter: blur(60px); pointer-events: none;
+    }
+    .js-step {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 12px;
+    }
+    .js-title {
+      font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+      font-weight: 800; letter-spacing: -0.5px; line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .js-desc {
+      font-size: 0.9rem; color: var(--muted); line-height: 1.7;
+      max-width: 400px;
+    }
+    .js-icon-wrap {
+      flex-shrink: 0;
+      width: 100px; height: 100px;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.25);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Bento row — 2 cards side by side */
+    .bento-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 16px;
+    }
+    .bento-row.reverse { direction: rtl; }
+    .bento-row.reverse > * { direction: ltr; }
+    .bento-row.col-6-4 { grid-template-columns: 6fr 4fr; }
+    .bento-row.col-4-6 { grid-template-columns: 4fr 6fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 40px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.25s;
+    }
+    .card:hover { border-color: var(--border2); }
+    .card-step {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 10px;
+    }
+    .card-num {
+      position: absolute; top: 28px; right: 32px;
+      font-size: 5rem; font-weight: 900; letter-spacing: -3px;
+      color: rgba(255,255,255,0.04); line-height: 1;
+      user-select: none;
+    }
+    .card h3 {
+      font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px;
+      margin-bottom: 10px; line-height: 1.3;
+    }
+    .card p {
+      font-size: 0.875rem; color: var(--muted); line-height: 1.7;
+    }
+    .card-icon {
+      width: 44px; height: 44px;
+      background: rgba(37,99,235,0.1);
+      border: 1px solid rgba(37,99,235,0.2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    /* Accent card */
+    .card-accent {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .card-accent h3 { color: #fff; }
+    .card-accent p { color: rgba(255,255,255,0.7); }
+    .card-accent .card-step { color: rgba(255,255,255,0.6); }
+    .card-accent .card-num { color: rgba(255,255,255,0.06); }
+    .card-accent .card-icon {
+      background: rgba(255,255,255,0.15);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    /* Dark surface2 card */
+    .card-dark {
+      background: var(--surface2);
+    }
+
+    /* Tag chip */
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border2);
+      border-radius: 100px; padding: 5px 12px;
+      font-size: 0.75rem; color: var(--muted2); font-weight: 500;
+      margin-top: 20px;
+    }
+    .chip-dot { width: 5px; height: 5px; border-radius: 50%; background: #22C55E; }
+
+    /* ── DIVIDER WITH TEXT ── */
+    .text-divider {
+      padding: 64px 40px; max-width: 1200px; margin: 0 auto;
+      text-align: center;
+    }
+    .text-divider p {
+      font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+      font-weight: 700; letter-spacing: -0.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .text-divider p strong { color: var(--text); font-weight: 800; }
+
+    /* ── PROMISE GRID ── */
+    .promise-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-bottom: 80px;
+    }
+    .promise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 32px;
+      transition: border-color 0.2s;
+    }
+    .promise-card:hover { border-color: var(--border2); }
+    .promise-icon {
+      width: 40px; height: 40px;
+      background: rgba(37,99,235,0.1);
+      border: 1px solid rgba(37,99,235,0.18);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .promise-card h4 { font-size: 0.925rem; font-weight: 700; margin-bottom: 8px; }
+    .promise-card p { font-size: 0.825rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── CTA FINAL ── */
+    .cta-final {
+      margin: 0 40px 80px;
+      background: linear-gradient(135deg, #0D1F4A 0%, #0D2060 50%, #0A1535 100%);
+      border: 1px solid rgba(37,99,235,0.3);
+      border-radius: 32px;
+      padding: 80px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px;
+      position: relative; overflow: hidden;
+    }
+    .cta-final::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: rgba(37,99,235,0.3);
+      filter: blur(80px); pointer-events: none;
+    }
+    .cta-final::after {
+      content: '';
+      position: absolute; bottom: -40px; left: 200px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(37,99,235,0.15);
+      filter: blur(60px); pointer-events: none;
+    }
+    .cta-final-text { position: relative; z-index: 1; }
+    .cta-final h2 {
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+      margin-bottom: 14px; color: #fff;
+    }
+    .cta-final p {
+      font-size: 1rem; color: rgba(255,255,255,0.6); line-height: 1.7;
+      max-width: 400px;
+    }
+    .cta-final-actions { display: flex; gap: 12px; flex-direction: column; position: relative; z-index: 1; flex-shrink: 0; }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: #fff; color: #0D0D0D;
+      border-radius: 12px; padding: 16px 28px;
+      font-size: 0.9rem; font-weight: 700; text-decoration: none;
+      transition: opacity 0.2s; white-space: nowrap;
+    }
+    .btn-white:hover { opacity: 0.9; }
+    .btn-outline-white {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: transparent; color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 14px 28px;
+      font-size: 0.875rem; font-weight: 500; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline-white:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    footer .fl { font-size: 0.95rem; font-weight: 800; color: var(--text); }
+    footer .fl span { color: var(--blue); }
+    footer p { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 0 20px; }
+      .nav-link { display: none; }
+      .wrap { padding: 0 20px; }
+      .stats-strip { grid-template-columns: 1fr; padding: 40px 20px; }
+      .stat-cell { border-right: none; border-bottom: 1px solid var(--border); padding: 24px 20px; }
+      .stat-cell:last-child { border-bottom: none; }
+      .journey-statement { flex-direction: column; padding: 36px 28px; }
+      .js-icon-wrap { display: none; }
+      .bento-row { grid-template-columns: 1fr; }
+      .bento-row.col-6-4, .bento-row.col-4-6 { grid-template-columns: 1fr; }
+      .promise-grid { grid-template-columns: 1fr; }
+      .cta-final { flex-direction: column; margin: 0 20px 60px; padding: 48px 28px; }
+      .cta-final-actions { flex-direction: row; flex-wrap: wrap; }
+      footer { justify-content: center; text-align: center; }
+      .text-divider { padding: 48px 20px; }
+      .hero { padding: 100px 20px 80px; }
+      .sec-header { padding: 60px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">We<span>Fix</span></div>
+  <div class="nav-right">
+    <a class="nav-link" href="#jornada">Como funciona</a>
+    <a class="nav-link" href="#promessas">Compromissos</a>
+    <a class="nav-cta" href="https://wa.me/5511999999999" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Abrir O.S.
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="hero-eyebrow-dot"></span>
+    Assistência técnica nacional — 7 etapas, zero surpresas
+  </div>
+  <h1>Seu celular vai.<br/><em>Volta consertado.</em></h1>
+  <p class="hero-sub">Você envia de onde estiver no Brasil. A gente recebe, documenta, orça, conserta e devolve. Tudo rastreado, tudo registrado.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="https://wa.me/5511999999999" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Começar no WhatsApp
+    </a>
+    <a class="btn-ghost" href="#jornada">
+      Ver a jornada
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-hint-line"></div>
+    scroll
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-cell">
+    <div class="stat-val">7<span>.</span></div>
+    <div class="stat-lbl">Etapas do processo —<br/>documentadas do início ao fim</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-val">0<span>.</span></div>
+    <div class="stat-lbl">Surpresas no orçamento —<br/>nada é feito sem sua aprovação</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-val">BR<span>.</span></div>
+    <div class="stat-lbl">Cobertura nacional —<br/>etiqueta de frete inclusa</div>
+  </div>
+</div>
+
+<div class="rule"></div>
+
+<!-- JOURNEY -->
+<section id="jornada">
+  <div class="wrap">
+    <div class="sec-header">
+      <div class="sec-tag">A jornada completa</div>
+      <h2 class="sec-title">Do momento que você<br/><em>envia até a volta</em></h2>
+      <p class="sec-body">Cada passo abaixo acontece em ordem, sem pular etapas. Você acompanha tudo pelo WhatsApp.</p>
+    </div>
+
+    <div class="journey">
+
+      <!-- ETAPA 01 — O.S. no WhatsApp -->
+      <div class="journey-statement">
+        <div>
+          <div class="js-step">Etapa 01 — O começo</div>
+          <div class="js-title">Tudo começa com<br/>uma mensagem no WhatsApp.</div>
+          <p class="js-desc">Você descreve o defeito, envia fotos ou vídeo do problema e a gente abre a Ordem de Serviço com seus dados. Nenhuma loja, nenhuma fila, sem sair de casa.</p>
+          <div class="chip"><span class="chip-dot"></span> Rápido, sem burocracia</div>
+        </div>
+        <div class="js-icon-wrap">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </div>
+
+      <!-- ETAPA 02 + 03 -->
+      <div class="bento-row col-6-4">
+        <div class="card card-accent">
+          <div class="card-num">02</div>
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="22" height="18" rx="2"/><path d="M1 9h22"/></svg>
+          </div>
+          <div class="card-step">Etapa 02 — Envio</div>
+          <h3>A etiqueta de frete chega pra você.</h3>
+          <p>Mandamos a etiqueta dos Correios direto no WhatsApp. Você embala só o aparelho — sem carregador, capinha ou acessórios — coloca o número da O.S. impresso dentro e posta. Simples assim.</p>
+        </div>
+        <div class="card card-dark">
+          <div class="card-num">03</div>
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div class="card-step">Em trânsito</div>
+          <h3>Rastreio em tempo real.</h3>
+          <p>Você acompanha o pacote pelos Correios. Quando chegar em nossas mãos, você é notificado automaticamente.</p>
+        </div>
+      </div>
+
+      <!-- ETAPA 04 — Unboxing -->
+      <div class="journey-statement">
+        <div>
+          <div class="js-step">Etapa 03 — Chegada</div>
+          <div class="js-title">Abrimos na câmera.<br/>Tudo documentado, ao vivo.</div>
+          <p class="js-desc">Ao receber seu aparelho, gravamos o unboxing completo — cada arranhão, marca, amassado já existente é registrado antes de qualquer trabalho. Você recebe o vídeo. Proteção total, dos dois lados.</p>
+          <div class="chip"><span class="chip-dot"></span> Vídeo enviado pra você no mesmo dia</div>
+        </div>
+        <div class="js-icon-wrap">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+      </div>
+
+      <!-- ETAPA 04 + 05 análise e orçamento -->
+      <div class="bento-row col-4-6">
+        <div class="card card-dark">
+          <div class="card-num">04</div>
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <div class="card-step">Etapa 04 — Diagnóstico</div>
+          <h3>Análise técnica completa.</h3>
+          <p>Verificamos todos os defeitos — não só o que foi relatado. Se encontrarmos algo a mais, avisamos antes de qualquer ação. Sem cobranças extras escondidas.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">05</div>
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="card-step">Etapa 05 — Orçamento</div>
+          <h3>Cada peça e serviço listado, com valor individual.</h3>
+          <p>Enviamos o orçamento detalhado no WhatsApp. Você lê, aprova (ou não). Se não quiser prosseguir, devolvemos o aparelho sem cobrar nada. Sem pressão, sem obrigação.</p>
+        </div>
+      </div>
+
+      <!-- TEXT DIVIDER -->
+    </div>
+  </div>
+</section>
+
+<div class="text-divider">
+  <p><strong>Nenhuma peça é trocada.</strong><br/>Nenhum parafuso é mexido. Nenhum serviço é feito<br/>antes da <strong>sua aprovação explícita.</strong></p>
+</div>
+
+<div class="rule"></div>
+
+<section>
+  <div class="wrap">
+    <div class="journey" style="padding-top: 80px;">
+
+      <!-- ETAPA 06 — Conserto -->
+      <div class="journey-statement">
+        <div>
+          <div class="js-step">Etapa 06 — Reparo</div>
+          <div class="js-title">Executamos exatamente<br/>o que você aprovou.</div>
+          <p class="js-desc">Nada além, nada aquém. Após o conserto, testamos todas as funções do aparelho antes de qualquer embalagem. Se algo não estiver 100%, a gente resolve antes de te devolver.</p>
+          <div class="chip"><span class="chip-dot"></span> Testes completos antes de embalar</div>
+        </div>
+        <div class="js-icon-wrap">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+      </div>
+
+      <!-- ETAPA 07 — Pagamento e devolução -->
+      <div class="bento-row col-6-4">
+        <div class="card">
+          <div class="card-num">07</div>
+          <div class="card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="card-step">Etapa 07 — Devolução</div>
+          <h3>Pagamento confirmado. Pacote enviado. Rastreio na sua mão.</h3>
+          <p>O pagamento acontece antes do envio de retorno. Após confirmação, geramos a etiqueta de volta e enviamos o código de rastreio no WhatsApp. Você acompanha a entrega em casa, no trabalho, de onde quiser.</p>
+        </div>
+        <div class="card card-accent" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="card-num">✓</div>
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="card-step">Missão cumprida</div>
+            <h3>Seu celular de volta, funcionando.</h3>
+          </div>
+          <p style="margin-top:16px;">O mesmo aparelho que saiu da sua mão — agora consertado, testado e documentado em cada etapa.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- PROMESSAS -->
+<section id="promessas">
+  <div class="wrap">
+    <div class="sec-header">
+      <div class="sec-tag">Nossos compromissos</div>
+      <h2 class="sec-title">O que você pode<br/><em>sempre esperar</em></h2>
+      <p class="sec-body">Independente do aparelho ou defeito, esses valores valem em todo atendimento.</p>
+    </div>
+
+    <div class="promise-grid">
+      <div class="promise-card">
+        <div class="promise-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h4>Aprovação prévia obrigatória</h4>
+        <p>Nada é tocado no aparelho sem que você aprove o orçamento. Recusou? Devolvemos sem custo.</p>
+      </div>
+      <div class="promise-card">
+        <div class="promise-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <h4>Vídeo de unboxing sempre</h4>
+        <p>Toda chegada é filmada. Estado físico documentado antes de qualquer trabalho — sem exceção.</p>
+      </div>
+      <div class="promise-card">
+        <div class="promise-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h4>Orçamento gratuito e detalhado</h4>
+        <p>Cada peça, cada serviço listado com valor individual. Sem surpresa, sem cobranças no escuro.</p>
+      </div>
+      <div class="promise-card">
+        <div class="promise-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h4>Rastreio do início ao fim</h4>
+        <p>Ida, estadia e volta — você acompanha o aparelho em cada fase, com atualizações no WhatsApp.</p>
+      </div>
+      <div class="promise-card">
+        <div class="promise-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h4>Linguagem humana, sem jargão</h4>
+        <p>Explicamos o problema de forma clara. Você entende o que está pagando — e por quê.</p>
+      </div>
+      <div class="promise-card">
+        <div class="promise-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="22" height="18" rx="2"/><path d="M1 9h22"/></svg>
+        </div>
+        <h4>Frete incluso (ida e volta)</h4>
+        <p>Você não paga o envio. Geramos a etiqueta e cuidamos da logística completa — de lá para cá e de cá para você.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<div class="cta-final">
+  <div class="cta-final-text">
+    <h2>Pronto para começar?</h2>
+    <p>Abra a O.S. pelo WhatsApp agora. Em minutos você recebe as instruções de envio e a etiqueta de frete. Todo o resto a gente cuida.</p>
+  </div>
+  <div class="cta-final-actions">
+    <a class="btn-white" href="https://wa.me/5511999999999" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Abrir O.S. no WhatsApp
+    </a>
+    <a class="btn-outline-white" href="#jornada">
+      Ver a jornada
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">We<span>Fix</span></div>
+  <p>© 2025 We Three. Assistência técnica nacional com processo, transparência e segurança.</p>
+</footer>
+
+</body>
+</html>

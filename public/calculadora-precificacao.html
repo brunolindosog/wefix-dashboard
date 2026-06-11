@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calculadora de Precificação — WeFix</title>
+<style>
+:root {
+  --bg: #0b0e14;
+  --card: #13171f;
+  --card2: #181c26;
+  --border: #1f2535;
+  --border2: #252d3e;
+  --orange: #f97316;
+  --orange2: #ea580c;
+  --blue: #3b82f6;
+  --green: #22c55e;
+  --yellow: #eab308;
+  --red: #ef4444;
+  --text: #e8ecf4;
+  --text2: #8a93a8;
+  --text3: #4a5268;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  padding:0 0 60px;
+}
+
+/* ── HEADER ── */
+header{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:16px 24px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.logo-text{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.logo-text span{color:var(--orange)}
+.header-right{display:flex;gap:8px}
+.btn-sm{
+  background:var(--card2);border:1px solid var(--border2);
+  color:var(--text2);font-size:12px;font-weight:500;
+  padding:6px 12px;border-radius:8px;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.btn-sm:hover{border-color:var(--orange);color:var(--orange)}
+
+/* ── LAYOUT ── */
+.container{max-width:1100px;margin:0 auto;padding:28px 20px 0}
+.page-title{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.page-heading{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:24px}
+.page-heading span{color:var(--orange)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.grid2{grid-template-columns:1fr}}
+
+/* ── CARD ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;
+}
+.card-title{
+  font-size:11px;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--text3);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── FORM ── */
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+label{
+  display:block;font-size:12px;font-weight:500;color:var(--text2);
+  margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;
+}
+.input-wrap{position:relative}
+.input-pfx,.input-sfx{
+  position:absolute;top:50%;transform:translateY(-50%);
+  color:var(--text3);font-size:14px;pointer-events:none;
+}
+.input-pfx{left:13px}
+.input-sfx{right:13px}
+input[type=number]{
+  width:100%;background:#0d1018;border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text);font-size:16px;font-weight:500;
+  padding:13px 40px 13px 34px;outline:none;transition:border-color .15s;
+  -moz-appearance:textfield;
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]:focus{border-color:var(--orange)}
+input[type=number].plain{padding-left:13px}
+
+.time-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  background:#0d1018;border:1.5px solid var(--border2);
+  border-radius:7px;color:var(--text2);font-size:12px;
+  padding:5px 11px;cursor:pointer;transition:all .15s;
+}
+.chip:hover,.chip.active{border-color:var(--orange);color:var(--orange)}
+
+/* ── BUTTON ── */
+.btn-calc{
+  width:100%;margin-top:20px;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:none;border-radius:12px;color:#fff;
+  font-size:15px;font-weight:700;letter-spacing:-.2px;
+  padding:15px;cursor:pointer;transition:opacity .15s;
+}
+.btn-calc:hover{opacity:.9}
+
+/* ── JOSUÉ TOGGLE ── */
+.josue-row{
+  display:flex;align-items:center;gap:10px;
+  background:#0d1018;border:1.5px solid var(--border2);
+  border-radius:10px;padding:12px 14px;margin-top:14px;cursor:pointer;
+}
+.josue-row input[type=checkbox]{
+  width:16px;height:16px;accent-color:var(--orange);cursor:pointer;flex-shrink:0;
+}
+.josue-label{font-size:13px;color:var(--text2);line-height:1.4;cursor:pointer}
+.josue-label strong{color:var(--orange)}
+
+/* ── RESULT ── */
+.result-card{
+  background:var(--card2);border:1.5px solid var(--border2);
+  border-radius:14px;padding:20px;margin-top:20px;display:none;
+}
+.result-card.visible{display:block}
+.result-main-label{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--text3)}
+.result-main-price{
+  font-size:48px;font-weight:800;letter-spacing:-2px;
+  color:var(--orange);line-height:1;margin:6px 0 4px;
+}
+.result-desc{font-size:13px;color:var(--text3);margin-bottom:16px}
+.result-rows{display:flex;flex-direction:column;gap:10px}
+.result-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;background:#0b0e14;border-radius:8px;border:1px solid var(--border);
+}
+.result-row-label{font-size:13px;color:var(--text2)}
+.result-row-val{font-size:14px;font-weight:700}
+.v-orange{color:var(--orange)}
+.v-yellow{color:var(--yellow)}
+.v-green{color:var(--green)}
+.v-blue{color:var(--blue)}
+.v-red{color:var(--red)}
+
+.josue-badge{
+  display:none;background:#1a1000;border:1px solid #f97316;
+  border-radius:8px;padding:10px 14px;margin-top:12px;
+  font-size:13px;color:var(--orange);
+}
+.josue-badge.visible{display:flex;justify-content:space-between;align-items:center}
+
+.copy-btn{
+  width:100%;margin-top:14px;
+  background:transparent;border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text2);font-size:13px;font-weight:500;
+  padding:10px;cursor:pointer;transition:all .15s;
+}
+.copy-btn:hover{border-color:var(--blue);color:var(--blue)}
+.print-btn{
+  width:100%;margin-top:8px;
+  background:transparent;border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text2);font-size:13px;font-weight:500;
+  padding:10px;cursor:pointer;transition:all .15s;
+}
+.print-btn:hover{border-color:var(--green);color:var(--green)}
+
+/* ── KPI STRIP ── */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;
+}
+@media(max-width:600px){.kpi-strip{grid-template-columns:repeat(2,1fr)}}
+.kpi{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:16px;
+}
+.kpi-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;align-items:center;gap:5px;position:relative}
+.kpi-value{font-size:20px;font-weight:800;letter-spacing:-.5px}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+thead th{
+  background:#0d1018;font-size:11px;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--text3);font-weight:600;
+  padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);
+}
+thead th:not(:first-child){text-align:right}
+
+/* ── TOOLTIP ── */
+.th-wrap{display:inline-flex;align-items:center;gap:5px;position:relative}
+.th-info{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--border2);color:var(--text3);
+  font-size:9px;font-weight:700;cursor:default;
+  flex-shrink:0;letter-spacing:0;text-transform:none;
+  transition:background .15s,color .15s;
+}
+.th-info:hover{background:var(--orange);color:#fff}
+.th-tooltip{
+  display:none;position:absolute;top:calc(100% + 8px);
+  left:50%;transform:translateX(-50%);
+  background:#1e2535;border:1px solid var(--border2);
+  color:var(--text);font-size:11px;font-weight:400;
+  letter-spacing:0;text-transform:none;line-height:1.5;
+  padding:8px 12px;border-radius:8px;width:200px;
+  white-space:normal;z-index:200;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.th-tooltip::before{
+  content:'';position:absolute;bottom:100%;left:50%;
+  transform:translateX(-50%);border:5px solid transparent;
+  border-bottom-color:#1e2535;
+}
+.th-info:hover + .th-tooltip,
+.th-wrap:hover .th-tooltip{display:block}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#0f1320}
+td{padding:11px 14px;font-size:13px;white-space:nowrap}
+td.name{color:var(--text);font-weight:500;white-space:normal;min-width:180px}
+td.r{text-align:right;color:var(--text2)}
+td.price{text-align:right;font-weight:700;color:var(--orange)}
+td.cat{
+  font-size:11px;text-transform:uppercase;letter-spacing:.5px;
+  background:#0d1018;color:var(--text3);font-weight:600;padding:8px 14px;
+}
+.badge-low{
+  display:inline-block;font-size:10px;font-weight:600;
+  padding:2px 7px;border-radius:4px;background:#1a0a0a;color:var(--red);
+}
+.badge-ok{
+  display:inline-block;font-size:10px;font-weight:600;
+  padding:2px 7px;border-radius:4px;background:#0a1a0a;color:var(--green);
+}
+
+/* ── SETTINGS ── */
+.settings-toggle{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;cursor:pointer;
+  transition:border-color .15s;user-select:none;margin-bottom:0;
+}
+.settings-toggle:hover{border-color:var(--border2)}
+.settings-toggle-title{font-size:14px;font-weight:600}
+.settings-toggle-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.settings-toggle-arrow{margin-left:auto;color:var(--text3);font-size:18px;transition:transform .2s}
+.settings-toggle-arrow.open{transform:rotate(180deg)}
+
+.settings-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-top:none;border-radius:0 0 16px 16px;
+  padding:0 24px;max-height:0;overflow:hidden;
+  transition:max-height .35s ease,padding .35s ease;
+}
+.settings-panel.open{max-height:2000px;padding:24px}
+
+.settings-section{margin-bottom:28px}
+.settings-section:last-child{margin-bottom:0}
+.settings-section-title{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--orange);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.settings-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.s-field label{font-size:11px;color:var(--text3);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.s-field input{
+  width:100%;background:#0b0e14;border:1.5px solid var(--border2);
+  border-radius:8px;color:var(--text);font-size:14px;font-weight:500;
+  padding:9px 12px;outline:none;transition:border-color .15s;
+  -moz-appearance:textfield;
+}
+.s-field input::-webkit-outer-spin-button,
+.s-field input::-webkit-inner-spin-button{-webkit-appearance:none}
+.s-field input:focus{border-color:var(--orange)}
+
+.computed-row{
+  display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;
+  padding:16px;background:#0b0e14;border-radius:10px;border:1px solid var(--border);
+}
+.computed-item{flex:1;min-width:140px}
+.computed-label{font-size:11px;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.computed-val{font-size:16px;font-weight:700;color:var(--orange)}
+
+.btn-save{
+  margin-top:20px;background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;
+  padding:12px 24px;cursor:pointer;transition:opacity .15s;
+}
+.btn-save:hover{opacity:.9}
+.btn-reset{
+  margin-top:20px;margin-left:10px;background:transparent;
+  border:1.5px solid var(--border2);border-radius:10px;color:var(--text2);
+  font-size:13px;font-weight:600;padding:11px 20px;cursor:pointer;transition:all .15s;
+}
+.btn-reset:hover{border-color:var(--red);color:var(--red)}
+
+.save-feedback{
+  display:none;margin-top:10px;font-size:13px;color:var(--green);
+}
+.save-feedback.show{display:block}
+
+/* ── GRÁFICO DE COMPOSIÇÃO ── */
+.comp-chart{margin-top:18px}
+.comp-chart-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin-bottom:10px}
+.comp-bar{display:flex;height:28px;border-radius:8px;overflow:hidden;width:100%}
+.comp-seg{height:100%;transition:width .5s ease;position:relative;min-width:0}
+.comp-seg:hover .comp-seg-tip{display:block}
+.comp-seg-tip{
+  display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:#1e2535;border:1px solid var(--border2);color:var(--text);
+  font-size:11px;padding:6px 10px;border-radius:7px;white-space:nowrap;z-index:50;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;
+}
+.comp-seg-tip::after{
+  content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:#1e2535;
+}
+.comp-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
+.comp-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.comp-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── SEMÁFORO ── */
+.semaforo-wrap{
+  margin-top:18px;background:#0b0e14;border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+}
+.semaforo-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin-bottom:10px}
+.semaforo-input-row{display:flex;align-items:center;gap:10px}
+.semaforo-input-wrap{position:relative;flex:1}
+.semaforo-input-wrap .input-pfx{color:var(--text3);font-size:14px}
+.semaforo-input{
+  width:100%;background:#13171f;border:1.5px solid var(--border2);
+  border-radius:9px;color:var(--text);font-size:15px;font-weight:600;
+  padding:10px 12px 10px 32px;outline:none;transition:border-color .15s;
+  -moz-appearance:textfield;
+}
+.semaforo-input::-webkit-outer-spin-button,
+.semaforo-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.semaforo-input:focus{border-color:var(--orange)}
+.semaforo-result{
+  display:none;margin-top:12px;border-radius:9px;padding:12px 14px;
+  font-size:13px;line-height:1.6;
+}
+.semaforo-result.red  {display:block;background:#1a0808;border:1px solid var(--red);color:var(--red)}
+.semaforo-result.yellow{display:block;background:#1a1500;border:1px solid var(--yellow);color:var(--yellow)}
+.semaforo-result.green {display:block;background:#081a0e;border:1px solid var(--green);color:var(--green)}
+.semaforo-result strong{font-weight:700}
+
+/* ── ONBOARDING ── */
+#onboardOverlay{
+  display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+#onboardOverlay.show{display:flex}
+.onboard-card{
+  background:#13171f;border:1px solid #252d3e;border-radius:22px;
+  padding:36px 32px 28px;width:100%;max-width:480px;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+  animation:slideUp .35s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.onboard-steps{display:flex;justify-content:center;gap:8px;margin-bottom:28px}
+.onboard-step-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--border2);transition:all .25s;
+}
+.onboard-step-dot.active{background:var(--orange);width:24px;border-radius:4px}
+.onboard-step-dot.done{background:var(--green)}
+.onboard-icon{font-size:36px;text-align:center;margin-bottom:14px}
+.onboard-title{font-size:20px;font-weight:800;color:var(--text);text-align:center;margin-bottom:8px;letter-spacing:-.3px}
+.onboard-desc{font-size:13px;color:var(--text2);text-align:center;line-height:1.7;margin-bottom:24px}
+.onboard-highlight{
+  background:#0b0e14;border:1px solid var(--border2);border-radius:10px;
+  padding:12px 16px;margin-bottom:24px;
+}
+.onboard-highlight-row{display:flex;align-items:center;gap:10px;padding:5px 0}
+.onboard-highlight-row:not(:last-child){border-bottom:1px solid var(--border)}
+.onboard-num{
+  width:22px;height:22px;border-radius:50%;background:var(--orange);
+  color:#fff;font-size:11px;font-weight:800;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;
+}
+.onboard-highlight-text{font-size:12px;color:var(--text2)}
+.onboard-highlight-text strong{color:var(--text);font-weight:600}
+.onboard-btns{display:flex;gap:10px}
+.onboard-btn-skip{
+  flex:1;background:transparent;border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text3);font-size:13px;font-weight:600;
+  padding:11px;cursor:pointer;transition:all .15s;
+}
+.onboard-btn-skip:hover{border-color:var(--text3);color:var(--text2)}
+.onboard-btn-next{
+  flex:2;background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;
+  padding:12px;cursor:pointer;transition:opacity .15s;
+}
+.onboard-btn-next:hover{opacity:.9}
+.onboard-progress{
+  text-align:center;font-size:11px;color:var(--text3);margin-top:14px;
+}
+
+/* ── PASSWORD DOTS ── */
+.pw-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--border2);background:transparent;
+  display:inline-block;transition:background .15s,border-color .15s;
+}
+.pw-dot.filled{background:var(--orange);border-color:var(--orange)}
+
+/* ── SECTION GAP ── */
+.section{margin-top:28px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:#1a2535;border:1px solid var(--blue);
+  border-radius:10px;padding:12px 18px;font-size:13px;
+  color:var(--blue);opacity:0;transform:translateY(10px);
+  transition:all .25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media print{
+  header,.settings-toggle,.settings-panel,.section:not(.print-section),
+  .kpi-strip,.time-chips,.btn-calc,.copy-btn,.print-btn,
+  .josue-row,button,.header-right{display:none!important}
+  body{background:#fff;color:#000;padding:0}
+  .result-card{display:block!important;background:#fff!important;border:1px solid #ccc!important;color:#000!important}
+  .result-main-price,.result-row-val,.v-orange,.v-green,.v-yellow,.v-blue,.v-red{color:#000!important}
+  .result-row{background:#f5f5f5!important;border-color:#ddd!important}
+  .result-main-label,.result-desc,.result-row-label{color:#555!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔧</div>
+    <div class="logo-text">We<span>Fix</span></div>
+  </div>
+  <div class="header-right">
+    <button class="btn-sm" onclick="scrollToSettings()">⚙ Configurações</button>
+    <button class="btn-sm" onclick="scrollToTable()">📋 Tabela</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="page-title">Ferramenta Interna</div>
+  <div class="page-heading">Calculadora de <span>Precificação</span></div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-strip" id="kpiStrip">
+    <div class="kpi">
+      <div class="kpi-label">Custo Fixo / Hora
+        <span class="th-info">i</span>
+        <span class="th-tooltip" style="left:0;transform:none">Quanto custa cada hora de produção considerando todos os custos fixos mensais divididos pelas horas produtivas do mês.</span>
+      </div>
+      <div class="kpi-value v-orange" id="kpiHour">R$ —</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Custo Fixo / Min
+        <span class="th-info">i</span>
+        <span class="th-tooltip" style="left:0;transform:none">Custo fixo por minuto de reparo. Multiplique pelo tempo do serviço para saber o custo de estrutura de cada atendimento.</span>
+      </div>
+      <div class="kpi-value v-orange" id="kpiMin">R$ —</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Markup
+        <span class="th-info">i</span>
+        <span class="th-tooltip" style="left:0;transform:none">Fator multiplicador aplicado sobre o custo total. Calculado com base nos percentuais de impostos, cartão, comissões e lucro desejado.</span>
+      </div>
+      <div class="kpi-value v-blue" id="kpiMarkup">— ×</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Hora com Markup
+        <span class="th-info">i</span>
+        <span class="th-tooltip" style="left:0;transform:none">Valor de cobrança por hora de mão de obra já com markup aplicado. Referência para orçamentos de serviços sem peça.</span>
+      </div>
+      <div class="kpi-value v-green" id="kpiHourMarkup">R$ —</div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="grid2">
+
+    <!-- CALCULADORA -->
+    <div>
+      <div class="card">
+        <div class="card-title">Calculadora de Preço</div>
+
+        <div class="field">
+          <label>Peça / Serviço</label>
+          <input type="text" id="inputName" placeholder="Ex: Troca Tela iPhone 13 Pro"
+            oninput="onInputChange()"
+            style="width:100%;background:#0d1018;border:1.5px solid var(--border2);border-radius:10px;color:var(--text);font-size:15px;font-weight:500;padding:13px 14px;outline:none;transition:border-color .15s;"
+            onfocus="this.style.borderColor='var(--orange)'" onblur="this.style.borderColor='var(--border2)'"/>
+        </div>
+
+        <div class="field">
+          <label>Custo da Peça</label>
+          <div class="input-wrap">
+            <span class="input-pfx">R$</span>
+            <input type="number" id="inputCost" placeholder="0,00" min="0" step="0.01"
+              oninput="onInputChange()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Frete</label>
+          <div class="input-wrap">
+            <span class="input-pfx">R$</span>
+            <input type="number" id="inputFrete" placeholder="0,00" min="0" step="0.01"
+              oninput="onInputChange()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tempo do Reparo</label>
+          <div class="input-wrap">
+            <input type="number" id="inputTime" placeholder="0" min="0" step="1"
+              oninput="onInputChange()" style="padding-left:13px;padding-right:40px" />
+            <span class="input-sfx">min</span>
+          </div>
+          <div class="time-chips">
+            <span class="chip" onclick="setTime(15)">15 min</span>
+            <span class="chip" onclick="setTime(30)">30 min</span>
+            <span class="chip" onclick="setTime(45)">45 min</span>
+            <span class="chip" onclick="setTime(60)">1h</span>
+            <span class="chip" onclick="setTime(90)">1h30</span>
+            <span class="chip" onclick="setTime(120)">2h</span>
+            <span class="chip" onclick="setTime(180)">3h</span>
+          </div>
+        </div>
+
+        <!-- Josué toggle -->
+        <label class="josue-row" for="checkJosue">
+          <input type="checkbox" id="checkJosue" onchange="onInputChange()" />
+          <span class="josue-label">
+            <strong>Josué</strong> executa o serviço?
+          </span>
+        </label>
+
+        <button class="btn-calc" onclick="calculate()">Calcular Preço →</button>
+      </div>
+
+      <!-- Result -->
+      <div class="result-card" id="resultCard">
+        <div class="result-main-label">Preço de Venda Sugerido</div>
+        <div class="result-main-price" id="rSuggested">—</div>
+        <div class="result-desc" id="rDesc"></div>
+
+
+        <div class="result-rows" id="resultRows"></div>
+
+        <!-- GRÁFICO DE COMPOSIÇÃO -->
+        <div class="comp-chart" id="compChart">
+          <div class="comp-chart-title">De onde vem esse preço?</div>
+          <div class="comp-bar" id="compBar"></div>
+          <div class="comp-legend" id="compLegend"></div>
+        </div>
+
+        <!-- SEMÁFORO -->
+        <div class="semaforo-wrap">
+          <div class="semaforo-title">Quanto você cobra hoje por esse serviço?</div>
+          <div class="semaforo-input-row">
+            <div class="semaforo-input-wrap">
+              <span class="input-pfx" style="left:13px;position:absolute;top:50%;transform:translateY(-50%)">R$</span>
+              <input type="number" class="semaforo-input" id="inputPraticado"
+                placeholder="0,00" min="0" step="0.01"
+                oninput="checkSemaforo()" />
+            </div>
+          </div>
+          <div class="semaforo-result" id="semaforoResult"></div>
+        </div>
+
+        <button class="copy-btn" onclick="copyResult()">📋 Copiar Resultado</button>
+        <button class="print-btn" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="tableSection">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div class="card-title" style="margin:0;flex:1">Histórico de Cálculos</div>
+          <button onclick="clearHistory()" style="background:transparent;border:1px solid var(--border2);border-radius:7px;color:var(--text3);font-size:12px;padding:5px 10px;cursor:pointer;white-space:nowrap;transition:all .15s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text3)'">Limpar tudo</button>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0">
+          <table id="refTable">
+            <thead>
+              <tr>
+                <th style="text-align:left">
+                  <span class="th-wrap">Peça / Serviço
+                    <span class="th-info">i</span>
+                    <span class="th-tooltip">Nome do serviço ou produto que foi calculado.</span>
+                  </span>
+                </th>
+                <th>
+                  <span class="th-wrap" style="justify-content:flex-end">Peça
+                    <span class="th-info">i</span>
+                    <span class="th-tooltip" style="left:auto;right:0;transform:none">Valor pago pela peça ao fornecedor (custo variável).</span>
+                  </span>
+                </th>
+                <th>
+                  <span class="th-wrap" style="justify-content:flex-end">Frete
+                    <span class="th-info">i</span>
+                    <span class="th-tooltip" style="left:auto;right:0;transform:none">Custo do frete da peça, se houver. Entra no custo total.</span>
+                  </span>
+                </th>
+                <th>
+                  <span class="th-wrap" style="justify-content:flex-end">Tempo
+                    <span class="th-info">i</span>
+                    <span class="th-tooltip" style="left:auto;right:0;transform:none">Duração estimada do reparo em minutos. Define o custo fixo do tempo.</span>
+                  </span>
+                </th>
+                <th>
+                  <span class="th-wrap" style="justify-content:flex-end">Preço ≥ 0
+                    <span class="th-info">i</span>
+                    <span class="th-tooltip" style="left:auto;right:0;transform:none">Preço mínimo para cobrir todos os custos sem gerar lucro. Não cobre abaixo disso.</span>
+                  </span>
+                </th>
+                <th>
+                  <span class="th-wrap" style="justify-content:flex-end">Sugerido
+                    <span class="th-info">i</span>
+                    <span class="th-tooltip" style="left:auto;right:0;transform:none">Preço ideal de venda com markup aplicado, cobrindo custos + lucro desejado.</span>
+                  </span>
+                </th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="refBody"></tbody>
+          </table>
+        </div>
+        <div id="historyEmpty" style="padding:32px;text-align:center;color:var(--text3);font-size:13px;display:none">
+          Nenhum cálculo ainda.<br>Preencha a calculadora e clique em <strong style="color:var(--text2)">Calcular Preço</strong>.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid2 -->
+
+  <!-- SETTINGS -->
+  <div class="section" id="settingsSection">
+    <div class="settings-toggle" id="settingsToggle" onclick="toggleSettings()">
+      <div>
+        <div class="settings-toggle-title">⚙ Configurações &amp; Dados de Base</div>
+        <div class="settings-toggle-sub">Custos fixos, horas, percentuais — edite aqui quando os valores mudarem</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span id="lockIcon" style="font-size:15px;color:var(--text3)">🔒</span>
+        <div class="settings-toggle-arrow" id="settingsArrow">▾</div>
+      </div>
+    </div>
+
+    <!-- Modal de senha -->
+    <div id="pwOverlay" style="
+      display:none;position:fixed;inset:0;z-index:500;
+      background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+      align-items:center;justify-content:center;
+    ">
+      <div style="
+        background:#13171f;border:1px solid #252d3e;border-radius:20px;
+        padding:36px 32px;width:100%;max-width:360px;text-align:center;
+        box-shadow:0 24px 60px rgba(0,0,0,.6);
+      ">
+        <div style="font-size:28px;margin-bottom:12px">🔒</div>
+        <div style="font-size:17px;font-weight:700;color:#e8ecf4;margin-bottom:4px">Área Restrita</div>
+        <div style="font-size:13px;color:#4a5268;margin-bottom:24px">Digite a senha para acessar as configurações</div>
+
+        <!-- Dots visuais (8 dígitos) -->
+        <div style="display:flex;justify-content:center;gap:10px;margin-bottom:20px" id="pwDots">
+          <span class="pw-dot" id="d0"></span>
+          <span class="pw-dot" id="d1"></span>
+          <span class="pw-dot" id="d2"></span>
+          <span class="pw-dot" id="d3"></span>
+          <span class="pw-dot" id="d4"></span>
+          <span class="pw-dot" id="d5"></span>
+          <span class="pw-dot" id="d6"></span>
+          <span class="pw-dot" id="d7"></span>
+        </div>
+
+        <input type="password" id="pwInput" maxlength="8"
+          placeholder="••••••••"
+          oninput="onPwInput()"
+          onkeydown="if(event.key==='Enter')checkPassword()"
+          style="
+            width:100%;background:#0d1018;border:1.5px solid #252d3e;
+            border-radius:10px;color:#e8ecf4;font-size:22px;letter-spacing:8px;
+            text-align:center;padding:12px 16px;outline:none;
+            transition:border-color .15s;
+          "
+          onfocus="this.style.borderColor='#f97316'"
+          onblur="this.style.borderColor='#252d3e'"
+        />
+        <div id="pwError" style="
+          color:#ef4444;font-size:12px;margin-top:10px;min-height:18px;
+          opacity:0;transition:opacity .2s;
+        ">Senha incorreta. Tente novamente.</div>
+
+        <div style="display:flex;gap:10px;margin-top:20px">
+          <button onclick="closePwModal()" style="
+            flex:1;background:transparent;border:1.5px solid #252d3e;
+            border-radius:10px;color:#8a93a8;font-size:13px;font-weight:600;
+            padding:11px;cursor:pointer;transition:all .15s;
+          " onmouseover="this.style.borderColor='#ef4444';this.style.color='#ef4444'"
+             onmouseout="this.style.borderColor='#252d3e';this.style.color='#8a93a8'">
+            Cancelar
+          </button>
+          <button onclick="checkPassword()" style="
+            flex:1;background:linear-gradient(135deg,#f97316,#ea580c);
+            border:none;border-radius:10px;color:#fff;
+            font-size:13px;font-weight:700;padding:12px;cursor:pointer;
+            transition:opacity .15s;
+          " onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
+            Entrar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="settings-panel" id="settingsPanel">
+
+      <!-- FINANCEIRAS -->
+      <div class="settings-section">
+        <div class="settings-section-title">Financeiras</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Tarifas Bancárias</label>
+            <input type="number" id="s_cf_tar_banc1" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Aluguel de Maquininha</label>
+            <input type="number" id="s_cf_maquininha" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Tarifas Bancárias (outras)</label>
+            <input type="number" id="s_cf_tar_banc2" step="0.01" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- ADMINISTRATIVAS -->
+      <div class="settings-section">
+        <div class="settings-section-title">Administrativas</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Telefone</label>
+            <input type="number" id="s_cf_telefone" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Internet</label>
+            <input type="number" id="s_cf_internet" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Energia Elétrica</label>
+            <input type="number" id="s_cf_energia" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Aluguel</label>
+            <input type="number" id="s_cf_aluguel" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Limpeza</label>
+            <input type="number" id="s_cf_limpeza" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>IPTU <span style="font-weight:400;color:var(--text3)">(anual ÷ 5 parcelas)</span></label>
+            <input type="number" id="s_cf_iptu" step="0.01" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- PESSOAL -->
+      <div class="settings-section">
+        <div class="settings-section-title">Pessoal</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Salários</label>
+            <input type="number" id="s_cf_salarios" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Pró-labore</label>
+            <input type="number" id="s_cf_prolabore" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>13º — Provisão mensal</label>
+            <input type="number" id="s_cf_decimo3" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Férias — Provisão mensal</label>
+            <input type="number" id="s_cf_ferias" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Rescisões — Provisão mensal</label>
+            <input type="number" id="s_cf_rescisao" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>VT (Vale Transporte)</label>
+            <input type="number" id="s_cf_vt" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>VR (Vale Refeição)</label>
+            <input type="number" id="s_cf_vr" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>INSS</label>
+            <input type="number" id="s_cf_inss" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>FGTS</label>
+            <input type="number" id="s_cf_fgts" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Plano de Saúde</label>
+            <input type="number" id="s_cf_plano" step="0.01" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- TERCEIROS / MARKETING -->
+      <div class="settings-section">
+        <div class="settings-section-title">Terceiros &amp; Marketing</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Contador</label>
+            <input type="number" id="s_cf_contador" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Google Ads</label>
+            <input type="number" id="s_cf_google_ads" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Meta Ads</label>
+            <input type="number" id="s_cf_meta_ads" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Advogado</label>
+            <input type="number" id="s_cf_advogado" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Consultorias</label>
+            <input type="number" id="s_cf_consul" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Tráfego Pago — Gestor</label>
+            <input type="number" id="s_cf_trafego" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Financeiro Helpers</label>
+            <input type="number" id="s_cf_helpers" step="0.01" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- SOFTWARES -->
+      <div class="settings-section">
+        <div class="settings-section-title">Softwares</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Gestão Click</label>
+            <input type="number" id="s_cf_click" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Kommo CRM</label>
+            <input type="number" id="s_cf_kommo" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Claude I.A.</label>
+            <input type="number" id="s_cf_claude" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>ChatGPT</label>
+            <input type="number" id="s_cf_chatgpt" step="0.01" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- MANUTENÇÃO -->
+      <div class="settings-section">
+        <div class="settings-section-title">Manutenção</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Manutenção</label>
+            <input type="number" id="s_cf_manutencao" step="0.01" oninput="recompute()"/></div>
+          <div class="s-field"><label>Materiais de Limpeza</label>
+            <input type="number" id="s_cf_materiais" step="0.01" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- PRODUÇÃO -->
+      <div class="settings-section">
+        <div class="settings-section-title">Produção</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Nº de Técnicos</label>
+            <input type="number" id="s_p_tec" step="1" min="1" oninput="recompute()"/></div>
+          <div class="s-field"><label>Horas de Produção / Dia (por técnico)</label>
+            <input type="number" id="s_p_hrs" step="0.5" min="1" oninput="recompute()"/></div>
+          <div class="s-field"><label>Dias Trabalhados / Mês</label>
+            <input type="number" id="s_p_dias" step="1" min="1" oninput="recompute()"/></div>
+          <div class="s-field"><label>% Produtividade Real</label>
+            <input type="number" id="s_p_prod" step="1" min="1" max="100" oninput="recompute()"/></div>
+          <div class="s-field"><label>Faturamento Médio Mensal (R$)</label>
+            <input type="number" id="s_fat_mensal" step="100" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <!-- PERCENTUAIS -->
+      <div class="settings-section">
+        <div class="settings-section-title">Percentuais sobre Venda</div>
+        <div class="settings-grid">
+          <div class="s-field"><label>Impostos (%)</label>
+            <input type="number" id="s_pct_imp" step="0.1" oninput="recompute()"/></div>
+          <div class="s-field"><label>Taxa Cartão / Parcelamento (%)</label>
+            <input type="number" id="s_pct_card" step="0.1" oninput="recompute()"/></div>
+          <div class="s-field"><label>Comissão — Técnico (%)</label>
+            <input type="number" id="s_pct_tec" step="0.25" oninput="recompute()"/></div>
+          <div class="s-field"><label>Comissão — Vendedor (%)</label>
+            <input type="number" id="s_pct_vend" step="0.25" oninput="recompute()"/></div>
+          <div class="s-field"><label>Comissão — Coord. (%)</label>
+            <input type="number" id="s_pct_coord" step="0.25" oninput="recompute()"/></div>
+          <div class="s-field"><label>Lucro Líquido Desejado (%)</label>
+            <input type="number" id="s_pct_lucro" step="1" oninput="recompute()"/></div>
+          <div class="s-field"><label>Comissão Josué — quando executa (%)</label>
+            <input type="number" id="s_pct_josue" step="1" oninput="recompute()"/></div>
+        </div>
+      </div>
+
+      <div class="computed-row">
+        <div class="computed-item">
+          <div class="computed-label">Total Custos Fixos</div>
+          <div class="computed-val" id="cmp_total">—</div>
+        </div>
+        <div class="computed-item">
+          <div class="computed-label">Horas Produtivas / Mês</div>
+          <div class="computed-val" id="cmp_hrs">—</div>
+        </div>
+        <div class="computed-item">
+          <div class="computed-label">Custo Fixo / Hora</div>
+          <div class="computed-val" id="cmp_hour">—</div>
+        </div>
+        <div class="computed-item">
+          <div class="computed-label">Custo Fixo / Min</div>
+          <div class="computed-val" id="cmp_min">—</div>
+        </div>
+        <div class="computed-item">
+          <div class="computed-label">Markup</div>
+          <div class="computed-val" id="cmp_markup">—</div>
+        </div>
+        <div class="computed-item">
+          <div class="computed-label">Total % sobre Venda</div>
+          <div class="computed-val" id="cmp_pcts">—</div>
+        </div>
+      </div>
+
+      <div>
+        <button class="btn-save" onclick="saveSettings()">✓ Salvar e Aplicar</button>
+        <button class="btn-reset" onclick="resetSettings()">↺ Restaurar Padrões</button>
+      </div>
+      <div class="save-feedback" id="saveFeedback">✓ Configurações salvas e aplicadas com sucesso!</div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ONBOARDING MODAL -->
+<div id="onboardOverlay">
+  <div class="onboard-card">
+    <div class="onboard-steps">
+      <div class="onboard-step-dot active" id="ob-dot-0"></div>
+      <div class="onboard-step-dot" id="ob-dot-1"></div>
+      <div class="onboard-step-dot" id="ob-dot-2"></div>
+    </div>
+    <div class="onboard-icon" id="ob-icon"></div>
+    <div class="onboard-title" id="ob-title"></div>
+    <div class="onboard-desc" id="ob-desc"></div>
+    <div class="onboard-highlight" id="ob-highlight"></div>
+    <div class="onboard-btns">
+      <button class="onboard-btn-skip" onclick="skipOnboard()">Pular tutorial</button>
+      <button class="onboard-btn-next" id="ob-btn-next" onclick="nextOnboard()">Próximo →</button>
+    </div>
+    <div class="onboard-progress" id="ob-progress"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DEFAULT CONFIG
+// ─────────────────────────────────────────────
+const DEFAULTS = {
+  // Financeiras
+  cf_tar_banc1:  0,
+  cf_maquininha: 140,
+  cf_tar_banc2:  0,
+  // Administrativas
+  cf_telefone:   200,
+  cf_internet:   200,
+  cf_energia:    1500,
+  cf_aluguel:    5000,
+  cf_limpeza:    500,
+  cf_iptu:       200,      // IPTU Anual R$1.000 ÷ 5 parcelas
+  // Pessoal
+  cf_salarios:   11787.60,
+  cf_prolabore:  20000,
+  cf_decimo3:    982.30,
+  cf_ferias:     1309.73,
+  cf_rescisao:   1414.51,
+  cf_vt:         3520,
+  cf_vr:         1800,
+  cf_inss:       700,
+  cf_fgts:       700,
+  cf_plano:      0,
+  // Serviços / Terceiros
+  cf_contador:   350,
+  cf_google_ads: 8000,
+  cf_meta_ads:   2000,
+  cf_advogado:   0,
+  cf_consul:     1350,
+  cf_trafego:    1000,
+  cf_helpers:    800,
+  // Softwares
+  cf_click:      380,
+  cf_kommo:      200,
+  cf_claude:     100,
+  cf_chatgpt:    120,
+  // Manutenção
+  cf_manutencao: 250,
+  cf_materiais:  250,
+  // Produção
+  p_tec:    4,
+  p_hrs:    8,
+  p_dias:   18,
+  p_prod:   70,
+  fat_mensal: 80000,
+  // Percentuais
+  pct_imp:   8,
+  pct_card:  13,
+  pct_tec:   1,
+  pct_vend:  1,
+  pct_coord: 0.75,
+  pct_lucro: 30,
+  pct_josue: 20,
+};
+
+const CF_KEYS = [
+  'cf_tar_banc1','cf_maquininha','cf_tar_banc2',
+  'cf_telefone','cf_internet','cf_energia','cf_aluguel','cf_limpeza','cf_iptu',
+  'cf_salarios','cf_prolabore','cf_decimo3','cf_ferias','cf_rescisao',
+  'cf_vt','cf_vr','cf_inss','cf_fgts','cf_plano',
+  'cf_contador','cf_google_ads','cf_meta_ads','cf_advogado',
+  'cf_consul','cf_trafego','cf_helpers',
+  'cf_click','cf_kommo','cf_claude','cf_chatgpt',
+  'cf_manutencao','cf_materiais',
+];
+
+// ─────────────────────────────────────────────
+// HISTÓRICO
+// ─────────────────────────────────────────────
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('wefix_history') || '[]'); }
+  catch { return []; }
+}
+
+function saveHistory(h) {
+  localStorage.setItem('wefix_history', JSON.stringify(h));
+}
+
+function addToHistory(entry) {
+  const h = loadHistory();
+  h.unshift(entry); // mais recente no topo
+  saveHistory(h);
+}
+
+function deleteHistoryItem(id) {
+  const h = loadHistory().filter(e => e.id !== id);
+  saveHistory(h);
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm('Apagar todo o histórico de cálculos?')) return;
+  localStorage.removeItem('wefix_history');
+  renderHistory();
+  showToast('Histórico apagado');
+}
+
+function renderHistory() {
+  const h = loadHistory();
+  const tbody = document.getElementById('refBody');
+  const empty = document.getElementById('historyEmpty');
+  tbody.innerHTML = '';
+
+  if (h.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const {cfMin, markup, markupBE} = computed;
+
+  for (const e of h) {
+    // recalcula com config atual
+    const fixedT = e.min * cfMin;
+    const total  = e.peca + e.frete + fixedT;
+    const sugg   = total * markup;
+    const minP   = total * markupBE;
+
+    const mins = e.min >= 60
+      ? Math.floor(e.min/60)+'h'+(e.min%60 ? (e.min%60)+'min' : '')
+      : e.min+'min';
+
+    const date = new Date(e.id).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">
+        <div>${e.name || '<span style="color:var(--text3);font-style:italic">sem nome</span>'}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${date}</div>
+      </td>
+      <td class="r">${brl(e.peca)}</td>
+      <td class="r">${e.frete > 0 ? brl(e.frete) : '<span style="color:var(--text3)">—</span>'}</td>
+      <td class="r">${mins}</td>
+      <td class="r v-yellow">${brl(minP)}</td>
+      <td class="price">${brl(sugg)}</td>
+      <td style="text-align:right;padding-right:12px">
+        <button onclick="deleteHistoryItem(${e.id})"
+          style="background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:all .15s"
+          onmouseover="this.style.color='var(--red)';this.style.background='#1a0a0a'"
+          onmouseout="this.style.color='var(--text3)';this.style.background='none'"
+          title="Remover">×</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let CFG = {};
+let computed = {};
+
+function loadConfig() {
+  const saved = localStorage.getItem('wefix_cfg');
+  CFG = saved ? JSON.parse(saved) : {...DEFAULTS};
+}
+
+function saveConfig() {
+  localStorage.setItem('wefix_cfg', JSON.stringify(CFG));
+}
+
+function calcComputed() {
+  const totalCF = CF_KEYS.reduce((s, k) => s + (CFG[k] || 0), 0);
+  const totalHrs = CFG.p_tec * CFG.p_hrs * CFG.p_dias * (CFG.p_prod / 100);
+  const totalMins = totalHrs * 60;
+  const cfHour = totalHrs > 0 ? totalCF / totalHrs : 0;
+  const cfMin  = totalMins > 0 ? totalCF / totalMins : 0;
+
+  const pctTotal = (CFG.pct_imp + CFG.pct_card + CFG.pct_tec +
+                    CFG.pct_vend + CFG.pct_coord + CFG.pct_lucro) / 100;
+  const markup = pctTotal < 1 ? 1 / (1 - pctTotal) : 99;
+  const hrMarkup = cfHour * markup;
+
+  // break-even: excluding profit
+  const pctBE = (CFG.pct_imp + CFG.pct_card + CFG.pct_tec +
+                 CFG.pct_vend + CFG.pct_coord) / 100;
+  const markupBE = pctBE < 1 ? 1 / (1 - pctBE) : 99;
+
+  computed = { totalCF, totalHrs, totalMins, cfHour, cfMin, markup, hrMarkup, pctTotal, markupBE };
+}
+
+// ─────────────────────────────────────────────
+// FORMATTING
+// ─────────────────────────────────────────────
+function brl(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ─────────────────────────────────────────────
+// UI UPDATE
+// ─────────────────────────────────────────────
+function updateKPIs() {
+  const {cfHour, cfMin, markup, hrMarkup} = computed;
+  document.getElementById('kpiHour').textContent = brl(cfHour);
+  document.getElementById('kpiMin').textContent  = brl(cfMin);
+  document.getElementById('kpiMarkup').textContent = markup.toFixed(3) + ' ×';
+  document.getElementById('kpiHourMarkup').textContent = brl(hrMarkup);
+}
+
+function updateComputedDisplay() {
+  const {totalCF, totalHrs, cfHour, cfMin, markup, pctTotal} = computed;
+  document.getElementById('cmp_total').textContent  = brl(totalCF);
+  document.getElementById('cmp_hrs').textContent    = totalHrs.toFixed(1) + 'h';
+  document.getElementById('cmp_hour').textContent   = brl(cfHour);
+  document.getElementById('cmp_min').textContent    = brl(cfMin);
+  document.getElementById('cmp_markup').textContent = markup.toFixed(3) + ' ×';
+  document.getElementById('cmp_pcts').textContent   = (pctTotal*100).toFixed(2) + '%';
+}
+
+function fillSettingsInputs() {
+  for (const key of Object.keys(DEFAULTS)) {
+    const el = document.getElementById('s_' + key);
+    if (el) el.value = CFG[key];
+  }
+}
+
+function readSettingsInputs() {
+  for (const key of Object.keys(DEFAULTS)) {
+    const el = document.getElementById('s_' + key);
+    if (el) {
+      const v = parseFloat(el.value);
+      if (!isNaN(v)) CFG[key] = v;
+    }
+  }
+}
+
+
+// ─────────────────────────────────────────────
+// CALCULATOR
+// ─────────────────────────────────────────────
+function onInputChange() {
+  // reset result on change
+  document.getElementById('resultCard').classList.remove('visible');
+}
+
+function setTime(min) {
+  document.getElementById('inputTime').value = min;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  onInputChange();
+}
+
+function calculate() {
+  const name  = document.getElementById('inputName').value.trim();
+  const cost  = parseFloat(document.getElementById('inputCost').value) || 0;
+  const frete = parseFloat(document.getElementById('inputFrete').value) || 0;
+  const time  = parseFloat(document.getElementById('inputTime').value) || 0;
+  const josue = document.getElementById('checkJosue').checked;
+
+  const {cfMin, markup, markupBE} = computed;
+  const fixedTimeCost = time * cfMin;
+  const totalCost = cost + frete + fixedTimeCost;
+  const suggested = totalCost * markup;
+  const minPrice  = totalCost * markupBE;
+  const maodeobra = fixedTimeCost * markup;
+  const lucro = suggested * (CFG.pct_lucro / 100);
+
+  let finalPrice = suggested;
+  let josueCom = 0;
+  if (josue) {
+    josueCom = suggested * (CFG.pct_josue / 100);
+    finalPrice = suggested + josueCom;
+  }
+
+  document.getElementById('rSuggested').textContent = brl(finalPrice);
+  document.getElementById('rDesc').textContent =
+    (name ? `"${name}" · ` : '') +
+    `Peça ${brl(cost)}` +
+    (frete > 0 ? ` + Frete ${brl(frete)}` : '') +
+    ` + ${time} min mão de obra` +
+    (josue ? ` + comissão Josué` : '');
+
+
+  const rows = [
+    {label:'Custo Fixo do Tempo',          val: brl(fixedTimeCost), cls:'v-orange'},
+    {label:'Custo Total (peça + frete + CF tempo)', val: brl(totalCost), cls:'v-orange'},
+    {label:'Preço com Lucro Zero',         val: brl(minPrice),  cls:'v-yellow'},
+    {label:'Valor da Mão de Obra',         val: brl(maodeobra), cls:'v-blue'},
+    {label:`Lucro Líquido (~${CFG.pct_lucro}%)`, val: brl(lucro), cls:'v-green'},
+    {label:'Markup Aplicado',              val: computed.markup.toFixed(3) + ' ×', cls:'v-blue'},
+  ];
+
+  const container = document.getElementById('resultRows');
+  container.innerHTML = rows.map(r => `
+    <div class="result-row">
+      <span class="result-row-label">${r.label}</span>
+      <span class="result-row-val ${r.cls}">${r.val}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('resultCard').classList.add('visible');
+
+  // ── GRÁFICO DE COMPOSIÇÃO ──
+  const pImp   = finalPrice * (CFG.pct_imp  / 100);
+  const pCard  = finalPrice * (CFG.pct_card / 100);
+  const pComm  = finalPrice * ((CFG.pct_tec + CFG.pct_vend + CFG.pct_coord) / 100);
+  const pLucro = finalPrice * (CFG.pct_lucro / 100);
+  const pJosue = josue ? josueCom : 0;
+
+  const segments = [
+    {label:'Peça',         val: cost,         color:'#f97316'},
+    {label:'Frete',        val: frete,        color:'#fb923c'},
+    {label:'Custo Fixo',   val: fixedTimeCost,color:'#3b82f6'},
+    {label:'Impostos',     val: pImp,         color:'#8b5cf6'},
+    {label:'Cartão',       val: pCard,        color:'#ec4899'},
+    {label:'Comissões',    val: pComm,        color:'#eab308'},
+    {label:'Lucro',        val: pLucro,       color:'#22c55e'},
+  ].filter(s => s.val > 0);
+  if (josue && pJosue > 0)
+    segments.push({label:'Comissão Josué', val: pJosue, color:'#f43f5e'});
+
+  const barEl = document.getElementById('compBar');
+  const legEl = document.getElementById('compLegend');
+  barEl.innerHTML = '';
+  legEl.innerHTML = '';
+
+  segments.forEach(seg => {
+    const pct = (seg.val / finalPrice * 100);
+    const div = document.createElement('div');
+    div.className = 'comp-seg';
+    div.style.cssText = `width:${pct.toFixed(2)}%;background:${seg.color}`;
+    div.innerHTML = `<span class="comp-seg-tip">${seg.label}: ${brl(seg.val)} (${pct.toFixed(1)}%)</span>`;
+    barEl.appendChild(div);
+
+    const li = document.createElement('span');
+    li.className = 'comp-legend-item';
+    li.innerHTML = `<span class="comp-dot" style="background:${seg.color}"></span>${seg.label} <span style="color:var(--text3)">${pct.toFixed(1)}%</span>`;
+    legEl.appendChild(li);
+  });
+
+  // armazena para semáforo
+  window._calcResult = { suggested: finalPrice, minPrice };
+  document.getElementById('inputPraticado').value = '';
+  document.getElementById('semaforoResult').className = 'semaforo-result';
+
+  // salva no histórico
+  addToHistory({ id: Date.now(), name, peca: cost, frete, min: time, josue });
+  renderHistory();
+}
+
+// ── SEMÁFORO ──
+function checkSemaforo() {
+  const praticado = parseFloat(document.getElementById('inputPraticado').value);
+  const el = document.getElementById('semaforoResult');
+  if (!window._calcResult || isNaN(praticado) || praticado <= 0) {
+    el.className = 'semaforo-result'; return;
+  }
+  const { suggested, minPrice } = window._calcResult;
+  const diff = praticado - suggested;
+  const diffMin = praticado - minPrice;
+
+  if (praticado < minPrice) {
+    el.className = 'semaforo-result red';
+    el.innerHTML = `🔴 <strong>Atenção: você está no prejuízo!</strong><br>
+      Você cobra ${brl(praticado)}, mas o mínimo para cobrir todos os custos é ${brl(minPrice)}.<br>
+      Está perdendo <strong>${brl(Math.abs(diffMin))}</strong> por serviço.`;
+  } else if (praticado < suggested) {
+    el.className = 'semaforo-result yellow';
+    el.innerHTML = `🟡 <strong>Cobre os custos, mas sem o lucro desejado.</strong><br>
+      Você cobra ${brl(praticado)}. Para atingir ${CFG.pct_lucro}% de lucro, o ideal é ${brl(suggested)}.<br>
+      Você está deixando <strong>${brl(Math.abs(diff))}</strong> de lucro na mesa por serviço.`;
+  } else {
+    el.className = 'semaforo-result green';
+    el.innerHTML = `🟢 <strong>Ótimo! Você está no preço ideal.</strong><br>
+      Você cobra ${brl(praticado)} e o sugerido é ${brl(suggested)}.<br>
+      Margem extra de <strong>${brl(diff)}</strong> acima do markup calculado.`;
+  }
+}
+
+// ─────────────────────────────────────────────
+// COPY
+// ─────────────────────────────────────────────
+function copyResult() {
+  const cost = parseFloat(document.getElementById('inputCost').value) || 0;
+  const time = parseFloat(document.getElementById('inputTime').value) || 0;
+  const josue = document.getElementById('checkJosue').checked;
+  const {cfMin, markup, markupBE} = computed;
+
+  const fixedT = time * cfMin;
+  const total  = cost + fixedT;
+  const sugg   = total * markup;
+  const minP   = total * markupBE;
+  const josueV = josue ? sugg * (CFG.pct_josue / 100) : 0;
+  const final  = sugg + josueV;
+
+  const txt = [
+    '=== WeFix — Precificação ===',
+    `Peça: ${brl(cost)}`,
+    `Tempo: ${time} min`,
+    `Custo Fixo do Tempo: ${brl(fixedT)}`,
+    `Custo Total: ${brl(total)}`,
+    `Preço c/ Lucro Zero: ${brl(minP)}`,
+    `Preço Sugerido: ${brl(sugg)}`,
+    josue ? `Comissão Josué (+20%): ${brl(josueV)}` : null,
+    josue ? `Preço Final: ${brl(final)}` : null,
+    `Markup: ${computed.markup.toFixed(3)}×`,
+  ].filter(Boolean).join('\n');
+
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ Copiado para a área de transferência!'));
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────
+function recompute() {
+  readSettingsInputs();
+  calcComputed();
+  updateComputedDisplay();
+}
+
+function saveSettings() {
+  readSettingsInputs();
+  saveConfig();
+  calcComputed();
+  updateKPIs();
+  updateComputedDisplay();
+  renderHistory();
+  document.getElementById('saveFeedback').classList.add('show');
+  setTimeout(() => document.getElementById('saveFeedback').classList.remove('show'), 3000);
+  showToast('✓ Configurações salvas!');
+}
+
+function resetSettings() {
+  if (!confirm('Restaurar todos os valores para o padrão?')) return;
+  CFG = {...DEFAULTS};
+  fillSettingsInputs();
+  calcComputed();
+  saveConfig();
+  updateKPIs();
+  updateComputedDisplay();
+  renderHistory();
+  showToast('↺ Valores restaurados para o padrão');
+}
+
+// ── SENHA ──────────────────────────────────────
+const SETTINGS_PWD = '20062019';
+let settingsUnlocked = false;
+
+function toggleSettings() {
+  const panel = document.getElementById('settingsPanel');
+  if (panel.classList.contains('open')) {
+    panel.classList.remove('open');
+    document.getElementById('settingsArrow').classList.remove('open');
+    document.getElementById('lockIcon').textContent = '🔒';
+    settingsUnlocked = false;
+    return;
+  }
+  if (settingsUnlocked) {
+    openSettings();
+  } else {
+    openPwModal();
+  }
+}
+
+function openSettings() {
+  const panel = document.getElementById('settingsPanel');
+  const arrow = document.getElementById('settingsArrow');
+  panel.classList.add('open');
+  arrow.classList.add('open');
+  document.getElementById('lockIcon').textContent = '🔓';
+  updateComputedDisplay();
+}
+
+function openPwModal() {
+  document.getElementById('pwInput').value = '';
+  document.getElementById('pwError').style.opacity = '0';
+  updateDots(0);
+  document.getElementById('pwOverlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('pwInput').focus(), 100);
+}
+
+function closePwModal() {
+  document.getElementById('pwOverlay').style.display = 'none';
+}
+
+function onPwInput() {
+  const len = document.getElementById('pwInput').value.length;
+  updateDots(len);
+  document.getElementById('pwError').style.opacity = '0';
+  if (len === 8) checkPassword();
+}
+
+function updateDots(len) {
+  for (let i = 0; i < 8; i++) {
+    const d = document.getElementById('d' + i);
+    if (i < len) d.classList.add('filled');
+    else d.classList.remove('filled');
+  }
+}
+
+function checkPassword() {
+  const val = document.getElementById('pwInput').value;
+  if (val === SETTINGS_PWD) {
+    settingsUnlocked = true;
+    closePwModal();
+    openSettings();
+  } else {
+    const err = document.getElementById('pwError');
+    err.style.opacity = '1';
+    const input = document.getElementById('pwInput');
+    input.style.borderColor = '#ef4444';
+    setTimeout(() => { input.style.borderColor = '#252d3e'; }, 1000);
+    document.getElementById('pwInput').value = '';
+    updateDots(0);
+    setTimeout(() => document.getElementById('pwInput').focus(), 50);
+  }
+}
+
+function scrollToSettings() {
+  document.getElementById('settingsSection').scrollIntoView({behavior:'smooth'});
+  const panel = document.getElementById('settingsPanel');
+  if (!panel.classList.contains('open')) toggleSettings();
+}
+
+function scrollToTable() {
+  document.getElementById('tableSection').scrollIntoView({behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+// ── ONBOARDING ──────────────────────────────────
+const ONBOARD_STEPS = [
+  {
+    icon: '👋',
+    title: 'Bem-vindo à sua Calculadora!',
+    desc: 'Em menos de 2 minutos você estará calculando o preço ideal dos seus serviços. Vamos passar pelo básico rapidinho.',
+    items: [
+      { n:1, text: 'Configure seus <strong>custos fixos</strong> reais' },
+      { n:2, text: 'Informe seus <strong>técnicos e horas</strong> de trabalho' },
+      { n:3, text: 'Calcule o <strong>preço ideal</strong> de qualquer serviço' },
+    ]
+  },
+  {
+    icon: '⚙️',
+    title: 'Passo 1 — Configure seus dados',
+    desc: 'Cada empresa tem custos diferentes. Por isso, antes de calcular qualquer preço, você precisa dizer à calculadora quanto custa manter sua empresa funcionando todo mês.',
+    items: [
+      { n:1, text: 'Clique em <strong>Configurações & Dados de Base</strong> (no final da página)' },
+      { n:2, text: 'Preencha aluguel, salários, energia, impostos, etc.' },
+      { n:3, text: 'Clique em <strong>Salvar e Aplicar</strong> — o markup atualiza automaticamente' },
+    ]
+  },
+  {
+    icon: '🧮',
+    title: 'Passo 2 — Calcule seu primeiro serviço',
+    desc: 'Com os dados configurados, a calculadora já sabe quanto custa cada minuto do seu técnico. Agora é simples:',
+    items: [
+      { n:1, text: 'Digite o <strong>nome do serviço</strong> e o <strong>custo da peça</strong>' },
+      { n:2, text: 'Informe o <strong>tempo de reparo</strong> em minutos' },
+      { n:3, text: 'Clique em <strong>Calcular Preço</strong> — pronto! 🎉' },
+    ]
+  },
+];
+
+let obStep = 0;
+
+function renderOnboard() {
+  const step = ONBOARD_STEPS[obStep];
+  document.getElementById('ob-icon').textContent  = step.icon;
+  document.getElementById('ob-title').textContent = step.title;
+  document.getElementById('ob-desc').textContent  = step.desc;
+  document.getElementById('ob-progress').textContent = `Passo ${obStep + 1} de ${ONBOARD_STEPS.length}`;
+
+  const btnNext = document.getElementById('ob-btn-next');
+  btnNext.textContent = obStep < ONBOARD_STEPS.length - 1 ? 'Próximo →' : '✓ Começar agora';
+
+  document.getElementById('ob-highlight').innerHTML = step.items.map(it => `
+    <div class="onboard-highlight-row">
+      <div class="onboard-num">${it.n}</div>
+      <div class="onboard-highlight-text">${it.text}</div>
+    </div>
+  `).join('');
+
+  // dots
+  ONBOARD_STEPS.forEach((_, i) => {
+    const d = document.getElementById('ob-dot-' + i);
+    d.className = 'onboard-step-dot' +
+      (i === obStep ? ' active' : i < obStep ? ' done' : '');
+  });
+}
+
+function nextOnboard() {
+  if (obStep < ONBOARD_STEPS.length - 1) {
+    obStep++;
+    renderOnboard();
+  } else {
+    skipOnboard();
+  }
+}
+
+function skipOnboard() {
+  document.getElementById('onboardOverlay').classList.remove('show');
+  localStorage.setItem('wefix_onboard_done', '1');
+}
+
+function maybeShowOnboard() {
+  if (!localStorage.getItem('wefix_onboard_done')) {
+    obStep = 0;
+    renderOnboard();
+    document.getElementById('onboardOverlay').classList.add('show');
+  }
+}
+
+(function init() {
+  loadConfig();
+  calcComputed();
+  fillSettingsInputs();
+  updateKPIs();
+  updateComputedDisplay();
+  renderHistory();
+  setTimeout(maybeShowOnboard, 600);
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,17 @@ import { NextRequest } from 'next/server';
 import { createClient as createServerClient } from './supabase-server';
 import { getUserRBACInfo } from '@/app/_services/permissions';
 
+const DEV_BYPASS = process.env.NEXT_PUBLIC_DEV_AUTH_BYPASS === 'true';
+
+const devAdminPermissions: UserPermissions = {
+  isAdmin: true,
+  isVendor: false,
+  canAccessVendas: true,
+  canAccessVendedores: true,
+  canAccessMetas: true,
+  canAccessDashboardCEO: true,
+};
+
 export interface UserPermissions {
   isAdmin: boolean;
   isVendor: boolean;
@@ -108,6 +119,10 @@ export async function requirePermission(
   permissions?: UserPermissions;
   error?: string;
 }> {
+  if (DEV_BYPASS) {
+    return { success: true, user: { id: 'dev-bypass-user', email: 'dev@wefix.local' }, permissions: devAdminPermissions };
+  }
+
   const { user, permissions, error } = await getUserPermissions(request);
 
   if (error || !user) {

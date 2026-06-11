@@ -790,3 +790,22 @@ enum WalletType {
   SETTINGS
   EXTERNAL_INTEGRATION
 }
+
+model OsFeedbackLog {
+  id           String   @id @default(cuid())
+  osId         String
+  osCodigo     String
+  clienteId    String
+  clienteNome  String
+  telefone     String
+  situacaoId   String
+  situacaoNome String
+  mensagem     String   @db.Text
+  status       String   // "sent" | "failed" | "skipped"
+  error        String?
+  sentAt       DateTime @default(now())
+
+  @@index([osId])
+  @@index([sentAt])
+  @@map("os_feedback_logs")
+}

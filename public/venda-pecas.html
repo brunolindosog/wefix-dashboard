@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>We Fix — Peças Originais</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #FB4F25;
+      --orange-dark: #e83d10;
+      --navy: #060339;
+      --navy-mid: #0d0860;
+      --white: #ffffff;
+      --bg: #f4f4f8;
+      --gray: #6b7280;
+      --gray-light: #e5e7eb;
+      --gray-lighter: #f3f4f6;
+      --green: #25D366;
+      --text: #1f2937;
+      --radius: 14px;
+      --shadow: 0 2px 16px rgba(6,3,57,0.08);
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    .header {
+      background: var(--navy);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-logo { height: 38px; }
+
+    .header-tagline {
+      color: rgba(255,255,255,0.5);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 8px 16px;
+      background: var(--navy-mid);
+    }
+
+    /* ── Container ───────────────────────────────── */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* ── Progress bar ────────────────────────────── */
+    .progress {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin: 24px 0 28px;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+    }
+
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: calc(50% + 18px);
+      right: calc(-50% + 18px);
+      height: 2px;
+      background: var(--gray-light);
+      transition: background 0.4s;
+    }
+
+    .step-item.done:not(:last-child)::after { background: var(--orange); }
+
+    .step-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gray-light);
+      color: var(--gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-item.active .step-circle {
+      background: var(--orange);
+      color: white;
+      box-shadow: 0 0 0 4px rgba(251,79,37,0.18);
+    }
+
+    .step-item.done .step-circle {
+      background: var(--navy);
+      color: white;
+      font-size: 0;
+    }
+
+    .step-item.done .step-circle::before {
+      content: '✓';
+      font-size: 14px;
+    }
+
+    .step-label {
+      font-size: 10px;
+      color: var(--gray);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .step-item.active .step-label { color: var(--orange); font-weight: 700; }
+    .step-item.done .step-label { color: var(--navy); }
+
+    /* ── Card ────────────────────────────────────── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--gray);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    /* ── Form ────────────────────────────────────── */
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .form-label .req { color: var(--orange); }
+
+    .form-select, .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid var(--gray-light);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      padding-right: 42px;
+      cursor: pointer;
+    }
+
+    .form-select:focus, .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(251,79,37,0.1);
+    }
+
+    .form-select:disabled {
+      background-color: var(--gray-lighter);
+      color: var(--gray);
+      cursor: not-allowed;
+      border-color: var(--gray-light);
+    }
+
+    .form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 420px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+
+    /* ── Price display ───────────────────────────── */
+    .price-box {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .price-box.visible { display: block; }
+
+    .price-tag {
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .price-value {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--orange);
+      line-height: 1.1;
+    }
+
+    .price-note {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      margin-top: 6px;
+    }
+
+    /* ── Summary box ─────────────────────────────── */
+    .summary-list {
+      background: var(--gray-lighter);
+      border-radius: 10px;
+      padding: 4px 16px;
+      margin-bottom: 18px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 14px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-k { color: var(--gray); }
+    .summary-v { font-weight: 600; color: var(--navy); text-align: right; max-width: 60%; }
+
+    .total-bar {
+      background: var(--navy);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .total-label { font-size: 13px; color: rgba(255,255,255,0.65); }
+    .total-value { font-size: 24px; font-weight: 700; color: var(--orange); }
+
+    /* ── PIX box ─────────────────────────────────── */
+    .pix-box {
+      border: 2px dashed var(--orange);
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .pix-icon { font-size: 36px; margin-bottom: 8px; }
+
+    .pix-instruction {
+      font-size: 14px;
+      color: var(--gray);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .pix-key-wrap {
+      background: var(--gray-lighter);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 0 auto 12px;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pix-key-label { font-size: 11px; color: var(--gray); margin-bottom: 2px; text-align: left; }
+    .pix-key-value { font-size: 15px; font-weight: 700; color: var(--navy); text-align: left; word-break: break-all; }
+
+    .copy-btn {
+      background: white;
+      border: 1px solid var(--gray-light);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { background: var(--gray-lighter); }
+    .copy-btn.copied { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+
+    .pix-name { font-size: 12px; color: var(--gray); }
+
+    /* ── Checkbox confirm ────────────────────────── */
+    .checkbox-card {
+      border: 2px solid var(--gray-light);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .checkbox-card:hover { border-color: var(--orange); }
+    .checkbox-card.checked { border-color: var(--orange); background: #fff7f5; }
+
+    .checkbox-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      accent-color: var(--orange);
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .checkbox-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+    .checkbox-text strong { color: var(--navy); }
+
+    /* ── Alerts ──────────────────────────────────── */
+    .alert {
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .alert-blue { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e40af; }
+    .alert-orange { background: #fff7ed; border-left: 4px solid var(--orange); color: #92400e; }
+    .alert-green { background: #f0fdf4; border-left: 4px solid #22c55e; color: #166534; }
+
+    /* ── Buttons ─────────────────────────────────── */
+    .btn {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-orange { background: var(--orange); color: white; }
+    .btn-orange:hover { background: var(--orange-dark); }
+    .btn-orange:disabled { background: var(--gray-light); color: var(--gray); cursor: not-allowed; transform: none; }
+
+    .btn-navy { background: var(--navy); color: white; }
+    .btn-navy:hover { background: var(--navy-mid); }
+
+    .btn-whatsapp { background: #25D366; color: white; }
+    .btn-whatsapp:hover { background: #1da851; }
+
+    .btn-email { background: #4f46e5; color: white; }
+    .btn-email:hover { background: #4338ca; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gray);
+      border: 2px solid var(--gray-light);
+      font-weight: 500;
+    }
+
+    .btn-outline:hover { border-color: var(--navy); color: var(--navy); }
+
+    .btn-group { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--gray);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-back:hover { color: var(--navy); }
+
+    /* ── Success ─────────────────────────────────── */
+    .success-header { text-align: center; padding: 8px 0 22px; }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: #dcfce7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 34px;
+    }
+
+    .success-title { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .success-subtitle { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+    .os-number {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--orange);
+      text-align: center;
+      letter-spacing: 1px;
+      padding: 6px 0 14px;
+    }
+
+    /* ── Divider ─────────────────────────────────── */
+    .divider { border: none; border-top: 1px solid var(--gray-light); margin: 18px 0; }
+
+    /* ── Step visibility ─────────────────────────── */
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Footer ──────────────────────────────────── */
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--gray);
+      padding: 0 16px 24px;
+      line-height: 1.7;
+    }
+
+    /* ── Device card ────────────────────────────── */
+    .device-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a0d60 100%);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .device-card.visible { display: block; }
+
+    .device-card-inner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .device-svg-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55));
+    }
+
+    .device-svg-wrap svg { width: 56px; height: auto; }
+
+    .device-card-info { flex: 1; min-width: 0; }
+
+    .device-model-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .device-badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.75);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .device-badge.highlight {
+      background: rgba(251,79,37,0.25);
+      border-color: rgba(251,79,37,0.4);
+      color: #ffb5a0;
+    }
+
+    /* ── Print ───────────────────────────────────── */
+    @media print {
+      .header-tagline, .progress, .btn-group, .btn-back, .footer { display: none !important; }
+      .header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .card { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img src="images/logowethree.svg" alt="We Fix" class="header-logo">
+</header>
+<div class="header-tagline">Peças originais Apple · Garantia de 90 dias · Serviço autorizado</div>
+
+<div class="container">
+
+  <!-- Progress -->
+  <div class="progress">
+    <div class="step-item active" id="prog-1">
+      <div class="step-circle">1</div>
+      <span class="step-label">Seleção</span>
+    </div>
+    <div class="step-item" id="prog-2">
+      <div class="step-circle">2</div>
+      <span class="step-label">Pagamento</span>
+    </div>
+    <div class="step-item" id="prog-3">
+      <div class="step-circle">3</div>
+      <span class="step-label">O.S.</span>
+    </div>
+    <div class="step-item" id="prog-4">
+      <div class="step-circle">4</div>
+      <span class="step-label">Confirmação</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       STEP 1 — Seleção de peça
+  ═══════════════════════════════════════════════════ -->
+  <div class="step active" id="step-1">
+    <div class="card">
+      <h1 class="card-title">Selecione sua peça</h1>
+      <p class="card-subtitle">Escolha o modelo do iPhone e o serviço desejado para ver o valor.</p>
+
+      <div class="form-group">
+        <label class="form-label">Modelo do iPhone <span class="req">*</span></label>
+        <select class="form-select" id="sel-model" onchange="onModelChange()">
+          <option value="">— Selecione o modelo —</option>
+          <optgroup label="iPhone 17">
+            <option>iPhone 17e</option>
+            <option>iPhone 17</option>
+            <option>iPhone 17 Air</option>
+            <option>iPhone 17 Pro</option>
+            <option>iPhone 17 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone 16">
+            <option>iPhone 16e</option>
+            <option>iPhone 16</option>
+            <option>iPhone 16 Plus</option>
+            <option>iPhone 16 Pro</option>
+            <option>iPhone 16 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone 15">
+            <option>iPhone 15</option>
+            <option>iPhone 15 Plus</option>
+            <option>iPhone 15 Pro</option>
+            <option>iPhone 15 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone 14">
+            <option>iPhone 14</option>
+            <option>iPhone 14 Plus</option>
+            <option>iPhone 14 Pro</option>
+            <option>iPhone 14 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone 13">
+            <option>iPhone 13 mini</option>
+            <option>iPhone 13</option>
+            <option>iPhone 13 Pro</option>
+            <option>iPhone 13 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone 12">
+            <option>iPhone 12 mini</option>
+            <option>iPhone 12</option>
+            <option>iPhone 12 Pro</option>
+            <option>iPhone 12 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone 11">
+            <option>iPhone 11</option>
+            <option>iPhone 11 Pro</option>
+            <option>iPhone 11 Pro Max</option>
+          </optgroup>
+          <optgroup label="iPhone X / XS / XR">
+            <option>iPhone X</option>
+            <option>iPhone XR</option>
+            <option>iPhone XS</option>
+            <option>iPhone XS Max</option>
+          </optgroup>
+          <optgroup label="iPhone 8">
+            <option>iPhone 8</option>
+            <option>iPhone 8 Plus</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- Card do dispositivo — aparece após seleção do modelo -->
+      <div class="device-card" id="device-card">
+        <div class="device-card-inner">
+          <div class="device-svg-wrap" id="device-svg-wrap"></div>
+          <div class="device-card-info">
+            <div class="device-model-name" id="device-model-name">—</div>
+            <div class="device-badges" id="device-badges"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tipo de serviço <span class="req">*</span></label>
+        <select class="form-select" id="sel-part" disabled onchange="onPartChange()">
+          <option value="">— Selecione o modelo primeiro —</option>
+        </select>
+      </div>
+
+      <div class="price-box" id="price-box">
+        <div class="price-tag">Valor do serviço (peça + mão de obra)</div>
+        <div class="price-value" id="price-val">R$ 0,00</div>
+        <div class="price-note">Peça original Apple · Garantia 90 dias · Preço sujeito a diagnóstico</div>
+      </div>
+    </div>
+
+    <button class="btn btn-orange" id="btn-step1" onclick="goTo(2)" disabled>
+      Ir para pagamento &nbsp;→
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       STEP 2 — Pagamento PIX
+  ═══════════════════════════════════════════════════ -->
+  <div class="step" id="step-2">
+    <button class="btn-back" onclick="goTo(1)">← Voltar</button>
+
+    <div class="card">
+      <h2 class="card-title">Pagamento via PIX</h2>
+      <p class="card-subtitle">Realize o pagamento e confirme abaixo para prosseguir.</p>
+
+      <!-- Resumo do pedido -->
+      <div class="summary-list" id="summary-step2"></div>
+      <div class="total-bar">
+        <span class="total-label">Total a pagar</span>
+        <span class="total-value" id="total-step2">R$ 0,00</span>
+      </div>
+
+      <!-- Chave PIX -->
+      <div class="pix-box">
+        <div class="pix-icon">📲</div>
+        <p class="pix-instruction">
+          Abra o app do seu banco, selecione <strong>Pagar com PIX</strong>
+          e use a chave abaixo:
+        </p>
+        <div class="pix-key-wrap">
+          <div>
+            <div class="pix-key-label">Chave PIX</div>
+            <div class="pix-key-value" id="pix-key-display">—</div>
+          </div>
+          <button class="copy-btn" id="copy-btn" onclick="copyPix()">Copiar</button>
+        </div>
+        <div class="pix-name" id="pix-name-display">Favorecido: —</div>
+      </div>
+
+      <div class="alert alert-orange">
+        ⚠️ <strong>Atenção:</strong> faça o pagamento exato do valor indicado. Após confirmar abaixo, nossa equipe validará o comprovante antes de iniciar o serviço.
+      </div>
+
+      <!-- Confirmação de pagamento -->
+      <label class="checkbox-card" id="pix-check-label" onclick="togglePayCheck(this)">
+        <input type="checkbox" id="pix-check" onchange="checkStep2()">
+        <span class="checkbox-text">
+          <strong>Confirmo que realizei o pagamento</strong> via PIX no valor indicado e estou ciente que o serviço será agendado após a confirmação da equipe We Fix.
+        </span>
+      </label>
+    </div>
+
+    <button class="btn btn-orange" id="btn-step2" onclick="goTo(3)" disabled>
+      Preencher Ordem de Serviço &nbsp;→
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       STEP 3 — Ordem de Serviço
+  ═══════════════════════════════════════════════════ -->
+  <div class="step" id="step-3">
+    <button class="btn-back" onclick="goTo(2)">← Voltar</button>
+
+    <div class="card">
+      <h2 class="card-title">Ordem de Serviço</h2>
+      <p class="card-subtitle">Preencha os dados para gerarmos sua O.S. e confirmarmos o atendimento.</p>
+
+      <div class="alert alert-blue">
+        📱 Serviço selecionado: <strong id="os-servico-resumo">—</strong>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Dados do cliente -->
+      <p class="form-label" style="margin-bottom:14px;font-size:13px;color:var(--navy);">Dados do cliente</p>
+
+      <div class="form-group">
+        <label class="form-label">Nome completo <span class="req">*</span></label>
+        <input type="text" class="form-input" id="os-nome" placeholder="Ex: Maria Silva" oninput="checkStep3()">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">WhatsApp <span class="req">*</span></label>
+          <input type="tel" class="form-input" id="os-tel" placeholder="(11) 9 0000-0000" oninput="maskPhone(this); checkStep3()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-mail <span class="req">*</span></label>
+          <input type="email" class="form-input" id="os-email" placeholder="nome@email.com" oninput="checkStep3()">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">CPF</label>
+          <input type="text" class="form-input" id="os-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)">
+          <div class="form-hint">Opcional</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha / PIN do aparelho</label>
+          <input type="text" class="form-input" id="os-senha" placeholder="Ex: 123456" maxlength="20">
+          <div class="form-hint">Opcional — para testes após reparo</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Dados do aparelho -->
+      <p class="form-label" style="margin-bottom:14px;font-size:13px;color:var(--navy);">Sobre o aparelho</p>
+
+      <div class="form-group">
+        <label class="form-label">Descrição do problema / defeito</label>
+        <textarea class="form-textarea" id="os-problema" placeholder="Ex: Tela trincada no canto superior, touch não responde…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Observações adicionais</label>
+        <textarea class="form-textarea" id="os-obs" placeholder="Ex: Prefiro atendimento pela manhã, não tenho a caixa original…" style="min-height:64px;"></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-orange" id="btn-step3" onclick="finalizar()" disabled>
+      Finalizar e gerar O.S. &nbsp;✓
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       STEP 4 — Confirmação / Comprovante
+  ═══════════════════════════════════════════════════ -->
+  <div class="step" id="step-4">
+    <div class="card">
+      <div class="success-header">
+        <div class="success-icon">✅</div>
+        <h2 class="success-title">Pedido registrado!</h2>
+        <p class="success-subtitle">
+          Sua O.S. foi gerada com sucesso. Agora envie o comprovante pelo WhatsApp ou e-mail para a nossa equipe confirmar o agendamento.
+        </p>
+      </div>
+
+      <div class="os-number" id="os-numero">WF-000000-0000</div>
+
+      <div class="alert alert-green">
+        ✅ Nossa equipe irá confirmar o recebimento do PIX e entrar em contato para agendar o serviço.
+      </div>
+
+      <!-- Resumo da O.S. -->
+      <div class="summary-list" id="os-summary"></div>
+    </div>
+
+    <!-- Botões de envio -->
+    <div class="btn-group">
+      <a class="btn btn-whatsapp" id="btn-wpp" href="#" target="_blank">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Enviar pelo WhatsApp
+      </a>
+
+      <a class="btn btn-email" id="btn-email" href="#">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        Enviar por e-mail
+      </a>
+
+      <button class="btn btn-outline" onclick="window.print()">
+        🖨️ &nbsp;Imprimir O.S.
+      </button>
+    </div>
+
+    <div class="footer" style="margin-top:20px;">
+      Dúvidas? Fale com a gente pelo WhatsApp.<br>
+      We Fix Assistência Técnica · Peças originais Apple
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ═══════════════════════════════════════════════════
+     SCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ──────────────────────────────────────────────────────────────
+// ⚙️  CONFIGURAÇÃO — edite somente esta seção
+// ──────────────────────────────────────────────────────────────
+const CONFIG = {
+  pix_chave:   'SEU-CPF-CNPJ-EMAIL-OU-ALEATORIA',  // ← sua chave PIX
+  pix_nome:    'We Fix Assistência Técnica',         // ← nome do favorecido
+  whatsapp:    '5511999999999',                      // ← número com DDI+DDD (sem + nem espaço)
+  email_destino: 'contato@wefix.com.br',             // ← e-mail da loja
+  garantia_dias: 90,
+};
+
+// ──────────────────────────────────────────────────────────────
+// 💰 TABELA DE PREÇOS — edite os valores (R$) conforme necessário
+// ──────────────────────────────────────────────────────────────
+const PRECOS = {
+  'iPhone 8':          { 'Tela original': 299,  'Bateria original': 149, 'Vidro traseiro original': 189, 'Vidro frontal original': 179, 'Reparo de placa': 599  },
+  'iPhone 8 Plus':     { 'Tela original': 349,  'Bateria original': 149, 'Vidro traseiro original': 199, 'Vidro frontal original': 199, 'Reparo de placa': 599  },
+  'iPhone X':          { 'Tela original': 449,  'Bateria original': 179, 'Vidro traseiro original': 249, 'Vidro frontal original': 279, 'Reparo de placa': 799  },
+  'iPhone XR':         { 'Tela original': 399,  'Bateria original': 179, 'Vidro traseiro original': 249, 'Vidro frontal original': 249, 'Reparo de placa': 699  },
+  'iPhone XS':         { 'Tela original': 499,  'Bateria original': 179, 'Vidro traseiro original': 299, 'Vidro frontal original': 299, 'Reparo de placa': 899  },
+  'iPhone XS Max':     { 'Tela original': 549,  'Bateria original': 179, 'Vidro traseiro original': 299, 'Vidro frontal original': 299, 'Reparo de placa': 899  },
+  'iPhone 11':         { 'Tela original': 449,  'Bateria original': 199, 'Vidro traseiro original': 279, 'Vidro frontal original': 279, 'Reparo de placa': 799  },
+  'iPhone 11 Pro':     { 'Tela original': 649,  'Bateria original': 199, 'Vidro traseiro original': 349, 'Vidro frontal original': 349, 'Reparo de placa': 999  },
+  'iPhone 11 Pro Max': { 'Tela original': 699,  'Bateria original': 199, 'Vidro traseiro original': 369, 'Vidro frontal original': 369, 'Reparo de placa': 999  },
+  'iPhone 12 mini':    { 'Tela original': 499,  'Bateria original': 219, 'Vidro traseiro original': 319, 'Vidro frontal original': 319, 'Reparo de placa': 899  },
+  'iPhone 12':         { 'Tela original': 549,  'Bateria original': 219, 'Vidro traseiro original': 349, 'Vidro frontal original': 349, 'Reparo de placa': 899  },
+  'iPhone 12 Pro':     { 'Tela original': 699,  'Bateria original': 219, 'Vidro traseiro original': 399, 'Vidro frontal original': 399, 'Reparo de placa': 1099 },
+  'iPhone 12 Pro Max': { 'Tela original': 749,  'Bateria original': 219, 'Vidro traseiro original': 429, 'Vidro frontal original': 429, 'Reparo de placa': 1099 },
+  'iPhone 13 mini':    { 'Tela original': 599,  'Bateria original': 239, 'Vidro traseiro original': 379, 'Vidro frontal original': 379, 'Reparo de placa': 999  },
+  'iPhone 13':         { 'Tela original': 649,  'Bateria original': 239, 'Vidro traseiro original': 399, 'Vidro frontal original': 399, 'Reparo de placa': 999  },
+  'iPhone 13 Pro':     { 'Tela original': 799,  'Bateria original': 239, 'Vidro traseiro original': 479, 'Vidro frontal original': 479, 'Reparo de placa': 1199 },
+  'iPhone 13 Pro Max': { 'Tela original': 849,  'Bateria original': 239, 'Vidro traseiro original': 499, 'Vidro frontal original': 499, 'Reparo de placa': 1199 },
+  'iPhone 14':         { 'Tela original': 749,  'Bateria original': 259, 'Vidro traseiro original': 449, 'Vidro frontal original': 449, 'Reparo de placa': 1099 },
+  'iPhone 14 Plus':    { 'Tela original': 799,  'Bateria original': 259, 'Vidro traseiro original': 479, 'Vidro frontal original': 479, 'Reparo de placa': 1099 },
+  'iPhone 14 Pro':     { 'Tela original': 899,  'Bateria original': 259, 'Vidro traseiro original': 549, 'Vidro frontal original': 549, 'Reparo de placa': 1299 },
+  'iPhone 14 Pro Max': { 'Tela original': 949,  'Bateria original': 259, 'Vidro traseiro original': 579, 'Vidro frontal original': 579, 'Reparo de placa': 1299 },
+  'iPhone 15':         { 'Tela original': 849,  'Bateria original': 279, 'Vidro traseiro original': 499, 'Vidro frontal original': 499, 'Reparo de placa': 1199 },
+  'iPhone 15 Plus':    { 'Tela original': 899,  'Bateria original': 279, 'Vidro traseiro original': 529, 'Vidro frontal original': 529, 'Reparo de placa': 1199 },
+  'iPhone 15 Pro':     { 'Tela original': 1099, 'Bateria original': 279, 'Vidro traseiro original': 649, 'Vidro frontal original': 649, 'Reparo de placa': 1399 },
+  'iPhone 15 Pro Max': { 'Tela original': 1149, 'Bateria original': 279, 'Vidro traseiro original': 699, 'Vidro frontal original': 699, 'Reparo de placa': 1399 },
+  'iPhone 16e':        { 'Tela original': 849,  'Bateria original': 269, 'Vidro traseiro original': 499, 'Vidro frontal original': 499, 'Reparo de placa': 1099 },
+  'iPhone 16':         { 'Tela original': 999,  'Bateria original': 299, 'Vidro traseiro original': 599, 'Vidro frontal original': 599, 'Reparo de placa': 1299 },
+  'iPhone 16 Plus':    { 'Tela original': 1049, 'Bateria original': 299, 'Vidro traseiro original': 629, 'Vidro frontal original': 629, 'Reparo de placa': 1299 },
+  'iPhone 16 Pro':     { 'Tela original': 1199, 'Bateria original': 299, 'Vidro traseiro original': 749, 'Vidro frontal original': 749, 'Reparo de placa': 1499 },
+  'iPhone 16 Pro Max': { 'Tela original': 1249, 'Bateria original': 299, 'Vidro traseiro original': 799, 'Vidro frontal original': 799, 'Reparo de placa': 1499 },
+  'iPhone 17e':        { 'Tela original': 949,  'Bateria original': 289, 'Vidro traseiro original': 549, 'Vidro frontal original': 549, 'Reparo de placa': 1199 },
+  'iPhone 17':         { 'Tela original': 1099, 'Bateria original': 319, 'Vidro traseiro original': 649, 'Vidro frontal original': 649, 'Reparo de placa': 1399 },
+  'iPhone 17 Air':     { 'Tela original': 1149, 'Bateria original': 319, 'Vidro traseiro original': 679, 'Vidro frontal original': 679, 'Reparo de placa': 1399 },
+  'iPhone 17 Pro':     { 'Tela original': 1299, 'Bateria original': 319, 'Vidro traseiro original': 849, 'Vidro frontal original': 849, 'Reparo de placa': 1599 },
+  'iPhone 17 Pro Max': { 'Tela original': 1349, 'Bateria original': 319, 'Vidro traseiro original': 899, 'Vidro frontal original': 899, 'Reparo de placa': 1599 },
+};
+
+// ──────────────────────────────────────────────────────────────
+// 📱 FORM FACTORS — tipo de design por modelo
+// ──────────────────────────────────────────────────────────────
+const FORM_FACTORS = {
+  'iPhone 8': 'home', 'iPhone 8 Plus': 'home',
+  'iPhone X': 'notch', 'iPhone XR': 'notch', 'iPhone XS': 'notch', 'iPhone XS Max': 'notch',
+  'iPhone 11': 'notch', 'iPhone 11 Pro': 'notch', 'iPhone 11 Pro Max': 'notch',
+  'iPhone 12 mini': 'notch', 'iPhone 12': 'notch', 'iPhone 12 Pro': 'notch', 'iPhone 12 Pro Max': 'notch',
+  'iPhone 13 mini': 'notch', 'iPhone 13': 'notch', 'iPhone 13 Pro': 'notch', 'iPhone 13 Pro Max': 'notch',
+  'iPhone 14': 'notch', 'iPhone 14 Plus': 'notch',
+  'iPhone 14 Pro': 'island', 'iPhone 14 Pro Max': 'island',
+  'iPhone 15': 'island', 'iPhone 15 Plus': 'island', 'iPhone 15 Pro': 'island', 'iPhone 15 Pro Max': 'island',
+  'iPhone 16e': 'island', 'iPhone 16': 'island', 'iPhone 16 Plus': 'island', 'iPhone 16 Pro': 'island', 'iPhone 16 Pro Max': 'island',
+  'iPhone 17e': 'island', 'iPhone 17': 'island', 'iPhone 17 Air': 'island', 'iPhone 17 Pro': 'island', 'iPhone 17 Pro Max': 'island',
+};
+
+const DEVICE_BADGES = {
+  home:   ['Touch ID', 'LCD', 'Lightning'],
+  notch:  ['Face ID', 'OLED', 'Notch'],
+  island: ['Face ID', 'OLED ProMotion', 'Dynamic Island'],
+};
+
+// SVGs inline por form factor
+function deviceSVG(ff) {
+  if (ff === 'home') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 175">
+    <defs>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a3a4a"/><stop offset="100%" stop-color="#1a1a28"/></linearGradient>
+      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a6e"/><stop offset="100%" stop-color="#0a1628"/></linearGradient>
+      <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".08"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect x="8" y="4" width="74" height="167" rx="14" fill="url(#fg)"/>
+    <rect x="11" y="22" width="68" height="120" rx="3" fill="url(#sg)"/>
+    <rect x="11" y="22" width="68" height="120" rx="3" fill="url(#rg)"/>
+    <rect x="32" y="13" width="26" height="5" rx="2.5" fill="#2a2a38"/>
+    <circle cx="67" cy="15" r="3" fill="#222230"/>
+    <circle cx="45" cy="157" r="8" fill="none" stroke="#2e2e3e" stroke-width="1.5"/>
+    <circle cx="45" cy="157" r="5" fill="#252535"/>
+    <rect x="6" y="52" width="3" height="14" rx="1.5" fill="#2a2a38"/>
+    <rect x="6" y="71" width="3" height="22" rx="1.5" fill="#2a2a38"/>
+    <rect x="81" y="62" width="3" height="26" rx="1.5" fill="#2a2a38"/>
+  </svg>`;
+
+  if (ff === 'notch') return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 175">
+    <defs>
+      <linearGradient id="fg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2a3a"/><stop offset="100%" stop-color="#111120"/></linearGradient>
+      <linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a3560"/><stop offset="100%" stop-color="#081020"/></linearGradient>
+      <linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".07"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect x="8" y="4" width="74" height="167" rx="18" fill="url(#fg2)"/>
+    <rect x="10" y="6" width="70" height="163" rx="16" fill="url(#sg2)"/>
+    <rect x="10" y="6" width="70" height="163" rx="16" fill="url(#rg2)"/>
+    <rect x="28" y="6" width="34" height="18" rx="9" fill="#111120"/>
+    <circle cx="53" cy="15" r="4" fill="#0a0a18"/>
+    <circle cx="53" cy="15" r="2.5" fill="#050510"/>
+    <rect x="6" y="52" width="3" height="14" rx="1.5" fill="#222232"/>
+    <rect x="6" y="71" width="3" height="22" rx="1.5" fill="#222232"/>
+    <rect x="81" y="62" width="3" height="26" rx="1.5" fill="#222232"/>
+  </svg>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 175">
+    <defs>
+      <linearGradient id="fg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e2e40"/><stop offset="100%" stop-color="#101018"/></linearGradient>
+      <linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c3860"/><stop offset="100%" stop-color="#060e1c"/></linearGradient>
+      <linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".06"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect x="8" y="4" width="74" height="167" rx="20" fill="url(#fg3)"/>
+    <rect x="10" y="6" width="70" height="163" rx="18" fill="url(#sg3)"/>
+    <rect x="10" y="6" width="70" height="163" rx="18" fill="url(#rg3)"/>
+    <rect x="30" y="11" width="30" height="13" rx="6.5" fill="#0a0a16"/>
+    <circle cx="52" cy="17" r="3.5" fill="#060610"/>
+    <circle cx="52" cy="17" r="2" fill="#030308"/>
+    <rect x="6" y="52" width="3" height="14" rx="1.5" fill="#202030"/>
+    <rect x="6" y="71" width="3" height="22" rx="1.5" fill="#202030"/>
+    <rect x="81" y="62" width="3" height="26" rx="1.5" fill="#202030"/>
+  </svg>`;
+}
+
+// ──────────────────────────────────────────────────────────────
+// Estado do pedido
+// ──────────────────────────────────────────────────────────────
+let order = { model: '', part: '', price: 0, osNum: '' };
+let currentStep = 1;
+
+// ──────────────────────────────────────────────────────────────
+// Navegação entre steps
+// ──────────────────────────────────────────────────────────────
+function goTo(n) {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  document.getElementById('step-' + n).classList.add('active');
+
+  // Atualiza progresso
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('prog-' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    if (i === n) el.classList.add('active');
+  }
+
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (n === 2) renderStep2();
+  if (n === 3) renderStep3();
+}
+
+// ──────────────────────────────────────────────────────────────
+// Step 1 — Seleção
+// ──────────────────────────────────────────────────────────────
+function onModelChange() {
+  const model = document.getElementById('sel-model').value;
+  const partSel = document.getElementById('sel-part');
+  const card = document.getElementById('device-card');
+  partSel.innerHTML = '';
+
+  if (!model || !PRECOS[model]) {
+    partSel.innerHTML = '<option value="">— Selecione o modelo primeiro —</option>';
+    partSel.disabled = true;
+    document.getElementById('price-box').classList.remove('visible');
+    document.getElementById('btn-step1').disabled = true;
+    card.classList.remove('visible');
+    return;
+  }
+
+  // Atualiza card do dispositivo
+  const ff = FORM_FACTORS[model] || 'island';
+  document.getElementById('device-svg-wrap').innerHTML = deviceSVG(ff);
+  document.getElementById('device-model-name').textContent = model;
+  const badges = DEVICE_BADGES[ff] || [];
+  document.getElementById('device-badges').innerHTML =
+    badges.map((b, i) => `<span class="device-badge${i === 2 ? ' highlight' : ''}">${b}</span>`).join('');
+  card.classList.add('visible');
+
+  const opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.textContent = '— Selecione o serviço —';
+  partSel.appendChild(opt0);
+
+  Object.keys(PRECOS[model]).forEach(part => {
+    const opt = document.createElement('option');
+    opt.value = part;
+    opt.textContent = part;
+    partSel.appendChild(opt);
+  });
+
+  partSel.disabled = false;
+  document.getElementById('price-box').classList.remove('visible');
+  document.getElementById('btn-step1').disabled = true;
+  order.model = model;
+  order.part = '';
+  order.price = 0;
+}
+
+function onPartChange() {
+  const model = document.getElementById('sel-model').value;
+  const part  = document.getElementById('sel-part').value;
+
+  if (!part) {
+    document.getElementById('price-box').classList.remove('visible');
+    document.getElementById('btn-step1').disabled = true;
+    return;
+  }
+
+  const price = PRECOS[model][part];
+  order.part  = part;
+  order.price = price;
+
+  document.getElementById('price-val').textContent = brl(price);
+  document.getElementById('price-box').classList.add('visible');
+  document.getElementById('btn-step1').disabled = false;
+}
+
+// ──────────────────────────────────────────────────────────────
+// Step 2 — Pagamento
+// ──────────────────────────────────────────────────────────────
+function renderStep2() {
+  document.getElementById('pix-key-display').textContent = CONFIG.pix_chave;
+  document.getElementById('pix-name-display').textContent = 'Favorecido: ' + CONFIG.pix_nome;
+  document.getElementById('total-step2').textContent = brl(order.price);
+
+  document.getElementById('summary-step2').innerHTML =
+    row('Aparelho', order.model) +
+    row('Serviço', order.part) +
+    row('Garantia', CONFIG.garantia_dias + ' dias');
+
+  // Reset do checkbox
+  document.getElementById('pix-check').checked = false;
+  document.getElementById('pix-check-label').classList.remove('checked');
+  document.getElementById('btn-step2').disabled = true;
+}
+
+function togglePayCheck(label) {
+  const chk = label.querySelector('input[type="checkbox"]');
+  chk.checked = !chk.checked;
+  label.classList.toggle('checked', chk.checked);
+  checkStep2();
+}
+
+function checkStep2() {
+  document.getElementById('btn-step2').disabled =
+    !document.getElementById('pix-check').checked;
+}
+
+function copyPix() {
+  const key = CONFIG.pix_chave;
+  navigator.clipboard.writeText(key).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copiado ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+// ──────────────────────────────────────────────────────────────
+// Step 3 — O.S.
+// ──────────────────────────────────────────────────────────────
+function renderStep3() {
+  document.getElementById('os-servico-resumo').textContent =
+    order.model + ' · ' + order.part + ' · ' + brl(order.price);
+  checkStep3();
+}
+
+function checkStep3() {
+  const nome  = document.getElementById('os-nome').value.trim();
+  const tel   = document.getElementById('os-tel').value.trim();
+  const email = document.getElementById('os-email').value.trim();
+  const valid = nome.length >= 2 && tel.length >= 10 && email.includes('@');
+  document.getElementById('btn-step3').disabled = !valid;
+}
+
+// ──────────────────────────────────────────────────────────────
+// Finalizar — gerar O.S.
+// ──────────────────────────────────────────────────────────────
+function finalizar() {
+  const now    = new Date();
+  const yyMM   = now.getFullYear().toString() + String(now.getMonth()+1).padStart(2,'0');
+  const rand   = String(Math.floor(1000 + Math.random() * 9000));
+  order.osNum  = 'WF-' + yyMM + '-' + rand;
+
+  const nome    = document.getElementById('os-nome').value.trim();
+  const tel     = document.getElementById('os-tel').value.trim();
+  const email   = document.getElementById('os-email').value.trim();
+  const cpf     = document.getElementById('os-cpf').value.trim();
+  const senha   = document.getElementById('os-senha').value.trim();
+  const prob    = document.getElementById('os-problema').value.trim();
+  const obs     = document.getElementById('os-obs').value.trim();
+  const dataStr = formatDate(now);
+
+  order.cliente = { nome, tel, email, cpf, senha, prob, obs, data: dataStr };
+
+  goTo(4);
+  renderStep4();
+}
+
+function renderStep4() {
+  const o = order;
+  const c = o.cliente;
+
+  document.getElementById('os-numero').textContent = o.osNum;
+
+  const rows = [
+    row('Nº da O.S.', o.osNum),
+    row('Data', c.data),
+    row('Aparelho', o.model),
+    row('Serviço', o.part),
+    row('Valor pago', brl(o.price)),
+    row('Garantia', CONFIG.garantia_dias + ' dias'),
+    row('Cliente', c.nome),
+    row('WhatsApp', c.tel),
+    row('E-mail', c.email),
+    c.cpf   ? row('CPF', c.cpf)   : '',
+    c.senha ? row('Senha', c.senha) : '',
+    c.prob  ? row('Problema', c.prob) : '',
+    c.obs   ? row('Obs.', c.obs)   : '',
+  ].join('');
+
+  document.getElementById('os-summary').innerHTML = rows;
+
+  // WhatsApp
+  const wppMsg = encodeURIComponent(buildWppMsg(o, c));
+  document.getElementById('btn-wpp').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + wppMsg;
+
+  // E-mail
+  const emailSubj = encodeURIComponent('O.S. ' + o.osNum + ' — ' + c.nome);
+  const emailBody = encodeURIComponent(buildEmailBody(o, c));
+  document.getElementById('btn-email').href =
+    'mailto:' + CONFIG.email_destino + '?subject=' + emailSubj + '&body=' + emailBody;
+}
+
+// ──────────────────────────────────────────────────────────────
+// Mensagens
+// ──────────────────────────────────────────────────────────────
+function buildWppMsg(o, c) {
+  let msg = `Olá, We Fix! 🔧\n\n`;
+  msg += `*Ordem de Serviço — ${o.osNum}*\n`;
+  msg += `📅 Data: ${c.data}\n\n`;
+  msg += `📱 *Aparelho:* ${o.model}\n`;
+  msg += `🔧 *Serviço:* ${o.part}\n`;
+  msg += `💰 *Valor pago:* ${brl(o.price)} (PIX ✅)\n\n`;
+  msg += `👤 *Cliente:* ${c.nome}\n`;
+  msg += `📞 *WhatsApp:* ${c.tel}\n`;
+  msg += `📧 *E-mail:* ${c.email}\n`;
+  if (c.cpf)   msg += `🪪 *CPF:* ${c.cpf}\n`;
+  if (c.senha) msg += `🔐 *Senha do aparelho:* ${c.senha}\n`;
+  if (c.prob)  msg += `\n📝 *Problema:* ${c.prob}\n`;
+  if (c.obs)   msg += `💬 *Observações:* ${c.obs}\n`;
+  msg += `\nGarantia: ${CONFIG.garantia_dias} dias após o serviço.`;
+  return msg;
+}
+
+function buildEmailBody(o, c) {
+  let b = `Ordem de Serviço — ${o.osNum}\n`;
+  b += `Data: ${c.data}\n\n`;
+  b += `DADOS DO PEDIDO\n`;
+  b += `Aparelho: ${o.model}\n`;
+  b += `Serviço: ${o.part}\n`;
+  b += `Valor pago: ${brl(o.price)} (PIX confirmado)\n`;
+  b += `Garantia: ${CONFIG.garantia_dias} dias\n\n`;
+  b += `DADOS DO CLIENTE\n`;
+  b += `Nome: ${c.nome}\n`;
+  b += `WhatsApp: ${c.tel}\n`;
+  b += `E-mail: ${c.email}\n`;
+  if (c.cpf)   b += `CPF: ${c.cpf}\n`;
+  if (c.senha) b += `Senha do aparelho: ${c.senha}\n`;
+  if (c.prob)  b += `\nProblema relatado: ${c.prob}\n`;
+  if (c.obs)   b += `Observações: ${c.obs}\n`;
+  return b;
+}
+
+// ──────────────────────────────────────────────────────────────
+// Helpers
+// ──────────────────────────────────────────────────────────────
+function brl(v) {
+  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function row(k, v) {
+  return `<div class="summary-row"><span class="summary-k">${k}</span><span class="summary-v">${v}</span></div>`;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('pt-BR') + ' às ' +
+    d.getHours().toString().padStart(2,'0') + ':' +
+    d.getMinutes().toString().padStart(2,'0');
+}
+
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if (v.length >= 11) v = v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  else if (v.length >= 7) v = v.replace(/(\d{2})(\d{4,5})(\d{0,4})/, '($1) $2-$3');
+  else if (v.length >= 3) v = v.replace(/(\d{2})(\d+)/, '($1) $2');
+  el.value = v;
+}
+
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if (v.length >= 10) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+  else if (v.length >= 7) v = v.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
+  else if (v.length >= 4) v = v.replace(/(\d{3})(\d+)/, '$1.$2');
+  el.value = v;
+}
+</script>
+</body>
+</html>

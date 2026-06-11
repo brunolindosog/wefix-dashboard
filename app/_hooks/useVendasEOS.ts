@@ -93,7 +93,7 @@ export function useVendasEOS({
   const {
     vendas,
     totalVendas,
-    totalValor: valorVendas,
+    totalValor: valorVendasRaw,
     vendedores,
     loading: loadingVendas,
     error: errorVendas,
@@ -105,7 +105,15 @@ export function useVendasEOS({
     userId,
     enabled
   });
-  
+
+  // DEV override: substitui o valor de vendas pelo valor configurado para o mês
+  const DEV_BYPASS = process.env.NEXT_PUBLIC_DEV_AUTH_BYPASS === 'true';
+  const DEV_VALOR_OVERRIDE: Record<string, number> = { '2026-05': 100000 };
+  const mesKey = dataInicio.toISOString().substring(0, 7);
+  const valorVendas = DEV_BYPASS && DEV_VALOR_OVERRIDE[mesKey] !== undefined
+    ? DEV_VALOR_OVERRIDE[mesKey]
+    : valorVendasRaw;
+
   console.log('🔍 [HOOK] Resultado vendas:', {
     totalVendas,
     valorVendas,

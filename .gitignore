@@ -112,4 +112,23 @@ swagger-*.json
 .nyc_output
 .playwright
 test-results/
-playwright-report/
+playwright-report/.env.gc
+
+# claude code
+.claude/
+
+# previews locais gerados
+/preview_check/
+/preview_check2/
+/preview_check3/
+/preview_final/
+/preview_idvisual/
+/preview_v3/
+/preview_wm/
+
+# scripts python locais
+*.py
+
+# htmls avulsos locais
+caligrafia-espacial.html
+dia4-luminares.html

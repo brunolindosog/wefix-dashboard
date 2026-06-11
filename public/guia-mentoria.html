@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa da Jornada Empreendedora — Bruno Lindoso</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171b26;
+      --surface2: #1e2333;
+      --border: #2a3040;
+      --accent: #3b82f6;
+      --accent2: #6366f1;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --text: #e8eaf0;
+      --muted: #8892a4;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1a2340 0%, #0f1117 60%);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(59,130,246,.15);
+      border: 1px solid rgba(59,130,246,.3);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    header p.subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 540px;
+      margin: 0 auto 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 99px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    nav::-webkit-scrollbar { display: none; }
+
+    nav button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 14px 18px;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    nav button:hover { color: var(--text); }
+    nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    section { display: none; }
+    section.active { display: block; }
+
+    /* ── VISÃO GERAL ── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .info-card h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .info-card p { font-size: 15px; font-weight: 600; }
+
+    .objectives-list {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .objectives-list h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obj-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .obj-item:last-child { border-bottom: none; }
+
+    .obj-num {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
+      background: rgba(59,130,246,.15);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── MODULE TABS ── */
+    .module-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .mod-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      transition: all .2s;
+    }
+
+    .mod-btn:hover { border-color: var(--accent); color: var(--text); }
+    .mod-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── MODULE CONTENT ── */
+    .module-panel { display: none; }
+    .module-panel.active { display: block; }
+
+    .mod-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .mod-icon {
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mod-header-text h2 { font-size: 1.25rem; margin-bottom: 4px; }
+    .mod-header-text p { color: var(--muted); font-size: 14px; }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) { .mod-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-full {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h3, .card-full h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card p, .card-full p {
+      font-size: 14.5px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .list-items { list-style: none; }
+
+    .list-items li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14.5px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-items li:last-child { border-bottom: none; }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      min-width: 7px;
+      border-radius: 50%;
+      margin-top: 7px;
+    }
+
+    .dot-red { background: var(--red); }
+    .dot-green { background: var(--green); }
+    .dot-blue { background: var(--accent); }
+    .dot-yellow { background: var(--yellow); }
+
+    .activity-box {
+      background: linear-gradient(135deg, rgba(99,102,241,.12), rgba(59,130,246,.08));
+      border: 1px solid rgba(99,102,241,.3);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .activity-box h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a5b4fc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .activity-box p { font-size: 15px; font-weight: 500; }
+
+    .questions-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .questions-box h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .question-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+    }
+
+    .question-item:last-child { border-bottom: none; }
+
+    .q-num {
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 20px;
+    }
+
+    /* ── SÍNTESE ── */
+    .steps-list {
+      counter-reset: step;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-item:last-child { border-bottom: none; }
+
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-item h4 { font-size: 15px; margin-bottom: 3px; }
+    .step-item p { color: var(--muted); font-size: 13.5px; }
+
+    /* ── GUIA MENTOR ── */
+    .signals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) { .signals-grid { grid-template-columns: 1fr; } }
+
+    /* ── PROGRESS BAR HEADER (modules) ── */
+    .progress-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .progress-seg {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background .3s;
+    }
+
+    .progress-seg.done { background: var(--accent); }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* ── MODULE MAP ── */
+    .module-map {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .map-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .map-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      flex: 1;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .map-block:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    .map-block .num {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .map-block .name { font-size: 13px; font-weight: 700; }
+    .map-block .tag {
+      font-size: 11px;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── FERRAMENTAS ── */
+    .tools-box {
+      background: linear-gradient(135deg, rgba(16,185,129,.08), rgba(59,130,246,.05));
+      border: 1px solid rgba(16,185,129,.25);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .tools-box h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .tool-card {
+      background: rgba(0,0,0,.2);
+      border: 1px solid rgba(16,185,129,.15);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .tool-card .tool-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 6px;
+    }
+
+    .tool-card .tool-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .tool-card .tool-como {
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      line-height: 1.5;
+    }
+
+    .tool-tag {
+      display: inline-block;
+      background: rgba(16,185,129,.15);
+      color: #6ee7b7;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+
+    /* ── RAIO-X FINANCEIRO ── */
+    .raiox-box {
+      background: linear-gradient(135deg, rgba(245,158,11,.08), rgba(239,68,68,.05));
+      border: 1px solid rgba(245,158,11,.3);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .raiox-box h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fcd34d;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .raiox-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .raiox-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 5px;
+    }
+
+    .raiox-field input {
+      width: 100%;
+      background: rgba(0,0,0,.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 9px 12px;
+      outline: none;
+      transition: border .2s;
+    }
+
+    .raiox-field input:focus { border-color: var(--yellow); }
+
+    .raiox-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .raiox-metric {
+      background: rgba(0,0,0,.25);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .raiox-metric .rm-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .raiox-metric .rm-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .raiox-metric .rm-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .raiox-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 22px;
+      margin-bottom: 14px;
+      transition: opacity .2s;
+    }
+
+    .raiox-btn:hover { opacity: .85; }
+
+    .raiox-tip {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    .rm-green { color: var(--green); }
+    .rm-red { color: var(--red); }
+    .rm-yellow { color: var(--yellow); }
+
+    .conceito-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .conceito-box h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .conceito-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .conceito-item {
+      background: rgba(0,0,0,.2);
+      border-radius: 8px;
+      padding: 12px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .conceito-item.c-green { border-left-color: var(--green); }
+    .conceito-item.c-yellow { border-left-color: var(--yellow); }
+    .conceito-item.c-red { border-left-color: var(--red); }
+    .conceito-item.c-purple { border-left-color: var(--accent2); }
+
+    .conceito-item strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .conceito-item span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Mentoria — Bruno Lindoso</div>
+  <h1>Mapa da Jornada<br><span>Empreendedora</span></h1>
+  <p class="subtitle">Do Caos à Escala — 9 módulos para construir um negócio sólido, sustentável e alinhado com seus valores.</p>
+  <div class="meta-row">
+    <span class="meta-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      9 sessões × 90 min
+    </span>
+    <span class="meta-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Iniciantes a Intermediário
+    </span>
+    <span class="meta-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      02 de junho de 2026
+    </span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('visao')">Visão Geral</button>
+  <button onclick="showSection('modulos')">Módulos</button>
+  <button onclick="showSection('sintese')">Síntese Final</button>
+  <button onclick="showSection('mentor')">Guia do Mentor</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════ VISÃO GERAL ══════════════════ -->
+  <section id="visao" class="active">
+    <div class="section-title">Visão Geral</div>
+    <p class="section-sub">Entenda o propósito e a estrutura completa do treinamento.</p>
+
+    <div class="card-full">
+      <h3>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Propósito da Jornada
+      </h3>
+      <p>Este treinamento transforma empreendedores iniciantes em profissionais capazes de construir negócios sólidos, sustentáveis e alinhados com seus valores. A jornada leva o mentorado de um estado de <strong>confusão e insegurança</strong> para um estado de <strong>clareza, estrutura e crescimento contínuo</strong> — financeiro, emocional e ético.</p>
+    </div>
+
+    <div class="overview-grid">
+      <div class="info-card">
+        <h3>Duração Total</h3>
+        <p>9 sessões de 90 minutos</p>
+      </div>
+      <div class="info-card">
+        <h3>Público-Alvo</h3>
+        <p>Empreendedores iniciantes</p>
+      </div>
+      <div class="info-card">
+        <h3>Nível</h3>
+        <p>Básico a intermediário</p>
+      </div>
+      <div class="info-card">
+        <h3>Pré-Requisitos</h3>
+        <p>Nenhum — aberto a todos</p>
+      </div>
+    </div>
+
+    <div class="info-card" style="margin-top:16px">
+      <h3>Materiais Necessários</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px">Caderno ou notebook</span>
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px">Caneta</span>
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px">Computador</span>
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px">Plataforma de mentoria (opcional)</span>
+      </div>
+    </div>
+
+    <div class="objectives-list" style="margin-top:16px">
+      <h2>Objetivos de Aprendizagem</h2>
+      <div class="obj-item"><div class="obj-num">1</div><span>Compreender e alinhar valores pessoais com a missão e visão da empresa</span></div>
+      <div class="obj-item"><div class="obj-num">2</div><span>Diagnosticar com clareza a realidade atual do negócio</span></div>
+      <div class="obj-item"><div class="obj-num">3</div><span>Definir metas estratégicas de curto, médio e longo prazo</span></div>
+      <div class="obj-item"><div class="obj-num">4</div><span>Formalizar a empresa e organizar processos operacionais</span></div>
+      <div class="obj-item"><div class="obj-num">5</div><span>Desenvolver uma máquina de vendas e atendimento eficaz</span></div>
+      <div class="obj-item"><div class="obj-num">6</div><span>Posicionar a marca com autoridade no mercado</span></div>
+      <div class="obj-item"><div class="obj-num">7</div><span>Gerenciar dados e métricas para decisões estratégicas</span></div>
+      <div class="obj-item"><div class="obj-num">8</div><span>Liderar e desenvolver uma cultura organizacional forte</span></div>
+      <div class="obj-item"><div class="obj-num">9</div><span>Analisar resultados e ajustar a estratégia com base em dados reais</span></div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="card-full">
+        <h3>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          Divisão em Blocos
+        </h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:4px">
+          <div style="background:var(--surface2);border-left:3px solid var(--green);padding:12px 14px;border-radius:8px">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">BLOCO 1</div>
+            <div style="font-size:13.5px;font-weight:600">Fundamentos e Diagnóstico</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">Módulos 1 e 2</div>
+          </div>
+          <div style="background:var(--surface2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:8px">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">BLOCO 2</div>
+            <div style="font-size:13.5px;font-weight:600">Estratégia e Formalização</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">Módulos 3 e 4</div>
+          </div>
+          <div style="background:var(--surface2);border-left:3px solid var(--yellow);padding:12px 14px;border-radius:8px">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">BLOCO 3</div>
+            <div style="font-size:13.5px;font-weight:600">Vendas e Marketing</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">Módulos 5 e 6</div>
+          </div>
+          <div style="background:var(--surface2);border-left:3px solid var(--accent2);padding:12px 14px;border-radius:8px">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">BLOCO 4</div>
+            <div style="font-size:13.5px;font-weight:600">Dados, Liderança e Melhoria</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">Módulos 7, 8 e 9</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ MÓDULOS ══════════════════ -->
+  <section id="modulos">
+    <div class="section-title">Módulos</div>
+    <p class="section-sub">Selecione o módulo da sessão de hoje.</p>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-seg done" data-mod="0"></div>
+      <div class="progress-seg" data-mod="1"></div>
+      <div class="progress-seg" data-mod="2"></div>
+      <div class="progress-seg" data-mod="3"></div>
+      <div class="progress-seg" data-mod="4"></div>
+      <div class="progress-seg" data-mod="5"></div>
+      <div class="progress-seg" data-mod="6"></div>
+      <div class="progress-seg" data-mod="7"></div>
+      <div class="progress-seg" data-mod="8"></div>
+    </div>
+
+    <div class="module-nav">
+      <button class="mod-btn active" onclick="showModule(0, this)">M1 — Valores</button>
+      <button class="mod-btn" onclick="showModule(1, this)">M2 — Diagnóstico</button>
+      <button class="mod-btn" onclick="showModule(2, this)">M3 — Visão</button>
+      <button class="mod-btn" onclick="showModule(3, this)">M4 — Formalização</button>
+      <button class="mod-btn" onclick="showModule(4, this)">M5 — Vendas</button>
+      <button class="mod-btn" onclick="showModule(5, this)">M6 — Marketing</button>
+      <button class="mod-btn" onclick="showModule(6, this)">M7 — Dados</button>
+      <button class="mod-btn" onclick="showModule(7, this)">M8 — Liderança</button>
+      <button class="mod-btn" onclick="showModule(8, this)">M9 — Melhoria</button>
+    </div>
+
+    <!-- ─── M1 ─── -->
+    <div class="module-panel active" id="mod0">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(16,185,129,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 1 — Fundação de Valores</h2>
+          <p>Apresentação do mentor e os valores que sustentam o método</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card">
+          <h3>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Objetivo
+          </h3>
+          <p>Apresentar o mentor e os valores que guiam o método, alinhando a visão do empreendedorismo com princípios éticos e espirituais.</p>
+        </div>
+        <div class="card">
+          <h3>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Em Palavras Simples
+          </h3>
+          <p>Este módulo apresenta quem é Bruno Lindoso, sua trajetória e os valores que guiam o método. A base é propósito e fé.</p>
+        </div>
+      </div>
+
+      <div class="card-full">
+        <h3>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Explicação Expandida
+        </h3>
+        <p>Bruno Lindoso é um empreendedor que transformou sua vida e a de muitos outros por meio da fé cristã e do empreendedorismo consciente. Ele fundou a We Fix, uma empresa que não apenas busca lucro, mas também impacta positivamente a sociedade. O empreendedorismo é uma ferramenta de transformação social — a integridade, a excelência e o serviço ao próximo são valores inegociáveis.</p>
+      </div>
+
+      <div class="tools-box">
+        <h3>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Ferramentas para usar neste módulo
+        </h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Golden Circle</div>
+            <div class="tool-name">Por quê? Como? O quê?</div>
+            <div class="tool-desc">Ferramenta de Simon Sinek que ajuda o empreendedor a descobrir e comunicar o propósito real do negócio — começando pelo POR QUÊ, não pelo produto.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça para o aluno escrever: "Por que minha empresa existe além de ganhar dinheiro?" → "Como faço isso acontecer?" → "O que vendo?". Discuta as respostas em grupo.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Ikigai</div>
+            <div class="tool-name">A razão de ser</div>
+            <div class="tool-desc">Conceito japonês que cruza 4 perguntas: O que você ama fazer? No que você é bom? O que o mundo precisa? Pelo que podem te pagar? A interseção é o seu Ikigai — seu propósito de vida e negócio.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Desenhe os 4 círculos no quadro. Peça ao aluno preencher cada um honestamente. O centro (onde tudo se cruza) revela o alinhamento entre valores pessoais e o negócio.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Mapa de Valores</div>
+            <div class="tool-name">Valores inegociáveis</div>
+            <div class="tool-desc">Lista estruturada dos 5 a 10 valores que a empresa jamais abre mão — guia decisões de contratação, atendimento, precificação e postura de mercado.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Liste 20 valores (ex: honestidade, inovação, família, fé, qualidade). Peça ao aluno escolher os 5 inegociáveis e justificar cada um. Esses 5 se tornam parte do DNA da empresa.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full">
+        <h3>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Exemplo Prático
+        </h3>
+        <p>Imagine um empreendedor que, ao invés de vender um produto barato e de baixa qualidade, opta por oferecer um serviço com excelência, mesmo que isso signifique um lucro menor a curto prazo. Isso é um exemplo de como a integridade pode ser mais valiosa que o lucro imediato.</p>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card">
+          <h3>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Erros Comuns
+          </h3>
+          <ul class="list-items">
+            <li><span class="dot dot-red"></span>Confundir empreendedorismo com apenas ganhar dinheiro</li>
+            <li><span class="dot dot-red"></span>Não alinhar valores pessoais com os da empresa</li>
+            <li><span class="dot dot-red"></span>Priorizar o lucro acima da qualidade e do impacto social</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Checklist de Aplicação
+          </h3>
+          <ul class="list-items">
+            <li><span class="dot dot-green"></span>Entender a trajetória do mentor</li>
+            <li><span class="dot dot-green"></span>Identificar os valores inegociáveis</li>
+            <li><span class="dot dot-green"></span>Refletir sobre como esses valores se aplicam ao seu negócio</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="activity-box">
+        <h3>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Atividade Prática
+        </h3>
+        <p>Escreva uma carta curta ao seu <strong>futuro eu</strong>, descrevendo como você gostaria que seu negócio impactasse a sociedade daqui a 5 anos.</p>
+      </div>
+
+      <div class="questions-box">
+        <h3>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Perguntas de Checagem
+        </h3>
+        <div class="question-item"><span class="q-num">1.</span><span>Quais são os três valores inegociáveis mencionados no módulo?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>Por que o empreendedorismo pode ser uma ferramenta de transformação social?</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>Como a fé cristã influencia a visão de trabalho do mentor?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M2 ─── -->
+    <div class="module-panel" id="mod1">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(59,130,246,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 2 — Diagnóstico de Realidade</h2>
+          <p>Avalie onde o empreendedor e a empresa estão hoje</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card">
+          <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3>
+          <p>Avaliar a realidade atual do empreendedor e da empresa, identificando pontos fortes, fracos e oportunidades de melhoria.</p>
+        </div>
+        <div class="card">
+          <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3>
+          <p>Ajuda o mentorado a entender quem ele é como pessoa e como empreendedor, e onde a empresa está hoje — com honestidade brutal.</p>
+        </div>
+      </div>
+
+      <div class="card-full">
+        <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3>
+        <p>O diagnóstico de realidade envolve uma análise brutalmente honesta do empreendedor e da empresa. Isso inclui entender as crenças pessoais, a cultura organizacional, a saúde financeira e o diferencial de mercado. O objetivo é estabelecer uma base realista para o planejamento estratégico — sem ilusões.</p>
+      </div>
+
+      <div class="tools-box">
+        <h3>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Ferramentas para usar neste módulo
+        </h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Análise SWOT</div>
+            <div class="tool-name">Forças, Fraquezas, Oportunidades e Ameaças</div>
+            <div class="tool-desc">Matriz que mapeia os 4 quadrantes do negócio: o que é interno (Forças e Fraquezas) e o que é externo (Oportunidades e Ameaças). Revela onde agir primeiro.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Divida uma folha em 4. Peça ao aluno preencher cada quadrante com pelo menos 3 itens. Depois, cruze Forças com Oportunidades — esse é o caminho de crescimento imediato.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Canvas de Crenças</div>
+            <div class="tool-name">Mapeamento Mental</div>
+            <div class="tool-desc">Ferramenta de auto-diagnóstico que mapeia as crenças limitantes e fortalecedoras do empreendedor — aquilo que ele acredita sobre si mesmo, sobre dinheiro e sobre o mercado.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno completar: "Eu acredito que meu negócio não pode crescer porque…". Depois desafie cada crença com dados e exemplos reais. Substitua por uma crença fortalecedora.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Missão / Visão / Valores</div>
+            <div class="tool-name">MVV da Empresa</div>
+            <div class="tool-desc"><strong>Missão:</strong> por que a empresa existe hoje. <strong>Visão:</strong> onde quer chegar em 5–10 anos. <strong>Valores:</strong> os princípios que guiam cada decisão. São o Norte do negócio.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno redigir as 3 frases em no máximo 2 linhas cada. A missão responde "por quê", a visão responde "onde" e os valores respondem "como".</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAIO-X FINANCEIRO -->
+      <div class="raiox-box">
+        <h3>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Raio-X Financeiro — Identificação de Custos e Lucro
+        </h3>
+
+        <div class="conceito-box" style="background:rgba(0,0,0,.2);border:1px solid rgba(245,158,11,.15);margin-bottom:16px">
+          <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Conceitos Fundamentais</h3>
+          <div class="conceito-grid">
+            <div class="conceito-item c-green">
+              <strong>Receita Bruta</strong>
+              <span>Tudo que entra no caixa — antes de qualquer desconto ou imposto. É o faturamento total.</span>
+            </div>
+            <div class="conceito-item c-red">
+              <strong>Custo Fixo</strong>
+              <span>Não muda com as vendas: aluguel, salários fixos, internet, contador. Paga todo mês, venda ou não.</span>
+            </div>
+            <div class="conceito-item c-yellow">
+              <strong>Custo Variável</strong>
+              <span>Cresce com as vendas: peças, comissões, embalagens, frete. Quanto mais vende, mais paga.</span>
+            </div>
+            <div class="conceito-item c-purple">
+              <strong>Margem de Contribuição</strong>
+              <span>Receita − Custo Variável. Mostra quanto cada venda contribui para pagar os custos fixos.</span>
+            </div>
+            <div class="conceito-item">
+              <strong>Ponto de Equilíbrio</strong>
+              <span>Faturamento mínimo para não ter prejuízo. Abaixo disso = prejuízo. Acima = lucro real.</span>
+            </div>
+            <div class="conceito-item c-green">
+              <strong>Lucro Líquido</strong>
+              <span>Receita − todos os custos − impostos. O que sobra de verdade para o dono reinvestir ou retirar.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="raiox-inputs">
+          <div class="raiox-field">
+            <label>Receita Bruta Mensal (R$)</label>
+            <input type="number" id="rx-receita" placeholder="Ex: 15000" oninput="calcRaiox()" />
+          </div>
+          <div class="raiox-field">
+            <label>Custos Fixos Mensais (R$)</label>
+            <input type="number" id="rx-fixo" placeholder="Ex: 4000" oninput="calcRaiox()" />
+          </div>
+          <div class="raiox-field">
+            <label>Custos Variáveis (% da receita)</label>
+            <input type="number" id="rx-var-pct" placeholder="Ex: 35" oninput="calcRaiox()" min="0" max="100" />
+          </div>
+          <div class="raiox-field">
+            <label>Impostos (% da receita)</label>
+            <input type="number" id="rx-imposto" placeholder="Ex: 6" oninput="calcRaiox()" min="0" max="100" />
+          </div>
+        </div>
+
+        <button class="raiox-btn" onclick="calcRaiox()">Calcular Raio-X</button>
+
+        <div class="raiox-results" id="raiox-results" style="display:none">
+          <div class="raiox-metric">
+            <div class="rm-label">Custo Variável</div>
+            <div class="rm-value rm-yellow" id="rx-out-var">—</div>
+            <div class="rm-sub">R$ em valores</div>
+          </div>
+          <div class="raiox-metric">
+            <div class="rm-label">Margem de Contribuição</div>
+            <div class="rm-value" id="rx-out-mc">—</div>
+            <div class="rm-sub" id="rx-out-mc-pct">% da receita</div>
+          </div>
+          <div class="raiox-metric">
+            <div class="rm-label">Ponto de Equilíbrio</div>
+            <div class="rm-value rm-yellow" id="rx-out-pe">—</div>
+            <div class="rm-sub">mínimo para não ter prejuízo</div>
+          </div>
+          <div class="raiox-metric">
+            <div class="rm-label">Lucro Líquido</div>
+            <div class="rm-value" id="rx-out-lucro">—</div>
+            <div class="rm-sub" id="rx-out-lucro-pct">% de lucratividade</div>
+          </div>
+        </div>
+
+        <div id="raiox-diagnostico" style="display:none;margin-top:14px;padding:12px 14px;border-radius:8px;font-size:13.5px;font-weight:600;"></div>
+
+        <div class="raiox-tip">
+          <strong>Dica para o mentor:</strong> Use esse cálculo em aula com os números reais do aluno. Muitos nunca calcularam o ponto de equilíbrio e ficam surpresos ao ver que estão trabalhando no prejuízo. Esse momento de descoberta é transformador.
+        </div>
+      </div>
+
+      <div class="card-full">
+        <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3>
+        <p>Um empreendedor que acredita que <em>"não consigo vender sem descontos"</em> pode estar sabotando seu crescimento. Neste módulo, ele aprenderá a identificar essa crença limitante e substituí-la por uma mentalidade alinhada com o crescimento sustentável.</p>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card">
+          <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3>
+          <ul class="list-items">
+            <li><span class="dot dot-red"></span>Não reconhecer crenças limitantes</li>
+            <li><span class="dot dot-red"></span>Não definir claramente missão, visão e valores</li>
+            <li><span class="dot dot-red"></span>Ignorar a realidade financeira do negócio</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3>
+          <ul class="list-items">
+            <li><span class="dot dot-green"></span>Refletir sobre suas crenças pessoais</li>
+            <li><span class="dot dot-green"></span>Definir missão, visão e valores da empresa</li>
+            <li><span class="dot dot-green"></span>Fazer um raio-x financeiro completo</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="activity-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3>
+        <p>Elabore um <strong>"Diário de Crenças"</strong> com 5 crenças que você tem sobre seu negócio e avalie se elas estão ajudando ou sabotando seu crescimento. Em seguida, preencha o Raio-X Financeiro com os números reais da sua empresa.</p>
+      </div>
+
+      <div class="questions-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>O que é um diferencial de mercado e como identificar o seu?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>Qual a diferença entre custo fixo e custo variável? Cite 2 exemplos de cada.</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>O que é ponto de equilíbrio e por que todo empreendedor precisa saber o seu?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Como a análise SWOT pode ajudar a priorizar ações no negócio?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M3 ─── -->
+    <div class="module-panel" id="mod2">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(99,102,241,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 3 — Visão Estratégica</h2>
+          <p>Defina o futuro desejado do negócio com metas claras</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Definir o futuro desejado do negócio, com metas claras para 1, 3, 5 e 10 anos e um plano de ação concreto.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Ajuda o mentorado a visualizar onde ele quer chegar e como chegar lá — sem depender apenas da presença do dono.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>A visão estratégica envolve a definição de metas para 1, 3, 5 e 10 anos. O mentorado aprenderá a alinhar essas metas com o impacto social desejado e a replicabilidade do negócio, criando um plano claro e realista de crescimento que não dependa da sua presença física em tudo.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">5W2H</div>
+            <div class="tool-name">Plano de Ação Completo</div>
+            <div class="tool-desc">Framework que responde 7 perguntas para qualquer ação: <strong>What</strong> (o quê), <strong>Why</strong> (por quê), <strong>Who</strong> (quem), <strong>Where</strong> (onde), <strong>When</strong> (quando), <strong>How</strong> (como) e <strong>How Much</strong> (quanto custa). Transforma intenção em plano executável.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Pegue uma meta do aluno (ex: "quero abrir uma segunda unidade") e preencha o 5W2H linha por linha. Ao final, o aluno terá um plano de ação concreto, não apenas um sonho.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">OKRs</div>
+            <div class="tool-name">Objectives & Key Results</div>
+            <div class="tool-desc">Metodologia de metas usada por Google e grandes empresas. Define 1 Objetivo inspirador (qualitativo) e 3 a 5 Resultados-Chave mensuráveis que provam que o objetivo foi atingido. Ciclos trimestrais.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Ex: Objetivo = "Ser referência em assistência técnica na cidade". KR1 = Chegar a 50 avaliações 5 estrelas no Google. KR2 = Faturar R$25k/mês. KR3 = NPS acima de 80. Revisão todo trimestre.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">BSC</div>
+            <div class="tool-name">Balanced Scorecard</div>
+            <div class="tool-desc">Painel estratégico que avalia o negócio em 4 perspectivas: <strong>Financeira</strong> (lucro, faturamento), <strong>Clientes</strong> (satisfação, retenção), <strong>Processos</strong> (eficiência operacional) e <strong>Aprendizado</strong> (capacitação da equipe).</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Monte uma tabela com as 4 perspectivas e peça ao aluno colocar 2 metas em cada. Isso garante que o crescimento seja equilibrado — não só financeiro.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor que quer expandir sua empresa para 3 cidades em 5 anos precisa planejar como vai escalar sem depender apenas da sua presença física — criando processos, formando líderes e documentando tudo. Com o 5W2H ele transforma esse desejo em um plano com responsável, prazo e orçamento.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Definir metas vagas ou irreais</li><li><span class="dot dot-red"></span>Não considerar o impacto social</li><li><span class="dot dot-red"></span>Não planejar a replicabilidade do negócio</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Definir metas de 1, 3, 5 e 10 anos</li><li><span class="dot dot-green"></span>Identificar o impacto social desejado</li><li><span class="dot dot-green"></span>Planejar a replicabilidade do negócio</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Escreva um <strong>"Plano de 10 Anos"</strong> para seu negócio usando o 5W2H. Depois crie 1 OKR para o próximo trimestre com Objetivo + 3 Resultados-Chave mensuráveis.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>O que é replicabilidade em um negócio e como a cria?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>Quais são as 7 perguntas do 5W2H? Dê um exemplo aplicado ao seu negócio.</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>Qual a diferença entre um objetivo e um resultado-chave no OKR?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Por que o BSC avalia 4 perspectivas e não apenas a financeira?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M4 ─── -->
+    <div class="module-panel" id="mod3">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(245,158,11,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 4 — Fundamentos e Formalização</h2>
+          <p>Construa a base legal e operacional sólida do negócio</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Legalizar a empresa, organizar os processos e separar as finanças pessoais das empresariais para sair do amadorismo.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Abrir CNPJ, escolher contabilidade estratégica, separar contas e criar os primeiros manuais operacionais.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>O mentorado aprenderá a abrir um CNPJ, escolher uma contabilidade estratégica, separar as contas pessoais e da empresa, e criar os primeiros manuais operacionais. O objetivo é construir uma estrutura empresarial de verdade — sair do amadorismo e entrar no profissionalismo.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Fluxograma de Processos</div>
+            <div class="tool-name">Mapeamento Visual</div>
+            <div class="tool-desc">Representação gráfica de um processo passo a passo — quem faz o quê, em que ordem e quais são as decisões no meio do caminho. Elimina a dependência do "conhecimento tácito" que está apenas na cabeça do dono.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno desenhar o processo de atendimento ao cliente desde o primeiro contato até o pagamento. Use caixas para ações e losangos para decisões (ex: "cliente aprovou orçamento? Sim/Não"). Identifique onde o processo trava.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Matriz RACI</div>
+            <div class="tool-name">Responsabilidades Claras</div>
+            <div class="tool-desc">Define quem é <strong>R</strong>esponsável (executa), <strong>A</strong>provador (decide), <strong>C</strong>onsultado (orienta) e <strong>I</strong>nformado (fica sabendo) em cada processo. Elimina o "eu achei que era você" nas equipes.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Liste os 5 principais processos da empresa. Para cada um, preencha a matriz com os nomes das pessoas. Onde o mesmo nome aparece em tudo, há dependência excessiva — o dono precisa delegar.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Pró-labore + DRE Simples</div>
+            <div class="tool-name">Separação Financeira</div>
+            <div class="tool-desc">O <strong>pró-labore</strong> é o salário fixo que o sócio retira — deve ser registrado como custo da empresa. A <strong>DRE simplificada</strong> (Demonstrativo de Resultado) mostra Receita → Custos → Lucro Operacional → Lucro Líquido mês a mês.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Monte uma DRE simples no papel com os números do aluno. Muitos descobrem que o "lucro" que achavam que tinham não existe quando lançam o pró-labore corretamente como custo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor que não separa suas contas pessoais da empresa frequentemente se vê sem dinheiro para investir no negócio porque "gastou tudo" sem perceber. Com o fluxograma, ele documenta os processos; com a RACI, distribui responsabilidades; com o pró-labore, entende o lucro real.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Não legalizar a empresa</li><li><span class="dot dot-red"></span>Misturar contas pessoais e da empresa</li><li><span class="dot dot-red"></span>Não criar processos operacionais documentados</li><li><span class="dot dot-red"></span>Não definir um pró-labore — retirar "o que sobra"</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Legalizar a empresa (CNPJ)</li><li><span class="dot dot-green"></span>Separar contas pessoais e da empresa</li><li><span class="dot dot-green"></span>Criar manuais e fluxogramas dos processos</li><li><span class="dot dot-green"></span>Definir pró-labore e montar DRE simples</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Desenhe o <strong>Fluxograma</strong> do processo de atendimento da sua empresa do zero ao fechamento. Monte uma <strong>Matriz RACI</strong> para os 3 processos mais críticos. Por fim, defina seu <strong>pró-labore</strong> e preencha uma DRE simplificada do último mês.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>Por que é importante separar contas pessoais e da empresa?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>O que é um fluxograma e como ele ajuda a escalar o negócio?</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>O que significa cada letra da Matriz RACI?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Qual a diferença entre pró-labore e distribuição de lucros?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M5 ─── -->
+    <div class="module-panel" id="mod4">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(16,185,129,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 5 — Máquina de Vendas e Atendimento</h2>
+          <p>Construa um sistema de vendas que gere resultados consistentes</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Desenvolver um sistema de vendas e atendimento eficaz — da captação de leads à conversão e fidelização.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Aprenda a captar leads, padronizar o atendimento com scripts e entender o comportamento do cliente.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>O mentorado aprenderá a identificar canais de captação de leads, padronizar o atendimento através de scripts e criar uma base de dados para entender o comportamento do cliente. O objetivo é construir uma máquina de vendas que gere resultados consistentes, independentemente de quem está atendendo.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Funil de Vendas</div>
+            <div class="tool-name">Topo → Meio → Fundo</div>
+            <div class="tool-desc">Visualiza a jornada do cliente em 3 etapas: <strong>Topo</strong> (atração — o cliente descobriu você), <strong>Meio</strong> (consideração — está avaliando), <strong>Fundo</strong> (decisão — pronto para comprar). Cada etapa exige uma abordagem diferente.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno mapear: quantos leads entram no topo por mês? Quantos viram orçamento? Quantos fecham? A taxa de conversão entre cada etapa revela onde o negócio está perdendo dinheiro.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">SPIN Selling</div>
+            <div class="tool-name">Venda Consultiva</div>
+            <div class="tool-desc">Metodologia de venda criada por Neil Rackham. Usa 4 tipos de perguntas: <strong>S</strong>ituação (contexto do cliente), <strong>P</strong>roblema (dor do cliente), <strong>I</strong>mplicação (consequências do problema) e <strong>N</strong>ecessidade de solução (o que ele ganha ao resolver).</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Role-play em duplas — um faz de cliente, outro de vendedor. O vendedor só pode fazer perguntas SPIN antes de apresentar a solução. Isso treina a escuta ativa e a venda por valor, não por preço.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Matriz RFM</div>
+            <div class="tool-name">Recência, Frequência, Valor</div>
+            <div class="tool-desc">Classifica a base de clientes por 3 critérios: <strong>R</strong>ecência (quando comprou pela última vez), <strong>F</strong>requência (quantas vezes compra) e <strong>M</strong>onetary (quanto gasta). Revela quem são os melhores clientes e quem está sumindo.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Pegue a lista de clientes dos últimos 6 meses. Classifique cada um com nota de 1 a 3 em R, F e M. Clientes com nota alta nos 3 são VIPs — merecem atenção especial e programas de fidelidade.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor que usa scripts padronizados para atendimento pode melhorar a experiência do cliente e aumentar a taxa de conversão. Com o SPIN Selling, ele aprende a fazer perguntas que revelam a dor do cliente antes de apresentar o preço — eliminando objeções antes que elas apareçam.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Não padronizar o atendimento</li><li><span class="dot dot-red"></span>Apresentar o preço antes de entender a dor</li><li><span class="dot dot-red"></span>Não usar ferramentas de CRM</li><li><span class="dot dot-red"></span>Ignorar os clientes que já compraram (base quente)</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Mapear as etapas do funil de vendas</li><li><span class="dot dot-green"></span>Criar scripts com perguntas SPIN</li><li><span class="dot dot-green"></span>Classificar a base de clientes com RFM</li><li><span class="dot dot-green"></span>Implementar CRM (mesmo que em planilha)</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Elabore um <strong>Script de Atendimento</strong> usando as 4 perguntas SPIN. Em seguida, desenhe o seu <strong>Funil de Vendas</strong> com os números reais de cada etapa e calcule sua taxa de conversão.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>Quais são as 3 etapas do funil de vendas e o que acontece em cada uma?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>O que significa cada letra do SPIN Selling? Crie uma pergunta de cada tipo.</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>O que é a Matriz RFM e como ela ajuda a fidelizar clientes?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Por que vender para um cliente que já comprou é mais barato do que conquistar um novo?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M6 ─── -->
+    <div class="module-panel" id="mod5">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(245,158,11,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 6 — Marketing e Posicionamento de Autoridade</h2>
+          <p>Seja visto como a melhor opção — não a mais barata</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Posicionar a marca como autoridade no mercado, definindo identidade forte e atraindo o público certo.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Criar uma identidade forte, definir posicionamento e usar tráfego pago de forma estratégica para atrair o cliente certo.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>O mentorado aprenderá a definir o posicionamento da marca, criar uma identidade visual forte e usar tráfego pago para atrair o público certo. O objetivo é ser visto como a melhor opção — não a mais barata. Autoridade se constrói com consistência, valor entregue e identidade clara.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Canvas de Proposta de Valor</div>
+            <div class="tool-name">O que o cliente realmente quer</div>
+            <div class="tool-desc">Ferramenta que cruza o perfil do cliente (tarefas, dores e ganhos desejados) com a proposta da empresa (produtos, aliviadores de dores e criadores de ganhos). Garante que a comunicação fale exatamente o que o cliente quer ouvir.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Divida em 2 lados: lado esquerdo = empresa (o que oferece), lado direito = cliente (o que precisa). Peça ao aluno preencher os dois. Se não houver encaixe, a comunicação está errada — não o produto.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Brand Persona</div>
+            <div class="tool-name">A personalidade da marca</div>
+            <div class="tool-desc">Define como a marca "se comporta" — seu tom de voz, seus valores visíveis, como ela fala, o que ela nunca diria, e qual arquétipo representa (ex: o Herói, o Sábio, o Cuidador). Torna a comunicação consistente em todos os canais.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno imaginar que a empresa é uma pessoa. Como ela fala? Formal ou descontraída? Séria ou bem-humorada? O que ela defende? Esse exercício define o tom de todos os conteúdos e anúncios.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Matriz de Conteúdo</div>
+            <div class="tool-name">Conteúdo Certo, Canal Certo</div>
+            <div class="tool-desc">Grade que organiza os conteúdos por <strong>tipo</strong> (educar, entreter, vender, inspirar) e por <strong>canal</strong> (Instagram, WhatsApp, Google, presencial). Evita o erro de postar "qualquer coisa" sem estratégia.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Monte uma tabela 4x4 com os tipos de conteúdo nas linhas e os canais nas colunas. Peça ao aluno preencher com exemplos reais de conteúdos para cada célula. A proporção ideal: 70% valor, 20% relacionamento, 10% venda direta.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor que usa redes sociais para compartilhar conhecimento e entregar valor — não apenas para vender — constrói autoridade orgânica. Com o Canvas de Proposta de Valor ele descobre que seu cliente não quer "conserto barato", ele quer "tranquilidade e dispositivo funcionando rápido" — e muda toda a comunicação.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Comunicar o que a empresa oferece, não o que o cliente quer</li><li><span class="dot dot-red"></span>Não ter um tom de voz definido</li><li><span class="dot dot-red"></span>Postar sem estratégia de conteúdo</li><li><span class="dot dot-red"></span>Usar tráfego pago sem landing page ou oferta clara</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Preencher o Canvas de Proposta de Valor</li><li><span class="dot dot-green"></span>Definir a Brand Persona da empresa</li><li><span class="dot dot-green"></span>Montar a Matriz de Conteúdo semanal</li><li><span class="dot dot-green"></span>Criar identidade visual coerente com os valores</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Preencha o <strong>Canvas de Proposta de Valor</strong> da sua empresa. Em seguida, crie a <strong>Brand Persona</strong> em 5 linhas. Por fim, monte uma <strong>Matriz de Conteúdo</strong> para a próxima semana com pelo menos 1 conteúdo por tipo.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>O que é posicionamento de marca e como se diferencia de branding?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>O que é o Canvas de Proposta de Valor e quais são seus dois lados?</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>Por que definir a Brand Persona antes de criar qualquer conteúdo?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Qual a proporção ideal entre conteúdo de valor, relacionamento e venda direta?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M7 ─── -->
+    <div class="module-panel" id="mod6">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(59,130,246,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 7 — Gerenciamento e Análise de Dados</h2>
+          <p>Transforme números em decisões estratégicas</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Usar dados para tomar decisões estratégicas, analisar funil de conversão e acompanhar as principais métricas do negócio.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Aprenda a ler os números do negócio e usar automações e IA para melhorar resultados com menos esforço.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>O mentorado aprenderá a analisar o funil de conversão, usar automações e IA para follow-up e acompanhar métricas como ticket médio e custo de aquisição de clientes (CAC). O objetivo é transformar informações em decisões estratégicas — gerenciar o que pode ser medido.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Dashboard de KPIs</div>
+            <div class="tool-name">Painel de Indicadores</div>
+            <div class="tool-desc">Concentra as métricas mais importantes do negócio em uma única visão: faturamento, ticket médio, CAC (Custo de Aquisição de Cliente), LTV (Lifetime Value), NPS e taxa de conversão. O que não é medido não é gerenciado.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno escolher 5 KPIs do negócio dele. Monte um painel simples em planilha com meta vs. realizado de cada um. Revise mensalmente. Se o número piorou, investigue a causa — nunca ignore.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">CAC e LTV</div>
+            <div class="tool-name">Custo x Valor do Cliente</div>
+            <div class="tool-desc"><strong>CAC</strong> = total gasto em marketing e vendas ÷ número de clientes conquistados. <strong>LTV</strong> = ticket médio × frequência de compra × tempo de relacionamento. A regra de ouro: LTV deve ser pelo menos 3× maior que o CAC.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Calcule o CAC e o LTV do aluno ao vivo. Se o LTV for menor que 3×CAC, o modelo está com problema — ou o custo de aquisição está alto demais ou os clientes não voltam a comprar.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">NPS</div>
+            <div class="tool-name">Net Promoter Score</div>
+            <div class="tool-desc">Mede a satisfação e lealdade do cliente com uma única pergunta: <em>"De 0 a 10, quanto você indicaria nossa empresa para um amigo?"</em> Notas 9–10 = Promotores. 7–8 = Neutros. 0–6 = Detratores. NPS = % Promotores − % Detratores.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Envie a pesquisa NPS para 10 clientes reais durante a semana. Traga o resultado para a próxima sessão. Analise os comentários dos Detratores — eles revelam onde o serviço está falhando.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor que usa automações de follow-up pós-orçamento e mede o NPS mensalmente descobre que 40% dos Detratores reclamam do prazo de entrega — e não do preço. Ele ajusta o processo interno e o NPS sobe de 30 para 65 em 3 meses.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Não medir CAC e LTV — gastar em marketing sem saber o retorno</li><li><span class="dot dot-red"></span>Não usar automações no follow-up</li><li><span class="dot dot-red"></span>Nunca perguntar ao cliente o que ele acha do serviço</li><li><span class="dot dot-red"></span>Tomar decisões com base em percepção, não em dados</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Montar o Dashboard de KPIs</li><li><span class="dot dot-green"></span>Calcular CAC e LTV da empresa</li><li><span class="dot dot-green"></span>Implementar pesquisa de NPS</li><li><span class="dot dot-green"></span>Usar automações no follow-up de orçamentos</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Monte um <strong>Dashboard de KPIs</strong> com 5 indicadores reais da sua empresa. Calcule o <strong>CAC e LTV</strong> atuais. Envie a pesquisa de <strong>NPS</strong> para 10 clientes e traga os resultados na próxima sessão.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>O que é CAC e como calculá-lo? Calcule o seu agora.</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>O que é LTV e qual a relação saudável com o CAC?</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>Como o NPS é calculado e o que fazer com os Detratores?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Cite 3 KPIs essenciais para o seu modelo de negócio.</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M8 ─── -->
+    <div class="module-panel" id="mod7">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(99,102,241,.15)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 8 — Liderança, Cultura e Gestão de Pessoas</h2>
+          <p>Construa uma equipe alinhada com os valores da empresa</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Desenvolver cultura organizacional forte e profissionalizar a gestão de pessoas — contratar por valores e criar líderes.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Aprenda a montar uma equipe que compartilha dos seus valores e funciona sem depender do dono a todo momento.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>O mentorado aprenderá a contratar pessoas que compartilham dos valores da empresa, desenvolver líderes e criar um ambiente de meritocracia. O objetivo é transformar o negócio em um sistema que funciona sem depender do dono — onde as pessoas crescem junto com a empresa.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">Matriz 9-Box</div>
+            <div class="tool-name">Desempenho × Potencial</div>
+            <div class="tool-desc">Grade 3×3 que classifica cada colaborador pelo eixo de <strong>desempenho atual</strong> (baixo, médio, alto) vs. <strong>potencial futuro</strong> (baixo, médio, alto). Ajuda o líder a decidir quem desenvolver, quem promover e quem desligar.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno posicionar cada membro da equipe na matriz. Colaboradores no quadrante "alto desempenho + alto potencial" são futuros líderes — invista neles. Quadrante "baixo em tudo" exige conversa honesta ou desligamento.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">PDI</div>
+            <div class="tool-name">Plano de Desenvolvimento Individual</div>
+            <div class="tool-desc">Documento que define as metas de desenvolvimento de cada colaborador para os próximos 3 a 12 meses: o que ele precisa aprender, como vai aprender e como será avaliado. Transforma intenção de "treinar a equipe" em plano real.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Crie um PDI de 1 página para o colaborador mais promissor do aluno. Inclua: competências a desenvolver, ações concretas (cursos, mentorias, projetos) e prazo. Revise a cada 90 dias.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Cultura em 4 Níveis</div>
+            <div class="tool-name">Da Regra ao Propósito</div>
+            <div class="tool-desc">Modelo que classifica a maturidade cultural da empresa em 4 estágios: <strong>Nível 1</strong> (caos), <strong>Nível 2</strong> (regras), <strong>Nível 3</strong> (meritocracia), <strong>Nível 4</strong> (propósito compartilhado). Empresas no Nível 4 retêm talentos naturalmente.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Peça ao aluno classificar em que nível sua empresa está hoje. Discuta o que precisa mudar para subir um nível. O objetivo é chegar ao Nível 4 — onde as pessoas trabalham pelo propósito, não apenas pelo salário.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor que contrata por valores e aplica a Matriz 9-Box descobre que seu melhor técnico tem alto potencial de liderança. Com um PDI bem estruturado, em 6 meses esse técnico assume a gestão da equipe — e o dono pode focar no crescimento estratégico.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Contratar apenas por habilidades técnicas</li><li><span class="dot dot-red"></span>Não ter plano de desenvolvimento para ninguém</li><li><span class="dot dot-red"></span>Promover por tempo de empresa, não por mérito</li><li><span class="dot dot-red"></span>Nunca ter conversas honestas de feedback</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Aplicar a Matriz 9-Box com a equipe atual</li><li><span class="dot dot-green"></span>Criar PDI para os colaboradores com maior potencial</li><li><span class="dot dot-green"></span>Identificar em qual nível de cultura a empresa está</li><li><span class="dot dot-green"></span>Estabelecer rituais de feedback regulares</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Aplique a <strong>Matriz 9-Box</strong> com sua equipe. Crie um <strong>PDI de 1 página</strong> para o colaborador com maior potencial. Por fim, defina em qual nível de cultura sua empresa está e escreva 3 ações para subir um nível.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>O que avalia a Matriz 9-Box e quais são os dois eixos?</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>O que é um PDI e o que ele deve conter?</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>Qual a diferença entre meritocracia e promoção por tempo de empresa?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Em que nível de cultura sua empresa está hoje? O que precisa mudar?</span></div>
+      </div>
+    </div>
+
+    <!-- ─── M9 ─── -->
+    <div class="module-panel" id="mod8">
+      <div class="mod-header">
+        <div class="mod-icon" style="background:rgba(239,68,68,.12)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <div class="mod-header-text">
+          <h2>Módulo 9 — Análise de Resultados e Melhoria Contínua</h2>
+          <p>Revise, ajuste e planeje a próxima fase de crescimento</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Objetivo</h3><p>Ajustar a estratégia com base nos resultados, criar ciclos de melhoria contínua e planejar a expansão do negócio.</p></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Em Palavras Simples</h3><p>Revisar os resultados, descartar o que não funciona, escalar o que funciona e planejar novos mercados ou unidades.</p></div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Explicação Expandida</h3><p>O mentorado aprenderá a revisar os ciclos de trabalho, ajustar a estratégia com base nos dados e planejar novas unidades, serviços ou mercados. O objetivo é criar um ciclo de crescimento contínuo — onde cada trimestre o negócio está mais forte e mais preparado do que estava no anterior.</p></div>
+
+      <div class="tools-box">
+        <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Ferramentas para usar neste módulo</h3>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-tag">PDCA</div>
+            <div class="tool-name">Plan → Do → Check → Act</div>
+            <div class="tool-desc">Ciclo de melhoria contínua em 4 fases: <strong>Plan</strong> (planejar a melhoria), <strong>Do</strong> (executar em pequena escala), <strong>Check</strong> (medir os resultados) e <strong>Act</strong> (padronizar se funcionou ou recomeçar se não funcionou). É o motor da evolução constante.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Escolha um problema real do negócio do aluno (ex: alto índice de garantia). Passe pelo PDCA ao vivo: qual é a causa raiz? O que vamos testar? Como medimos? Quando revisamos? Isso cria o hábito de resolver problemas sistematicamente.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">Matriz Esforço × Impacto</div>
+            <div class="tool-name">Prioridade de Ações</div>
+            <div class="tool-desc">Grade 2×2 que classifica iniciativas por esforço (baixo/alto) e impacto (baixo/alto). <strong>Quadrante ideal:</strong> baixo esforço + alto impacto = faça primeiro (Quick Wins). Alto esforço + alto impacto = planeje. Alto esforço + baixo impacto = evite.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Liste 10 ações que o aluno quer implementar. Classifique cada uma na matriz. As 3 ações no quadrante "Quick Win" viram prioridade imediata. Isso resolve o problema de querer fazer tudo ao mesmo tempo e não fazer nada.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-tag">After Action Review</div>
+            <div class="tool-name">Revisão Pós-Ação</div>
+            <div class="tool-desc">Ferramenta militar adaptada para negócios. Após qualquer projeto ou ciclo, responde 4 perguntas: O que era esperado? O que aconteceu? Por que houve diferença? O que aprendemos para a próxima vez? Transforma experiência em aprendizado estruturado.</div>
+            <div class="tool-como"><strong>Como usar em aula:</strong> Faça o AAR do último trimestre do aluno. As descobertas viram insumo para o plano do próximo ciclo. Empresas que fazem isso regularmente aprendem 3× mais rápido do que as que apenas "tocam o barco".</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-full"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Exemplo Prático</h3><p>Um empreendedor aplica o PDCA para reduzir o tempo de reparo médio de 3 dias para 1 dia. Usa a Matriz Esforço×Impacto para priorizar essa melhoria como Quick Win. No final do trimestre, faz o AAR e descobre que o gargalo era a falta de peças em estoque — não a mão de obra. Ajusta o processo e o resultado melhora.</p></div>
+
+      <div class="mod-grid">
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Erros Comuns</h3><ul class="list-items"><li><span class="dot dot-red"></span>Não revisar os resultados ao fim de cada ciclo</li><li><span class="dot dot-red"></span>Resolver sintomas em vez de causas raiz</li><li><span class="dot dot-red"></span>Querer implementar 20 melhorias ao mesmo tempo</li><li><span class="dot dot-red"></span>Não documentar o que funcionou para replicar</li></ul></div>
+        <div class="card"><h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Checklist</h3><ul class="list-items"><li><span class="dot dot-green"></span>Aplicar PDCA em pelo menos 1 problema por ciclo</li><li><span class="dot dot-green"></span>Priorizar ações com a Matriz Esforço×Impacto</li><li><span class="dot dot-green"></span>Fazer o After Action Review ao fim de cada trimestre</li><li><span class="dot dot-green"></span>Documentar aprendizados e padronizar melhorias</li></ul></div>
+      </div>
+
+      <div class="activity-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Atividade Prática</h3><p>Escolha 1 problema real da sua empresa e aplique o ciclo <strong>PDCA</strong> completo. Liste 10 ações que quer implementar e posicione cada uma na <strong>Matriz Esforço×Impacto</strong>. Por fim, faça o <strong>After Action Review</strong> dos últimos 3 meses com as 4 perguntas.</p></div>
+
+      <div class="questions-box"><h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Perguntas de Checagem</h3>
+        <div class="question-item"><span class="q-num">1.</span><span>Quais são as 4 fases do PDCA? Aplique ao seu maior problema hoje.</span></div>
+        <div class="question-item"><span class="q-num">2.</span><span>O que é um Quick Win na Matriz Esforço×Impacto?</span></div>
+        <div class="question-item"><span class="q-num">3.</span><span>Quais são as 4 perguntas do After Action Review?</span></div>
+        <div class="question-item"><span class="q-num">4.</span><span>Por que é mais eficaz resolver 1 problema de vez do que atacar 10 ao mesmo tempo?</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ SÍNTESE FINAL ══════════════════ -->
+  <section id="sintese">
+    <div class="section-title">Síntese Final</div>
+    <p class="section-sub">O que o mentorado terá ao final dos 9 módulos e quais são os próximos passos.</p>
+
+    <div class="card-full">
+      <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Resultado Esperado</h3>
+      <p>Após concluir os 9 módulos, o mentorado terá uma visão clara e estruturada de como construir um negócio sólido, sustentável e alinhado com seus valores. O próximo passo é aplicar o que foi aprendido na prática, revisando regularmente os resultados e ajustando a estratégia conforme necessário.</p>
+    </div>
+
+    <div class="card-full">
+      <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg> Próximos Passos Sugeridos</h3>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-circle">1</div>
+          <div>
+            <h4>Aplicar os módulos na sua empresa</h4>
+            <p>Comece pela formalização e diagnóstico — a base resolve muito antes de chegar nas estratégias avançadas.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">2</div>
+          <div>
+            <h4>Revisar os resultados trimestralmente</h4>
+            <p>Marque uma data fixa a cada 3 meses para sentar e olhar os números com honestidade.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">3</div>
+          <div>
+            <h4>Ajustar a estratégia com base nos dados</h4>
+            <p>O que os números dizem tem mais peso do que intuições. Aprenda a ouvir os dados.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">4</div>
+          <div>
+            <h4>Planejar a expansão e aprofundar conhecimentos</h4>
+            <p>Identifique as áreas onde precisa de mais suporte — vendas, marketing, liderança — e mergulhe fundo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ GUIA DO MENTOR ══════════════════ -->
+  <section id="mentor">
+    <div class="section-title">Guia do Mentor</div>
+    <p class="section-sub">Orientações para condução das sessões e avaliação do progresso dos mentorados.</p>
+
+    <div class="card-full" style="margin-bottom:16px">
+      <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Sinais de que o Mentorado Entendeu</h3>
+      <ul class="list-items" style="margin-top:8px">
+        <li><span class="dot dot-green"></span>Pergunta claramente sobre os valores inegociáveis</li>
+        <li><span class="dot dot-green"></span>Consegue identificar crenças limitantes e substituí-las</li>
+        <li><span class="dot dot-green"></span>Define metas claras e realistas com prazo</li>
+        <li><span class="dot dot-green"></span>Separa contas pessoais e da empresa</li>
+        <li><span class="dot dot-green"></span>Cria scripts de atendimento e posicionamento de marca</li>
+        <li><span class="dot dot-green"></span>Usa dados para tomar decisões — não achismos</li>
+        <li><span class="dot dot-green"></span>Contrata por valores e começa a desenvolver líderes</li>
+        <li><span class="dot dot-green"></span>Revisa os resultados e ajusta a estratégia com base neles</li>
+      </ul>
+    </div>
+
+    <div class="signals-grid">
+      <div class="card">
+        <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Orientações de Condução</h3>
+        <ul class="list-items">
+          <li><span class="dot dot-blue"></span>Incentive a aplicação prática imediata</li>
+          <li><span class="dot dot-blue"></span>Peça revisão de resultados regularmente</li>
+          <li><span class="dot dot-blue"></span>Ajude a ajustar a estratégia com dados</li>
+          <li><span class="dot dot-blue"></span>Incentive leitura e estudos complementares</li>
+          <li><span class="dot dot-blue"></span>Mantenha diálogo constante entre sessões</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> Tarefas Pós-Mentoria</h3>
+        <ul class="list-items">
+          <li><span class="dot dot-yellow"></span>Elaborar plano de ação com metas específicas</li>
+          <li><span class="dot dot-yellow"></span>Revisar os resultados trimestralmente</li>
+          <li><span class="dot dot-yellow"></span>Ajustar a estratégia com base nos dados</li>
+          <li><span class="dot dot-yellow"></span>Planejar expansão e aprofundar áreas-chave</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:var(--radius);padding:20px;margin-top:4px">
+      <p style="font-size:13px;color:var(--muted);text-align:center">Documento elaborado em 02 de junho de 2026. As informações contidas são de responsabilidade do solicitante.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Mapa da Jornada Empreendedora &mdash; Bruno Lindoso &mdash; We Fix
+</footer>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach((b, i) => {
+      b.classList.toggle('active', ['visao','modulos','sintese','mentor'][i] === id);
+    });
+  }
+
+  function calcRaiox() {
+    const receita = parseFloat(document.getElementById('rx-receita').value) || 0;
+    const fixo    = parseFloat(document.getElementById('rx-fixo').value) || 0;
+    const varPct  = parseFloat(document.getElementById('rx-var-pct').value) || 0;
+    const impPct  = parseFloat(document.getElementById('rx-imposto').value) || 0;
+
+    if (receita <= 0) return;
+
+    const varVal  = receita * varPct / 100;
+    const impVal  = receita * impPct / 100;
+    const mc      = receita - varVal;
+    const mcPct   = (mc / receita) * 100;
+    const pe      = mcPct > 0 ? (fixo / (mcPct / 100)) : 0;
+    const lucro   = mc - fixo - impVal;
+    const lucroPct = (lucro / receita) * 100;
+
+    const fmt = v => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    document.getElementById('rx-out-var').textContent    = fmt(varVal);
+    document.getElementById('rx-out-mc').textContent     = fmt(mc);
+    document.getElementById('rx-out-mc-pct').textContent = mcPct.toFixed(1) + '% da receita';
+    document.getElementById('rx-out-pe').textContent     = fmt(pe);
+    document.getElementById('rx-out-lucro').textContent  = fmt(lucro);
+    document.getElementById('rx-out-lucro-pct').textContent = lucroPct.toFixed(1) + '% de lucratividade';
+
+    const mcEl     = document.getElementById('rx-out-mc');
+    const lucroEl  = document.getElementById('rx-out-lucro');
+    mcEl.className    = 'rm-value ' + (mc >= 0 ? 'rm-green' : 'rm-red');
+    lucroEl.className = 'rm-value ' + (lucro > 0 ? 'rm-green' : 'rm-red');
+
+    document.getElementById('raiox-results').style.display = 'grid';
+
+    const diag = document.getElementById('raiox-diagnostico');
+    diag.style.display = 'block';
+    if (lucro > 0 && lucroPct >= 15) {
+      diag.style.background = 'rgba(16,185,129,.12)';
+      diag.style.border = '1px solid rgba(16,185,129,.3)';
+      diag.style.color = '#6ee7b7';
+      diag.textContent = '✓ Negócio saudável! Lucratividade de ' + lucroPct.toFixed(1) + '%. Foco agora: escalar as vendas mantendo os custos controlados.';
+    } else if (lucro > 0 && lucroPct < 15) {
+      diag.style.background = 'rgba(245,158,11,.1)';
+      diag.style.border = '1px solid rgba(245,158,11,.3)';
+      diag.style.color = '#fcd34d';
+      diag.textContent = '⚠ Lucratividade baixa (' + lucroPct.toFixed(1) + '%). Revise os custos fixos e a precificação. Meta: chegar a 15%+ de margem líquida.';
+    } else {
+      diag.style.background = 'rgba(239,68,68,.1)';
+      diag.style.border = '1px solid rgba(239,68,68,.3)';
+      diag.style.color = '#fca5a5';
+      diag.textContent = '✗ Atenção: a empresa está no prejuízo. Ponto de equilíbrio de ' + fmt(pe) + ' — você precisa faturar pelo menos isso para cobrir todos os custos.';
+    }
+  }
+
+  function showModule(idx, btn) {
+    document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('mod' + idx).classList.add('active');
+    document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Update progress bar
+    document.querySelectorAll('.progress-seg').forEach((seg, i) => {
+      seg.classList.toggle('done', i <= idx);
+    });
+  }
+</script>
+</body>
+</html>

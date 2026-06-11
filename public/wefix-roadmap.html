@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>We Fix — Rumo ao Bilhão</title>
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #ffffff;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+      --blue: #0071e3;
+      --blue-light: #e8f0fe;
+      --green: #34c759;
+      --green-light: #dcfce7;
+      --orange: #ff9500;
+      --orange-light: #fff7ed;
+      --purple: #af52de;
+      --purple-light: #f5f3ff;
+      --red: #ff3b30;
+      --gold: #d4a017;
+
+      --phase1: #0071e3;
+      --phase2: #34c759;
+      --phase3: #ff9500;
+      --phase4: #af52de;
+      --phase5: #d4a017;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      background: var(--gray-50);
+      color: var(--black);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .hero {
+      background: var(--black);
+      color: var(--white);
+      padding: 60px 24px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0,113,227,0.3) 0%, transparent 70%);
+    }
+    .hero-logo {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p {
+      font-size: 17px;
+      color: rgba(255,255,255,0.6);
+      max-width: 520px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* OVERALL PROGRESS */
+    .overall-progress {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 20px 28px;
+      max-width: 560px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .overall-progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .overall-progress-label span:first-child {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.8);
+    }
+    .overall-pct {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .progress-bar-track {
+      height: 8px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+    .overall-stats {
+      display: flex;
+      gap: 24px;
+      margin-top: 14px;
+    }
+    .stat {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+    }
+    .stat strong { color: rgba(255,255,255,0.85); }
+
+    /* MAIN */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+
+    /* PHASE CARD */
+    .phase-card {
+      background: var(--white);
+      border-radius: 20px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+      transition: box-shadow 0.2s;
+    }
+    .phase-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.04); }
+
+    .phase-header {
+      padding: 22px 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      user-select: none;
+    }
+    .phase-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .phase-header-text { flex: 1 }
+    .phase-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .phase-subtitle {
+      font-size: 13px;
+      color: var(--gray-400);
+      font-weight: 500;
+    }
+    .phase-progress-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .phase-pct-label {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 32px;
+      text-align: right;
+    }
+    .mini-track {
+      width: 80px;
+      height: 5px;
+      background: var(--gray-100);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .mini-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+    .phase-chevron {
+      color: var(--gray-400);
+      transition: transform 0.25s;
+      flex-shrink: 0;
+    }
+    .phase-card.open .phase-chevron { transform: rotate(180deg); }
+
+    /* PHASE BODY */
+    .phase-body {
+      display: none;
+      border-top: 1px solid var(--gray-100);
+    }
+    .phase-card.open .phase-body { display: block; }
+
+    /* SECTION */
+    .section {
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-header {
+      padding: 16px 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gray-50);
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .section-header:hover { background: var(--gray-100); }
+    .section-icon { font-size: 16px; }
+    .section-title-text {
+      font-size: 14px;
+      font-weight: 700;
+      flex: 1;
+      color: var(--gray-800);
+    }
+    .section-count {
+      font-size: 12px;
+      color: var(--gray-400);
+      font-weight: 500;
+    }
+    .section-chevron {
+      color: var(--gray-400);
+      transition: transform 0.2s;
+      font-size: 12px;
+    }
+    .section.open .section-chevron { transform: rotate(180deg); }
+
+    .section-body {
+      display: none;
+      padding: 8px 0 12px;
+    }
+    .section.open .section-body { display: block; }
+
+    /* TASK ITEM */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 28px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .task-item:hover { background: rgba(0,113,227,0.03); }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--gray-200);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      margin-top: 1px;
+      background: var(--white);
+    }
+    .task-item.checked .task-checkbox {
+      border-color: var(--green);
+      background: var(--green);
+    }
+    .task-item.checked .task-checkbox::after {
+      content: '';
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid white;
+      border-bottom: 2px solid white;
+      transform: rotate(-45deg) translate(1px, -1px);
+      display: block;
+    }
+
+    .task-content { flex: 1 }
+    .task-label {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--gray-800);
+      transition: color 0.15s;
+    }
+    .task-item.checked .task-label {
+      color: var(--gray-400);
+      text-decoration: line-through;
+    }
+    .task-detail {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .task-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 100px;
+      margin-top: 4px;
+    }
+
+    /* PHASE COLORS */
+    .p1 { color: var(--phase1); }
+    .p2 { color: var(--phase2); }
+    .p3 { color: var(--phase3); }
+    .p4 { color: var(--phase4); }
+    .p5 { color: var(--phase5); }
+
+    .bg-p1 { background: rgba(0,113,227,0.1); }
+    .bg-p2 { background: rgba(52,199,89,0.1); }
+    .bg-p3 { background: rgba(255,149,0,0.1); }
+    .bg-p4 { background: rgba(175,82,222,0.1); }
+    .bg-p5 { background: rgba(212,160,23,0.1); }
+
+    .fill-p1 { background: var(--phase1); }
+    .fill-p2 { background: var(--phase2); }
+    .fill-p3 { background: var(--phase3); }
+    .fill-p4 { background: var(--phase4); }
+    .fill-p5 { background: var(--phase5); }
+
+    /* CELEBRATION */
+    .celebration {
+      display: none;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
+      border-radius: 20px;
+      padding: 48px 32px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .celebration.visible { display: block; }
+    .celebration h2 { font-size: 32px; font-weight: 800; color: var(--gold); margin-bottom: 12px; }
+    .celebration p { font-size: 16px; color: rgba(255,255,255,0.7); }
+
+    /* MILESTONE BADGES */
+    .milestones {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .milestone {
+      flex: 1;
+      min-width: 140px;
+      background: var(--white);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      border: 2px solid var(--gray-100);
+      transition: all 0.2s;
+    }
+    .milestone.unlocked {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .milestone-icon { font-size: 24px; margin-bottom: 6px; }
+    .milestone-name { font-size: 12px; font-weight: 700; color: var(--gray-600); }
+    .milestone-desc { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--gray-200);
+      color: var(--gray-400);
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: block;
+      margin: 32px auto 0;
+    }
+    .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-logo">We Fix — Apple IRP</div>
+  <h1>Rumo ao <span>Bilhão</span></h1>
+  <p>Cada ação marcada é um passo real. Siga o plano, execute sem pressa, construa sem parar.</p>
+
+  <div class="overall-progress">
+    <div class="overall-progress-label">
+      <span>Progresso Geral</span>
+      <span class="overall-pct" id="overall-pct">0%</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="overall-bar"></div>
+    </div>
+    <div class="overall-stats">
+      <div class="stat"><strong id="done-count">0</strong> concluídas</div>
+      <div class="stat"><strong id="total-count">0</strong> total</div>
+      <div class="stat"><strong id="remaining-count">0</strong> restantes</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- MILESTONES -->
+  <div class="milestones" id="milestones">
+    <div class="milestone" data-threshold="10" id="m1">
+      <div class="milestone-icon">🌱</div>
+      <div class="milestone-name">Primeiros Passos</div>
+      <div class="milestone-desc">10% concluído</div>
+    </div>
+    <div class="milestone" data-threshold="25" id="m2">
+      <div class="milestone-icon">🔧</div>
+      <div class="milestone-name">Oficina Ativa</div>
+      <div class="milestone-desc">25% concluído</div>
+    </div>
+    <div class="milestone" data-threshold="50" id="m3">
+      <div class="milestone-icon">📈</div>
+      <div class="milestone-name">Crescimento Real</div>
+      <div class="milestone-desc">50% concluído</div>
+    </div>
+    <div class="milestone" data-threshold="75" id="m4">
+      <div class="milestone-icon">🚀</div>
+      <div class="milestone-name">Expansão</div>
+      <div class="milestone-desc">75% concluído</div>
+    </div>
+    <div class="milestone" data-threshold="100" id="m5">
+      <div class="milestone-icon">🦄</div>
+      <div class="milestone-name">Unicórnio</div>
+      <div class="milestone-desc">100% concluído</div>
+    </div>
+  </div>
+
+  <!-- CELEBRATION -->
+  <div class="celebration" id="celebration">
+    <h2>🦄 We Fix é um Unicórnio!</h2>
+    <p>De zero ao bilhão. Você fez acontecer.</p>
+  </div>
+
+  <!-- ========== FASE 1 ========== -->
+  <div class="phase-card open" id="phase-1">
+    <div class="phase-header">
+      <div class="phase-badge bg-p1">🏗️</div>
+      <div class="phase-header-text">
+        <div class="phase-title p1">Fase 1 — Fundação</div>
+        <div class="phase-subtitle">Mês 1 a 6 · Construa a base certa</div>
+      </div>
+      <div class="phase-progress-mini">
+        <span class="phase-pct-label p1" id="pct-phase-1">0%</span>
+        <div class="mini-track"><div class="mini-fill fill-p1" id="bar-phase-1"></div></div>
+      </div>
+      <svg class="phase-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="phase-body">
+
+      <!-- SEÇÃO: Estrutura Jurídica e Legal -->
+      <div class="section open" data-phase="phase-1">
+        <div class="section-header">
+          <span class="section-icon">⚖️</span>
+          <span class="section-title-text">Estrutura Jurídica e Legal</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t1">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Abrir CNPJ como ME (Microempresa) no Simples Nacional</div>
+              <div class="task-detail">Acesse gov.br/empresas e registre como "Reparação de equipamentos eletrônicos" — CNAE 9511-8/00</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t2">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar contador especializado em pequenas empresas</div>
+              <div class="task-detail">Busque contador com experiência em tech/varejo. Peça referência a outros donos de assistência técnica.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t3">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Registrar a marca "We Fix" no INPI</div>
+              <div class="task-detail">Acesse inpi.gov.br, classe 37 (serviços de reparação). Custo aprox. R$400 por classe. Pode levar 1-2 anos, mas a prioridade é da data de depósito.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t4">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Abrir conta bancária PJ em banco digital</div>
+              <div class="task-detail">Indicas: Nubank PJ, Itaú Empresas, Bradesco Prime. Nunca misture finanças pessoais com da empresa.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t5">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Obter alvará de funcionamento na prefeitura</div>
+              <div class="task-detail">Leve contrato de locação, CNPJ e documentos pessoais. Algumas prefeituras permitem fazer online.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t6">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Solicitar vistoria do Corpo de Bombeiros</div>
+              <div class="task-detail">Obrigatório para alvará. Instale extintores, placa de saída de emergência e extintor de incêndio.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t7">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar seguro para equipamentos e responsabilidade civil</div>
+              <div class="task-detail">Cobre danos em aparelhos de clientes e furto dos seus equipamentos. Empresas: Junto Seguros, Porto Seguro.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t8">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar contrato padrão de OS (ordem de serviço)</div>
+              <div class="task-detail">Deve conter: identificação do aparelho, senha, problema relatado, prazo, valor, garantia e assinatura do cliente.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEÇÃO: Marca e Identidade Visual -->
+      <div class="section" data-phase="phase-1">
+        <div class="section-header">
+          <span class="section-icon">🎨</span>
+          <span class="section-title-text">Marca e Identidade Visual</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t9">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar logo profissional da We Fix</div>
+              <div class="task-detail">Contrate designer no Workana ou 99designs. Solicite versão colorida, preta e branca, e variações horizontais e verticais.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t10">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir paleta de cores e tipografia oficial</div>
+              <div class="task-detail">Escolha no máximo 2 fontes e 3 cores principais. Anote os códigos HEX. Use Notion ou Google Docs para registrar.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t11">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar manual da marca (brand guide)</div>
+              <div class="task-detail">Documente como usar o logo, as cores, fontes e tom de voz. Isso garante consistência ao crescer.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t12">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Registrar domínio wefix.com.br (ou variação disponível)</div>
+              <div class="task-detail">Use Registro.br. Custo: ~R$40/ano. Registre também .com e .com.br se disponíveis.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t13">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar e otimizar perfis nas redes sociais</div>
+              <div class="task-detail">Instagram, Facebook, LinkedIn, TikTok e YouTube. Use o mesmo @ em todos. Preencha bio, foto e link do site.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t14">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Produzir materiais gráficos iniciais</div>
+              <div class="task-detail">Cartão de visita (frente e verso), papel timbrado digital, template de orçamento e panfleto A5.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t15">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar fachada e sinalização visual da loja</div>
+              <div class="task-detail">Invista em letreiro luminoso, vitrine organizada e comunicação clara dos serviços. Primeira impressão é tudo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEÇÃO: Estratégia de Negócio -->
+      <div class="section" data-phase="phase-1">
+        <div class="section-header">
+          <span class="section-icon">🎯</span>
+          <span class="section-title-text">Estratégia de Negócio</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t16">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir missão, visão e valores da We Fix</div>
+              <div class="task-detail">Ex: Missão — "Devolver a vida ao seu Apple, com qualidade e rapidez". Escreva em uma folha e cole na parede.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t17">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Mapear e analisar os 5 concorrentes mais próximos</div>
+              <div class="task-detail">Visite ou pesquise: preços, tempo de entrega, qualidade do atendimento, presença online. Anote as fraquezas deles.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t18">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir a proposta de valor única (UVP) da We Fix</div>
+              <div class="task-detail">O que te faz diferente? Ex: "Maior rapidez do mercado", "Peças originais com garantia estendida", "IRP Apple certificada".</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t19">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar modelo de receita com múltiplas fontes</div>
+              <div class="task-detail">Reparo avulso, planos de manutenção preventiva, venda de acessórios, troca de aparelhos e seguros de dispositivos.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t20">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar meta financeira para os primeiros 6 meses</div>
+              <div class="task-detail">Defina: faturamento mínimo para pagar as contas, faturamento alvo e faturamento dos sonhos. Coloque em planilha.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t21">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar projeção financeira (DRE simplificado) para 12 meses</div>
+              <div class="task-detail">Calcule: receita esperada - custos fixos - custos variáveis = lucro líquido. Use planilha do Google.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEÇÃO: Estrutura Física -->
+      <div class="section" data-phase="phase-1">
+        <div class="section-header">
+          <span class="section-icon">🏪</span>
+          <span class="section-title-text">Estrutura Física e Oficina</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t22">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Escolher localização estratégica para a loja</div>
+              <div class="task-detail">Prefira: alto fluxo de pedestres, próximo a centros comerciais, fácil estacionamento. Analise raio de 1km de concorrentes.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t23">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Negociar contrato de aluguel com cláusula de reajuste máximo IPCA</div>
+              <div class="task-detail">Leia cada cláusula. Se possível, negocie 3 meses de carência para reformas e o primeiro mês de aluguel.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t24">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Montar layout separando: recepção, área técnica e estoque</div>
+              <div class="task-detail">Área técnica deve ser fechada para clientes. Recepção limpa e profissional. Estoque organizado com identificação.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t25">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Comprar ferramentas e equipamentos técnicos essenciais</div>
+              <div class="task-detail">Chaves pentalobe/torx, sugadores de tela, microscópio estéreo, estação de solda, pulseira ESD, testadores de LCD e bateria.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t26">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Instalar bancada antiestática (ESD) e aterramento</div>
+              <div class="task-detail">Essencial para evitar danos em chips. Use tapete ESD, pulseira e caixa de armazenamento antiestática.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t27">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Instalar sistema de câmeras de segurança com gravação em nuvem</div>
+              <div class="task-detail">Câmera na entrada, no balcão e na área técnica. Isso protege você em caso de acusações falsas sobre danos.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t28">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Montar estoque inicial de peças mais comuns</div>
+              <div class="task-detail">Telas iPhone 11/12/13/14, baterias, conectores, botões. Invista ~R$3.000-8.000 dependendo do capital disponível.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEÇÃO: Parcerias e Fornecedores -->
+      <div class="section" data-phase="phase-1">
+        <div class="section-header">
+          <span class="section-icon">🤝</span>
+          <span class="section-title-text">Parcerias e Fornecedores</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t29">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Pesquisar e cadastrar 3+ fornecedores de peças Apple</div>
+              <div class="task-detail">Grade A, OEM e original (Apple Service Parts). Diversifique para nunca ficar sem estoque. Pesquise: Mercado Livre, atacados SP e importação.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t30">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Negociar prazos e condições de pagamento com fornecedores</div>
+              <div class="task-detail">Tente 30/60 dias ou boleto parcelado. Peça amostras antes de comprar em quantidade. Avalie qualidade das peças.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t31">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Cadastrar maquininha de cartão com as melhores taxas</div>
+              <div class="task-detail">Compare: Stone, Rede, Cielo, Sumup e PagSeguro. Avalie taxa no débito, crédito à vista e parcelado. Nunca perca venda por falta de maquininha.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t32">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Ativar Pix como forma de pagamento principal</div>
+              <div class="task-detail">Taxa zero para o negócio. Configure uma chave Pix CNPJ e crie QR Code fixo para o balcão.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t33">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contatar empresas locais para contratos B2B iniciais</div>
+              <div class="task-detail">Escritórios, clínicas, restaurantes, escolas. Ofereça atendimento prioritário e desconto para volume. Um contrato mensal já cobre custos fixos.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== FASE 2 ========== -->
+  <div class="phase-card" id="phase-2">
+    <div class="phase-header">
+      <div class="phase-badge bg-p2">⚙️</div>
+      <div class="phase-header-text">
+        <div class="phase-title p2">Fase 2 — Operação Profissional</div>
+        <div class="phase-subtitle">Mês 6 a 12 · Processos, sistemas e primeiros clientes fiéis</div>
+      </div>
+      <div class="phase-progress-mini">
+        <span class="phase-pct-label p2" id="pct-phase-2">0%</span>
+        <div class="mini-track"><div class="mini-fill fill-p2" id="bar-phase-2"></div></div>
+      </div>
+      <svg class="phase-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="phase-body">
+
+      <!-- POPs -->
+      <div class="section" data-phase="phase-2">
+        <div class="section-header">
+          <span class="section-icon">📋</span>
+          <span class="section-title-text">Processos Operacionais (POP)</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t34">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar POP para cada tipo de reparo mais comum</div>
+              <div class="task-detail">Troca de tela, bateria, conector de carga, câmera, botão home. POP = Procedimento Operacional Padrão, passo a passo escrito.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t35">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir fluxo completo de entrada de OS (ordem de serviço)</div>
+              <div class="task-detail">Recepção → diagnóstico → orçamento → aprovação cliente → execução → teste → entrega → pagamento → avaliação.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t36">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar checklist padrão de diagnóstico do aparelho</div>
+              <div class="task-detail">Fotografe o aparelho ao entrar (amassados, arranhões). Confira: tela, bateria, câmeras, botões, biometria, microfone, alto-falante, Wi-Fi, bluetooth.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t37">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar processo de aprovação de orçamento pelo cliente</div>
+              <div class="task-detail">Envie orçamento por WhatsApp com prazo de validade de 48h. Exija confirmação por escrito antes de começar.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t38">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar checklist de qualidade pós-reparo (QA)</div>
+              <div class="task-detail">Antes de devolver: verifique tudo que foi relatado + todos os itens do diagnóstico inicial. Zero surpresas na entrega.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t39">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Documentar política de garantia e devolução por escrito</div>
+              <div class="task-detail">Mínimo 90 dias nos peças trocadas. Deixe no contrato da OS e envie cópia ao cliente por WhatsApp.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t40">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar manual do técnico com padrões e regras</div>
+              <div class="task-detail">Dress code, comportamento com clientes, uso de ESD, descarte de peças, registro de OS, horários e comunicação interna.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERP/OS -->
+      <div class="section" data-phase="phase-2">
+        <div class="section-header">
+          <span class="section-icon">💻</span>
+          <span class="section-title-text">Sistema de Gestão (ERP/OS)</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t41">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Pesquisar e contratar sistema de OS digital especializado</div>
+              <div class="task-detail">Opções: OficinaSys, Sindico, Reparo Digital, Techmaster. Compare preço, funcionalidade e suporte. Fuja de planilha Excel.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t42">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Configurar o sistema com todos os serviços e preços</div>
+              <div class="task-detail">Crie categoria para cada modelo de iPhone/iPad/MacBook. Defina tempo médio de reparo e custo de peça por serviço.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t43">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Ativar envio automático de status por WhatsApp ou SMS</div>
+              <div class="task-detail">Cliente recebe mensagem automática quando: OS aberta, em diagnóstico, orçamento enviado, reparo concluído e pronto para retirada.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t44">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Integrar sistema de pagamento com emissão de NF-e</div>
+              <div class="task-detail">Toda venda deve ter nota fiscal eletrônica. Evita problemas fiscais e gera confiança no cliente.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t45">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar dashboard básico de métricas no sistema</div>
+              <div class="task-detail">Acompanhe semanalmente: número de OS abertas, fechadas, ticket médio, peças mais usadas e receita por técnico.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marketing de Aquisição -->
+      <div class="section" data-phase="phase-2">
+        <div class="section-header">
+          <span class="section-icon">📣</span>
+          <span class="section-title-text">Marketing de Aquisição</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t46">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar e otimizar perfil no Google Meu Negócio</div>
+              <div class="task-detail">Preencha 100% do perfil: fotos, horário, serviços, descrição, link. Este é o ativo mais poderoso para clientes locais.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t47">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar calendário de conteúdo para Instagram (3x/semana)</div>
+              <div class="task-detail">Formatos: antes e depois de reparos, curiosidades sobre iPhone, dicas de cuidado, bastidores da loja. Consistência bate viralidade.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t48">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Lançar campanha de Google Ads para termos locais</div>
+              <div class="task-detail">"Assistência técnica iPhone [cidade]", "troca de tela iPhone próximo", "reparo Apple [bairro]". Comece com R$30-50/dia para testar.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t49">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar programa de indicação (referral) para clientes</div>
+              <div class="task-detail">Ex: "Indique um amigo e ganhe R$50 de desconto no próximo serviço". Cliente indicado tem maior LTV e menor custo de aquisição.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t50">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Coletar e publicar avaliações no Google (meta: 50 reviews)</div>
+              <div class="task-detail">Envie link direto do Google Review para todo cliente no WhatsApp após entrega. 4.8+ estrelas é diferencial competitivo.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t51">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar site profissional com SEO local básico</div>
+              <div class="task-detail">Use WordPress ou Webflow. Inclua: serviços, preços, localização, WhatsApp, formulário de contato. Publique blog com dicas sobre iPhone.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vendas e Orçamento -->
+      <div class="section" data-phase="phase-2">
+        <div class="section-header">
+          <span class="section-icon">💰</span>
+          <span class="section-title-text">Vendas e Orçamento</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t52">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar tabela oficial de preços por serviço e modelo</div>
+              <div class="task-detail">Preço = custo da peça × 3 (mínimo) + mão de obra. Pesquise concorrência e posicione entre o mais barato e o mais caro.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t53">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar template profissional de orçamento digital</div>
+              <div class="task-detail">Envie por WhatsApp ou e-mail com logo, prazo de validade, formas de pagamento e link para confirmar.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t54">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Treinar atendimento em técnicas de upsell e cross-sell</div>
+              <div class="task-detail">Ex: cliente troca tela → ofereça pelicula e capa. Cliente troca bateria → ofereça limpeza interna. Aumenta ticket médio em 20-40%.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t55">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar processo de follow-up de orçamentos em aberto</div>
+              <div class="task-detail">Após 24h sem resposta, envie mensagem automática. Após 48h, ligue. Recuperar 10% dos orçamentos perdidos pode dobrar o faturamento.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t56">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar pacotes de serviço combinados com preço especial</div>
+              <div class="task-detail">Ex: "Proteção Total iPhone" = tela + bateria + película + capa por R$X (15% de desconto). Facilita a venda e aumenta o ticket.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atendimento e Qualidade -->
+      <div class="section" data-phase="phase-2">
+        <div class="section-header">
+          <span class="section-icon">⭐</span>
+          <span class="section-title-text">Atendimento e Qualidade</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t57">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir SLAs claros por tipo de serviço</div>
+              <div class="task-detail">Troca de tela: 1h. Bateria: 30min. Problema complexo: 48h. Comunique sempre ANTES de começar. Cliente não suporta surpresa de prazo.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t58">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar script de atendimento (presencial e WhatsApp)</div>
+              <div class="task-detail">Saudação, diagnóstico, orçamento, confirmação e despedida. Padroniza a experiência independente de quem atende.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t59">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar pesquisa NPS após cada atendimento</div>
+              <div class="task-detail">Envie: "De 0 a 10, quanto indicaria a We Fix?". Use Google Forms ou Typeform. Meta: NPS acima de 75 (excelente).</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t60">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar processo formal de tratamento de reclamações</div>
+              <div class="task-detail">Ouça sem interromper → peça desculpas pelo inconveniente → ofereça solução imediata → registre o caso para evitar repetição.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finanças Básicas -->
+      <div class="section" data-phase="phase-2">
+        <div class="section-header">
+          <span class="section-icon">📊</span>
+          <span class="section-title-text">Finanças Básicas</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t61">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Separar 100% das finanças pessoais das empresariais</div>
+              <div class="task-detail">Todo recebimento vai para conta PJ. Você se paga via pró-labore fixo. Nunca tire dinheiro avulso da empresa.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t62">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar controle de caixa diário</div>
+              <div class="task-detail">Toda entrada e saída registrada no dia. Use planilha ou app (Nibo, Granatum). Feche o caixa todo dia às 18h.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t63">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir pró-labore fixo e honrar todo mês</div>
+              <div class="task-detail">Comece modesto (suficiente para suas contas pessoais). Aumente apenas quando a empresa tiver lucro consistente por 3 meses.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t64">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar reserva de emergência de 3 meses de custos fixos</div>
+              <div class="task-detail">Guarde numa conta separada. Só use em crise real. Isso é o colchão que garante a sobrevivência do negócio.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t65">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Fazer DRE (Demonstração de Resultado) todo mês</div>
+              <div class="task-detail">Receita - CMV - despesas fixas - despesas variáveis = EBITDA. Se não souber fazer, peça para o contador. Leia todo mês.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== FASE 3 ========== -->
+  <div class="phase-card" id="phase-3">
+    <div class="phase-header">
+      <div class="phase-badge bg-p3">📈</div>
+      <div class="phase-header-text">
+        <div class="phase-title p3">Fase 3 — Crescimento e Previsibilidade</div>
+        <div class="phase-subtitle">Ano 1 a 2 · Time, métricas e escalabilidade</div>
+      </div>
+      <div class="phase-progress-mini">
+        <span class="phase-pct-label p3" id="pct-phase-3">0%</span>
+        <div class="mini-track"><div class="mini-fill fill-p3" id="bar-phase-3"></div></div>
+      </div>
+      <svg class="phase-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="phase-body">
+
+      <!-- Estrutura de Time -->
+      <div class="section" data-phase="phase-3">
+        <div class="section-header">
+          <span class="section-icon">👥</span>
+          <span class="section-title-text">Estrutura de Time</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t66">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir quando contratar o primeiro técnico (indicador: 30+ OS/semana)</div>
+              <div class="task-detail">Quando você está recusando serviços ou entregando fora do prazo, é hora de contratar. Não antes.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t67">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar processo seletivo padrão para técnicos</div>
+              <div class="task-detail">Teste prático de reparo, entrevista técnica e período de experiência de 30 dias. Não contrate por pressa.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t68">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar programa de onboarding de 15 dias para novos técnicos</div>
+              <div class="task-detail">Dia 1-5: cultura e POPs. Dia 6-10: reparo supervisionado. Dia 11-15: reparo semi-autônomo. Só depois libera sozinho.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t69">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar comissão por produtividade e qualidade</div>
+              <div class="task-detail">Ex: salário fixo + R$X por OS concluída sem retrabalho + bônus mensal por NPS. Alinha incentivo do técnico com o do negócio.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t70">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar atendente/recepcionista dedicado</div>
+              <div class="task-detail">Você técnico atendendo é dinheiro perdido. Separe funções. Atendente foca em vendas, pós-venda e relacionamento.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t71">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar organograma formal da empresa</div>
+              <div class="task-detail">Mesmo que tenha só 3 pessoas, documente cargos e responsabilidades. Define quem decide o quê e evita conflito.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas e KPIs -->
+      <div class="section" data-phase="phase-3">
+        <div class="section-header">
+          <span class="section-icon">📐</span>
+          <span class="section-title-text">Métricas e KPIs</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t72">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir e acompanhar os 5 KPIs principais da We Fix</div>
+              <div class="task-detail">Ticket médio, NPS, tempo médio de reparo, taxa de retrabalho (meta: &lt;3%) e custo de aquisição de cliente (CAC).</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t73">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar dashboard mensal de resultados em planilha</div>
+              <div class="task-detail">Faturamento real vs meta, OS abertas e fechadas, NPS médio, CAC e LTV. Reunião mensal de 1h para analisar os números.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t74">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Calcular e otimizar o LTV (Lifetime Value) do cliente</div>
+              <div class="task-detail">Quantas vezes o cliente médio volta por ano? Quanto gasta? LTV alto = empresa saudável. Meta: LTV/CAC &gt; 3.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t75">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Fazer reunião semanal de resultados com o time</div>
+              <div class="task-detail">30 minutos toda segunda-feira. O que foi ótimo? O que melhorar? Qual o foco desta semana? Cria ritmo e responsabilização.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marketing Escalável -->
+      <div class="section" data-phase="phase-3">
+        <div class="section-header">
+          <span class="section-icon">🚀</span>
+          <span class="section-title-text">Marketing Escalável</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t76">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar gestor de tráfego pago (freelancer especializado)</div>
+              <div class="task-detail">Ele deve ter experiência com negócios locais. Invista pelo menos R$500 em anúncios para começar a ver dados.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t77">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar funil de marketing: atração → consideração → conversão</div>
+              <div class="task-detail">Atração: reels/posts. Consideração: depoimentos e demonstrações. Conversão: oferta + CTA claro para WhatsApp.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t78">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Investir em produção de vídeo (Reels e YouTube Shorts)</div>
+              <div class="task-detail">"Troca de tela em 60 segundos", "iPhone que caiu na água", "5 erros que destroem seu iPhone". Vídeo gera alcance orgânico.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t79">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar programa de fidelidade para clientes recorrentes</div>
+              <div class="task-detail">Opções: cashback em serviços futuros, clube de vantagens, plano anual de manutenção preventiva com desconto.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t80">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Fazer parcerias com influenciadores locais (micro: 5k-50k seguidores)</div>
+              <div class="task-detail">Ofereça reparo gratuito em troca de story/post. Micro-influenciadores têm alta taxa de engajamento e custo baixo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tecnologia e Automação -->
+      <div class="section" data-phase="phase-3">
+        <div class="section-header">
+          <span class="section-icon">🤖</span>
+          <span class="section-title-text">Tecnologia e Automação</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t81">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar CRM para gestão de relacionamento com clientes</div>
+              <div class="task-detail">HubSpot (gratuito) ou RD Station. Registre histórico de compras, preferências e última interação de cada cliente.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t82">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar chatbot no WhatsApp Business para atendimento inicial</div>
+              <div class="task-detail">Ferramenta: Zap Business, Blip ou ManyChat. Responde fora do horário, captura o problema e agenda retorno do atendente.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t83">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Automatizar follow-up de orçamentos não aprovados</div>
+              <div class="task-detail">Sequência: 24h → 48h → 7 dias. Recuperar 15% dos orçamentos perdidos pode aumentar faturamento em 10-20%.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t84">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar site com agendamento online de diagnóstico</div>
+              <div class="task-detail">Use Calendly integrado ao site. Cliente agenda horário, reduz filas e melhora a experiência de atendimento.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== FASE 4 ========== -->
+  <div class="phase-card" id="phase-4">
+    <div class="phase-header">
+      <div class="phase-badge bg-p4">🗺️</div>
+      <div class="phase-header-text">
+        <div class="phase-title p4">Fase 4 — Expansão Territorial</div>
+        <div class="phase-subtitle">Ano 2 a 3.5 · Franquias, captação e escala nacional</div>
+      </div>
+      <div class="phase-progress-mini">
+        <span class="phase-pct-label p4" id="pct-phase-4">0%</span>
+        <div class="mini-track"><div class="mini-fill fill-p4" id="bar-phase-4"></div></div>
+      </div>
+      <svg class="phase-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="phase-body">
+
+      <!-- Modelo de Expansão -->
+      <div class="section" data-phase="phase-4">
+        <div class="section-header">
+          <span class="section-icon">🏢</span>
+          <span class="section-title-text">Modelo de Expansão</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t85">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar playbook completo de operação da We Fix (manual de expansão)</div>
+              <div class="task-detail">Documente TUDO: processos, sistemas, fornecedores, preços, atendimento, marketing. Uma pessoa nova precisa conseguir abrir a loja sozinha.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t86">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Decidir modelo de expansão: filial própria, franquia ou parceiro operador</div>
+              <div class="task-detail">Filial própria: mais controle, mais capital. Franquia: escalável, royalties. Parceiro operador: risco compartilhado, exige confiança.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t87">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Escolher as 3 primeiras cidades-alvo de expansão</div>
+              <div class="task-detail">Critérios: densidade de iPhones, concorrência fraca, custo de aluguel, acesso a técnicos qualificados, população &gt;100k.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t88">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Abrir a segunda unidade (piloto de expansão)</div>
+              <div class="task-detail">Use a segunda unidade para validar o playbook antes de escalar. Meça tudo: tempo para rentabilizar, problemas operacionais, diferenças de mercado.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t89">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Registrar a We Fix como rede de franquias (se este modelo for escolhido)</div>
+              <div class="task-detail">Contrate advogado especializado em franchising. Registre COF (Circular de Oferta de Franquia) na ABF.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Captação de Recursos -->
+      <div class="section" data-phase="phase-4">
+        <div class="section-header">
+          <span class="section-icon">💼</span>
+          <span class="section-title-text">Captação de Recursos</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t90">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Preparar pitch deck para apresentar a investidores</div>
+              <div class="task-detail">Slides: problema, solução, mercado, modelo de negócio, tração (números reais), equipe, financeiro e pedido. Máximo 12 slides.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t91">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Pesquisar linhas de crédito BNDES para expansão</div>
+              <div class="task-detail">BNDES MPME Inovadora, PRONAMPE, Fundo da Criança. Taxas menores que banco comercial. Exige projeto detalhado.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t92">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Buscar angel investors ou fundos de investimento-anjo</div>
+              <div class="task-detail">Plataformas: Anjos do Brasil, ABSTARTUPS. Eventos: Startup Weekend, Demo Days. Networking no LinkedIn com investidores do setor.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t93">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar data room básico para processo de due diligence</div>
+              <div class="task-detail">Pasta no Google Drive com: balanços, contratos, registros, licenças, NPS histórico, projeções e organograma. Organizado e atualizado.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t94">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Avaliar aceleradoras especializadas em varejo/tech</div>
+              <div class="task-detail">ACE, Wayra, Cubo, CESAR, Sebrae Startups. Dão dinheiro, mentoria e rede. Processo seletivo geralmente semestral.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B2B e Corporativo -->
+      <div class="section" data-phase="phase-4">
+        <div class="section-header">
+          <span class="section-icon">🏦</span>
+          <span class="section-title-text">B2B e Corporativo</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t95">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar proposta comercial B2B para empresas com frota de dispositivos</div>
+              <div class="task-detail">Segmentos-alvo: hospitais, escritórios de advocacia, construtoras, redes de varejo. Ofereça SLA de 4h e relatório mensal.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t96">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar representante comercial especializado em B2B</div>
+              <div class="task-detail">Modelo PL (pessoa jurídica) com comissão por contrato fechado. Define metas mensais de carteira.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t97">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar contrato de manutenção preventiva corporativa anual</div>
+              <div class="task-detail">Visita trimestral para inspeção, limpeza e relatório de saúde dos dispositivos. Receita recorrente previsível.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t98">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Cadastrar We Fix como fornecedor de órgãos públicos (compras.gov.br)</div>
+              <div class="task-detail">Licitações são lentas mas pagam bem e são estáveis. Invista na documentação necessária para habilitação.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cadeia de Suprimentos Nacional -->
+      <div class="section" data-phase="phase-4">
+        <div class="section-header">
+          <span class="section-icon">📦</span>
+          <span class="section-title-text">Cadeia de Suprimentos Nacional</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t99">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Firmar contrato com distribuidor nacional de peças Apple</div>
+              <div class="task-detail">Negociar exclusividade regional, prazo de entrega máximo de 24h e política de troca por defeito de fábrica.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t100">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar hub de estoque central para abastecer todas as unidades</div>
+              <div class="task-detail">Compra centralizada = maior volume = maior desconto. Hub distribui para unidades via transportadora com prazo D+1.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t101">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Pesquisar importação direta de peças (China/EUA)</div>
+              <div class="task-detail">Aliexpress Business, Alibaba, iFixit wholesale, MobileSentrix. Margem pode ser 40-60% maior. Exige capital e gestão de estoque.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t102">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar sistema de gestão de supply chain (ERP completo)</div>
+              <div class="task-detail">Totvs, SIGE, Bling ou Omie. Controle de estoque em tempo real, ponto de pedido automático e rastreamento por OS.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== FASE 5 ========== -->
+  <div class="phase-card" id="phase-5">
+    <div class="phase-header">
+      <div class="phase-badge bg-p5">🦄</div>
+      <div class="phase-header-text">
+        <div class="phase-title p5">Fase 5 — Unicórnio</div>
+        <div class="phase-subtitle">Ano 3.5 a 5 · Governança, exit e bilhão</div>
+      </div>
+      <div class="phase-progress-mini">
+        <span class="phase-pct-label p5" id="pct-phase-5">0%</span>
+        <div class="mini-track"><div class="mini-fill fill-p5" id="bar-phase-5"></div></div>
+      </div>
+      <svg class="phase-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="phase-body">
+
+      <!-- Governança Corporativa -->
+      <div class="section" data-phase="phase-5">
+        <div class="section-header">
+          <span class="section-icon">🏛️</span>
+          <span class="section-title-text">Governança Corporativa</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t103">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar conselho de administração com membros externos independentes</div>
+              <div class="task-detail">Mínimo 3 pessoas: você, um conselheiro financeiro e um conselheiro com experiência em varejo ou tech. Reunião mensal.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t104">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar CEO profissional para liderar a operação</div>
+              <div class="task-detail">Você passa para presidente do conselho ou Chief Strategy Officer. CEO profissional desbloqueará escala que você sozinho não consegue.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t105">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar compliance total (LGPD, auditoria externa anual)</div>
+              <div class="task-detail">LGPD: mapeie todos os dados de clientes e técnicos. Auditoria externa: contrate uma das Big 4 (Deloitte, PwC, EY, KPMG).</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t106">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar OKRs trimestrais em toda a organização</div>
+              <div class="task-detail">Objective + Key Results para empresa, times e indivíduos. Ferramenta: Lattice, Perdoo ou planilha. Review trimestral com todos.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t107">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar política de dividendos e remuneração dos sócios</div>
+              <div class="task-detail">Define quando e quanto distribui. Reinvista pelo menos 50% do lucro enquanto estiver em fase de crescimento acelerado.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estrutura de Holding -->
+      <div class="section" data-phase="phase-5">
+        <div class="section-header">
+          <span class="section-icon">🏗️</span>
+          <span class="section-title-text">Estrutura de Holding</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t108">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar holding para separar operação de patrimônio pessoal</div>
+              <div class="task-detail">Holding PJ protege patrimônio pessoal de riscos da operação. Consulte advogado tributarista especializado em holding.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t109">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Estruturar participação societária (cap table) corretamente</div>
+              <div class="task-detail">Defina percentuais, cláusulas de vesting para executivos e sócios futuros, tag along, drag along e direitos de preferência.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t110">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Implementar planejamento tributário avançado</div>
+              <div class="task-detail">Estude migrar para Lucro Presumido ou Lucro Real. Holding pode reduzir carga tributária em até 20%. Necessita contador especializado.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Room e Preparação para Exit -->
+      <div class="section" data-phase="phase-5">
+        <div class="section-header">
+          <span class="section-icon">📁</span>
+          <span class="section-title-text">Data Room e Preparação para Exit</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t111">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Organizar data room completo para due diligence de nível M&A</div>
+              <div class="task-detail">Documentos legais, contratos de trabalho, licenças, propriedade intelectual, balanços auditados, cap table, projeções e pipeline B2B.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t112">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Contratar banco de investimento (boutique de M&A) como advisor</div>
+              <div class="task-detail">Eles posicionam a empresa, encontram compradores e conduzem o processo. Fee: 2-5% do valor da transação. Vale cada centavo.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t113">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Obter valuation independente por ao menos 2 casas</div>
+              <div class="task-detail">Métodos: Múltiplo de EBITDA (10-15x para tech), DCF (fluxo de caixa descontado) e comparáveis de mercado. Use o maior valor justificável.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t114">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Definir estratégia de exit: IPO, M&A ou private equity</div>
+              <div class="task-detail">IPO: empresa pública (requer faturamento &gt;R$500M e governança sólida). M&A: vender para estratégico ou fundo. PE: parceiro que acelera e sai depois.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t115">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Executar o processo de exit e celebrar a conquista</div>
+              <div class="task-detail">O bilhão não é o fim — é a prova de que você construiu algo que o mercado valoriza. Reinvista. Continue. O jogo nunca acaba.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inovação e Moats -->
+      <div class="section" data-phase="phase-5">
+        <div class="section-header">
+          <span class="section-icon">🔬</span>
+          <span class="section-title-text">Inovação e Vantagens Competitivas (Moats)</span>
+          <span class="section-count"></span>
+          <span class="section-chevron">▾</span>
+        </div>
+        <div class="section-body">
+          <div class="task-item" data-id="t116">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Desenvolver tecnologia proprietária de diagnóstico por IA</div>
+              <div class="task-detail">App que, com foto do aparelho e descrição do problema, já indica o defeito provável e o preço antes de o técnico tocar. Barreira de entrada enorme.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t117">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar dataset proprietário de reparos (ativo de dados)</div>
+              <div class="task-detail">Cada OS gera dado: modelo, defeito, peça usada, tempo de reparo, custo. Esse dataset vale ouro para precificação, estoque e IA.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t118">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar plataforma de marketplace de peças para outras assistências</div>
+              <div class="task-detail">Venda para concorrentes regionais. Modelo B2B SaaS + distribuição. Transforma concorrentes em clientes. Alta margem.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t119">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Patentear processos e tecnologias inovadoras</div>
+              <div class="task-detail">Contrate escritório de propriedade intelectual. Cada patente é um ativo que aumenta o valuation e dificulta a cópia.</div>
+            </div>
+          </div>
+          <div class="task-item" data-id="t120">
+            <div class="task-checkbox"></div>
+            <div class="task-content">
+              <div class="task-label">Criar laboratório de P&D para inovação contínua</div>
+              <div class="task-detail">Invista 5-10% do faturamento em pesquisa. Explore: reparo remoto, diagnóstico preditivo, seguro integrado e economia circular de peças.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <button class="reset-btn">Reiniciar progresso</button>
+
+</div>
+
+<script>
+  var STORAGE_KEY = 'wefix-roadmap-v1';
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+  }
+
+  function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function updateAllProgress() {
+    var totalDone = 0, totalAll = 0;
+
+    ['phase-1','phase-2','phase-3','phase-4','phase-5'].forEach(function(phaseId) {
+      var phase = document.getElementById(phaseId);
+      var allTasks = phase.querySelectorAll('.task-item');
+      var done = phase.querySelectorAll('.task-item.checked').length;
+      var total = allTasks.length;
+      var pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('pct-' + phaseId).textContent = pct + '%';
+      document.getElementById('bar-' + phaseId).style.width = pct + '%';
+
+      totalDone += done;
+      totalAll += total;
+    });
+
+    document.querySelectorAll('.section').forEach(function(sec) {
+      var all = sec.querySelectorAll('.task-item');
+      var done = sec.querySelectorAll('.task-item.checked').length;
+      var counter = sec.querySelector('.section-count');
+      if (counter) counter.textContent = done + '/' + all.length;
+    });
+
+    var pct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
+    document.getElementById('overall-pct').textContent = pct + '%';
+    document.getElementById('overall-bar').style.width = pct + '%';
+    document.getElementById('done-count').textContent = totalDone;
+    document.getElementById('total-count').textContent = totalAll;
+    document.getElementById('remaining-count').textContent = totalAll - totalDone;
+
+    [10, 25, 50, 75, 100].forEach(function(threshold, i) {
+      var m = document.getElementById('m' + (i + 1));
+      if (m) m.classList.toggle('unlocked', pct >= threshold);
+    });
+
+    document.getElementById('celebration').classList.toggle('visible', pct === 100);
+  }
+
+  document.addEventListener('click', function(e) {
+    var taskItem = e.target.closest('.task-item');
+    if (taskItem) {
+      var state = loadState();
+      var id = taskItem.dataset.id;
+      if (taskItem.classList.contains('checked')) {
+        taskItem.classList.remove('checked');
+        delete state[id];
+      } else {
+        taskItem.classList.add('checked');
+        state[id] = true;
+      }
+      saveState(state);
+      updateAllProgress();
+      return;
+    }
+
+    var sectionHeader = e.target.closest('.section-header');
+    if (sectionHeader) {
+      sectionHeader.closest('.section').classList.toggle('open');
+      return;
+    }
+
+    var phaseHeader = e.target.closest('.phase-header');
+    if (phaseHeader) {
+      phaseHeader.closest('.phase-card').classList.toggle('open');
+      return;
+    }
+
+    if (e.target.closest('.reset-btn')) {
+      if (confirm('Tem certeza? Todo o progresso será perdido.')) {
+        localStorage.removeItem(STORAGE_KEY);
+        document.querySelectorAll('.task-item').forEach(function(el) {
+          el.classList.remove('checked');
+        });
+        updateAllProgress();
+      }
+    }
+  });
+
+  (function init() {
+    var state = loadState();
+    document.querySelectorAll('.task-item').forEach(function(item) {
+      if (state[item.dataset.id]) item.classList.add('checked');
+    });
+    updateAllProgress();
+  })();
+</script>
+
+</body>
+</html>

@@ -83,7 +83,24 @@ export function clearUserPermissionsCache(userId?: string): void {
   }
 }
 
+const DEV_BYPASS = process.env.NEXT_PUBLIC_DEV_AUTH_BYPASS === 'true';
+
+const devAdminPermissions: UserPermissions = {
+  canAccessVendas: true, canAccessVendedores: true, canAccessMetas: true,
+  canAccessDashboardCEO: true, canAccessRBAC: true, canAccessAtendimentos: true,
+  canAccessConsultores: true, canAccessConversao: true, canAccessPerformance: true,
+  canAccessReports: true, canAccessCategories: true, canAccessAI: true,
+  canAccessGoals: true, canAccessBudgets: true, canAccessCashFlow: true,
+  canAccessGestaoClick: true, canAccessExport: true, canAccessIntegrations: true,
+  canAccessSettings: true, canAccessHelp: true, canAccessVendasVendedores: true,
+  isVendor: false, isAdmin: true, isCoordenador: true, isUser: true,
+  allPermissions: ['*'],
+  hasPermission: () => true,
+};
+
 export function useUserPermissions(): UserPermissions {
+  if (DEV_BYPASS) return devAdminPermissions;
+
   const { user, loading } = useAuth();
   const [permissions, setPermissions] = useState<UserPermissions>(defaultPermissions);
   const [isLoading, setIsLoading] = useState(true);

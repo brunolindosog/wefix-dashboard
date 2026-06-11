@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peças iPhone | WeFix Store</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --wr:#fb4f25;
+  --wr-dark:#c93d1a;
+  --wr-light:#ff6b47;
+  --bg:#0a0a0a;
+  --bg2:#141414;
+  --card:#1a1a1a;
+  --card2:#222;
+  --text:#f0f0f0;
+  --text2:#888;
+  --green:#22c55e;
+  --pix:#32bcad;
+  --border:#2a2a2a;
+  --border2:#333;
+  --r:14px;
+  --r-sm:8px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{text-decoration:none;color:inherit}
+.header{background:rgba(10,10,10,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);position:sticky;top:0;z-index:200}
+.header-inner{max-width:1400px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo svg{height:32px;width:auto}
+.header-nav{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.nav-link{padding:7px 15px;border-radius:20px;font-size:13px;font-weight:700;border:1.5px solid var(--border2);color:var(--text2);transition:.2s;letter-spacing:.2px;display:inline-flex;align-items:center;gap:6px}
+.nav-link:hover{border-color:var(--wr);color:var(--wr)}
+.nav-link.active{background:var(--wr);color:#fff;border-color:var(--wr)}
+.btn-calc{padding:8px 16px;background:var(--wr);color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.2px;display:inline-flex;align-items:center;gap:6px}
+.btn-calc:hover{background:var(--wr-dark);transform:translateY(-1px)}
+.infobar{background:linear-gradient(90deg,var(--wr),var(--wr-dark));color:#fff;padding:8px 20px;font-size:12px;font-weight:600;letter-spacing:.3px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.ibi{display:inline-flex;align-items:center;gap:5px}
+.ibisep{opacity:.6;font-size:10px}
+.hero{background:linear-gradient(135deg,#0a0a0a 0%,#0a0f1a 40%,#091528 100%);border-bottom:1px solid var(--border2);padding:48px 20px 40px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(251,79,37,.12) 0%,transparent 70%)}
+.hero h1{font-size:46px;font-weight:900;letter-spacing:-2px;margin-bottom:8px;position:relative}
+.hero h1 span{color:var(--wr)}
+.hero p{font-size:15px;color:var(--text2);position:relative;margin-bottom:20px}
+.hero-badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;position:relative}
+.hbadge{background:rgba(251,79,37,.12);border:1px solid rgba(251,79,37,.3);color:var(--wr);padding:5px 13px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.3px;display:inline-flex;align-items:center;gap:6px}
+.filters-wrap{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:62px;z-index:100}
+.search-wrap{max-width:1400px;margin:0 auto;padding:10px 20px;position:relative;display:flex;align-items:center}
+.search-icon{position:absolute;left:32px;color:var(--text2);pointer-events:none;flex-shrink:0}
+.search-input{width:100%;padding:8px 14px 8px 40px;border:1.5px solid var(--border2);border-radius:20px;font-size:14px;font-weight:500;outline:none;background:var(--card);color:var(--text);transition:.2s;font-family:inherit}
+.search-input:focus{border-color:var(--wr)}
+.search-input::placeholder{color:var(--text2)}
+.main{max-width:1400px;margin:0 auto;padding:28px 20px}
+.serie-section{margin-bottom:48px}
+.serie-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border2)}
+.serie-label{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.serie-label span{color:var(--wr)}
+.serie-badge-tela{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:#3b82f6;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.5px;display:inline-flex;align-items:center;gap:5px}
+.serie-badge-bat{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:#10b981;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.5px;display:inline-flex;align-items:center;gap:5px}
+.serie-badge-cam{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:#a855f7;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.5px;display:inline-flex;align-items:center;gap:5px}
+.serie-year{color:var(--text2);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);transition:.3s;cursor:default}
+.card:hover{border-color:rgba(251,79,37,.4);box-shadow:0 0 0 1px rgba(251,79,37,.15),0 8px 32px rgba(0,0,0,.4);transform:translateY(-3px)}
+.card-img{background:linear-gradient(180deg,#1e1e1e 0%,#161616 100%);height:220px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card-img img{height:200px;width:100%;object-fit:contain;transition:transform .4s}
+.card:hover .card-img img{transform:scale(1.04)}
+.cbadge{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.cbadge-tela{background:rgba(59,130,246,.9);color:#fff}
+.cbadge-bat{background:rgba(16,185,129,.9);color:#fff}
+.cbadge-cam{background:rgba(168,85,247,.9);color:#fff}
+/* ── GALLERY ── */
+.card-gallery{position:relative;background:#111;height:200px;overflow:hidden;border-radius:var(--r) var(--r) 0 0;flex-shrink:0}
+.card-gallery.gal-empty{height:44px;background:none;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.gal-track{display:flex;height:100%;transition:transform .3s ease}
+.gal-img{min-width:100%;height:100%;object-fit:contain;flex-shrink:0;background:#111}
+.gal-prev,.gal-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);border:none;color:#fff;cursor:pointer;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;padding:0}
+.gal-prev{left:6px}.gal-next{right:6px}
+.card:hover .gal-prev,.card:hover .gal-next{opacity:.75}
+.gal-prev:hover,.gal-next:hover{opacity:1!important;background:rgba(251,79,37,.8)}
+.gal-dots{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none}
+.gal-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.35);transition:.2s}
+.gal-dot.act{background:#fff;transform:scale(1.3)}
+.gal-counter{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;pointer-events:none}
+.gal-btn-add{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.15);color:var(--text2);cursor:pointer;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;padding:0}
+.card:hover .gal-btn-add{opacity:.8}
+.gal-btn-add:hover{opacity:1!important;color:var(--wr);border-color:var(--wr)}
+.gal-btn-rm{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.6);border:none;color:#aaa;cursor:pointer;width:22px;height:22px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;padding:0}
+.card:hover .gal-btn-rm{opacity:.75}
+.gal-btn-rm:hover{opacity:1!important;background:rgba(200,30,30,.85);color:#fff}
+.gal-badge{position:absolute;top:8px;left:8px}
+.gal-add-empty{background:none;border:none;cursor:pointer;color:var(--text2);font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;transition:.2s;padding:0}
+.gal-add-empty:hover{color:var(--wr)}
+.card-body{padding:16px}
+.card-title{font-size:18px;font-weight:800;margin-bottom:2px;letter-spacing:-.3px}
+.card-spec{font-size:11px;color:var(--text2);margin:0 0 12px;line-height:1.5;font-weight:500;letter-spacing:.1px}
+.variants{display:flex;flex-direction:column;gap:10px}
+.variant{background:var(--bg2);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:14px;border:1px solid var(--border);transition:.2s}
+.variant:hover{background:rgba(251,79,37,.06);border-color:rgba(251,79,37,.2)}
+.vstg{font-size:14px;font-weight:800;min-width:72px;flex-shrink:0;white-space:nowrap;color:var(--text);letter-spacing:.2px}
+.vprices{flex:1;text-align:right}
+.vparcela{font-size:17px;font-weight:900;color:var(--wr);display:block;letter-spacing:-.3px;white-space:nowrap}
+.vcash{font-size:12px;color:var(--text2);display:block;margin-top:5px}
+.pix-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(50,188,173,.15);color:var(--pix);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px}
+.vactions{display:flex;gap:5px;flex-shrink:0}
+.btn-icon{width:34px;height:34px;border:none;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.btn-edit{background:var(--card2);color:var(--text2)}
+.btn-edit:hover{background:var(--border2);color:var(--text)}
+.btn-cp{background:var(--card2);color:var(--text2)}
+.btn-cp:hover{background:var(--border2);color:var(--text)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-wa:hover{background:#1DA851}
+.btn-pix{background:rgba(50,188,173,.2);color:var(--pix);font-size:10px;font-weight:700;padding:0;border-radius:8px}
+.btn-pix:hover{background:rgba(50,188,173,.35)}
+.btn-rename{background:none;border:none;cursor:pointer;color:var(--text2);padding:2px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;opacity:0;transition:.15s;line-height:1;display:inline-flex;align-items:center}
+.card:hover .btn-rename{opacity:1}
+.btn-rename:hover{color:var(--wr);background:rgba(251,79,37,.12)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:999;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:20px;padding:26px;width:100%;max-width:440px;border:1px solid var(--border2);box-shadow:0 24px 80px rgba(0,0,0,.6);animation:up .2s ease}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:18px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.modal-close{background:var(--bg2);border:1px solid var(--border);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:.2s}
+.modal-close:hover{background:var(--border2);color:var(--text)}
+.flabel{display:block;font-size:10px;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+.finput,.fselect{width:100%;padding:10px 14px;border:1.5px solid var(--border2);border-radius:10px;font-size:16px;font-weight:700;outline:none;transition:.2s;margin-bottom:12px;background:var(--bg2);color:var(--text)}
+.finput:focus,.fselect:focus{border-color:var(--wr)}
+.fselect option{background:var(--card)}
+.result-box{background:linear-gradient(135deg,rgba(251,79,37,.15),rgba(251,79,37,.05));border:1px solid rgba(251,79,37,.3);border-radius:12px;padding:16px;display:none;margin-top:4px}
+.result-box.on{display:block}
+.calc-sec-hdr{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:9px 14px;border:1.5px solid var(--border2);border-radius:10px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--text2);transition:.2s;user-select:none}
+.calc-sec-hdr:hover{border-color:var(--wr);color:var(--text)}
+.calc-sec-arrow{font-size:18px;font-weight:300;transition:transform .2s;line-height:1}
+.calc-sec-body{display:none}
+.calc-sec-body.open{display:block}
+.opt-badge{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:#22c55e;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.3px;margin-left:6px;vertical-align:middle}
+.rrow-upg .rlabel,.rrow-ent .rlabel{color:#f87171}
+.rval-minus{color:#f87171!important}
+.rrow-saldo{padding-top:8px;border-top:1px solid rgba(251,79,37,.2);margin-top:4px}
+.rrow-saldo .rlabel{font-weight:700}
+.rval-saldo{color:var(--wr)!important;font-size:17px!important;font-weight:900!important}
+.btn-copy-result{width:100%;margin-top:10px;padding:9px 14px;background:rgba(251,79,37,.1);border:1.5px solid rgba(251,79,37,.25);border-radius:10px;color:var(--wr);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s;font-family:inherit}
+.btn-copy-result:hover{background:rgba(251,79,37,.2)}
+.btn-copy-result.copied{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#22c55e}
+.deduct-list{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}
+.deduct-row{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;transition:.2s}
+.deduct-row.active{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.06)}
+.deduct-chk-label{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);user-select:none;line-height:1.3}
+.deduct-chk-label input[type=checkbox]{width:15px;height:15px;accent-color:#f87171;cursor:pointer;flex-shrink:0}
+.deduct-val-inp{width:88px;padding:5px 8px;border:1.5px solid rgba(248,113,113,.5);border-radius:7px;font-size:13px;font-weight:700;outline:none;background:var(--bg);color:#f87171;text-align:right;display:none;font-family:inherit}
+.deduct-val-inp:focus{border-color:#f87171}
+.deduct-row.active .deduct-val-inp{display:block}
+.upg-fipe-box{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(50,188,173,.08);border:1px solid rgba(50,188,173,.2);border-radius:8px;margin:8px 0 10px}
+.upg-fipe-lbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;line-height:1.4;max-width:200px;display:inline-flex;align-items:center;gap:5px}
+.upg-fipe-val{font-size:20px;font-weight:900;color:var(--pix);white-space:nowrap}
+.upg-net-box{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:rgba(251,79,37,.08);border:1px solid rgba(251,79,37,.2);border-radius:8px;margin-top:6px}
+.upg-net-lbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:inline-flex;align-items:center;gap:5px}
+.upg-net-val{font-size:18px;font-weight:900;color:var(--wr);white-space:nowrap}
+.rrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.rrow:last-child{margin-bottom:0;padding-top:9px;border-top:1px solid rgba(251,79,37,.2)}
+.rlabel{font-size:12px;color:var(--text2);display:inline-flex;align-items:center;gap:5px}
+.rval{font-size:14px;font-weight:700;color:var(--text)}
+.rval.big{font-size:20px;font-weight:900;color:var(--wr)}
+.pix-modal{max-width:400px}
+.pix-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.pix-modal-title{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.pix-product-info{background:rgba(50,188,173,.08);border:1px solid rgba(50,188,173,.2);border-radius:10px;padding:12px 14px;margin-bottom:16px;text-align:center}
+.pix-product-name{font-size:15px;font-weight:700;margin-bottom:3px}
+.pix-product-price{font-size:22px;font-weight:900;color:var(--pix)}
+.pix-qr-wrap{display:flex;justify-content:center;margin-bottom:16px}
+.pix-qr-wrap img{border-radius:10px;background:#fff;padding:8px;width:180px;height:180px}
+.pix-key-row{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.pix-key-label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.pix-key-val{font-size:14px;font-weight:700;color:var(--pix);word-break:break-all;flex:1}
+.btn-copy-pix{background:rgba(50,188,173,.2);border:none;color:var(--pix);padding:5px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.2s;flex-shrink:0;display:inline-flex;align-items:center;gap:5px}
+.btn-copy-pix:hover{background:rgba(50,188,173,.35)}
+.pix-instructions{font-size:12px;color:var(--text2);text-align:center;margin-bottom:12px;line-height:1.5}
+.btn-wa-receipt{width:100%;padding:12px;background:#25D366;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-wa-receipt:hover{background:#1DA851}
+.config-section{max-width:1400px;margin:0 auto 24px;padding:0 20px}
+.config-box{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.config-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.15s;user-select:none}
+.config-head:hover{background:var(--card2)}
+.config-head-label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--text)}
+.config-body{display:none;padding:18px;border-top:1px solid var(--border)}
+.config-body.on{display:block}
+.config-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.config-field{display:flex;flex-direction:column;gap:4px}
+.config-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.config-input{padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-weight:600;outline:none;background:var(--bg2);color:var(--text);transition:.2s;width:100%}
+.config-input:focus{border-color:var(--wr)}
+.config-desc{font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.5}
+.taxa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px}
+.taxa-item{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:7px;padding:8px 10px;border:1px solid var(--border)}
+.taxa-lbl{font-size:13px;font-weight:700;min-width:26px;color:var(--text)}
+.taxa-inp{width:52px;padding:3px 6px;border:1.5px solid var(--border2);border-radius:5px;font-size:13px;font-weight:700;text-align:center;outline:none;background:var(--card2);color:var(--text)}
+.taxa-inp:focus{border-color:var(--wr)}
+.taxa-pct{font-size:11px;color:var(--text2)}
+.btn-save{margin-top:14px;padding:9px 22px;background:var(--wr);color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.2px;display:inline-flex;align-items:center;gap:7px}
+.btn-save:hover{background:var(--wr-dark)}
+.config-arrow{color:var(--text2);transition:.2s;font-size:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;transition:transform .3s ease;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.ph-fallback{width:80px;height:170px;background:linear-gradient(145deg,#1c1c1e,#2c2c2e);border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;color:var(--text2);font-size:10px;text-align:center;padding:8px;border:1px solid var(--border2)}
+footer{background:var(--bg2);border-top:1px solid var(--border);text-align:center;padding:36px 20px;margin-top:8px}
+footer .ft-logo svg{height:28px;width:auto;margin-bottom:10px;filter:brightness(.7)}
+footer p{font-size:12px;color:var(--text2);line-height:2}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-state svg{opacity:.3;display:block;margin:0 auto 16px}
+.empty-state p{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--text2)}
+.empty-state span{font-size:13px}
+@media(max-width:768px){
+  .hero h1{font-size:30px;letter-spacing:-1px}
+  .grid{grid-template-columns:1fr 1fr}
+  .main{padding:22px 16px}
+}
+@media(max-width:640px){
+  .header-inner{padding:0 14px;height:56px}
+  .filters-wrap{top:56px}
+  .logo svg{height:26px}
+  .nav-link{padding:6px 10px;font-size:12px;gap:4px}
+  .btn-calc{padding:7px 12px;font-size:12px}
+  .hero{padding:28px 16px 22px}
+  .hero h1{font-size:22px;letter-spacing:-.3px}
+  .hero p{font-size:13px}
+  .hbadge{font-size:11px;padding:4px 10px}
+  .grid{grid-template-columns:1fr}
+  .main{padding:16px 12px}
+  .card-img{height:190px}
+  .card-img img{height:170px}
+  .card-body{padding:13px}
+  .card-title{font-size:16px}
+  .variant{padding:11px 12px;gap:8px}
+  .btn-icon{width:30px;height:30px;font-size:11px}
+  .vactions{gap:4px}
+  .vparcela{font-size:15px!important;white-space:normal}
+  .overlay{padding:0;align-items:flex-end}
+  .modal{border-radius:20px 20px 0 0!important;max-height:90vh;max-width:100%!important;width:100%}
+  .config-section{padding:0 12px}
+  .config-grid{grid-template-columns:1fr 1fr}
+  .search-wrap{padding:8px 14px}
+  .search-icon{left:26px}
+  .infobar{font-size:11px;gap:6px;padding:6px 12px}
+  .btn-rename{opacity:.65!important}
+  .toast{width:calc(100% - 32px);white-space:normal;text-align:center}
+  .serie-header{flex-wrap:wrap;gap:8px}
+  .serie-year{display:none}
+}
+@media(max-width:480px){
+  .nav-txt{display:none}
+  .nav-link{padding:7px 9px}
+  .btn-calc{padding:7px 10px}
+  .header-inner{padding:0 10px;gap:6px}
+  .logo svg{height:22px}
+  .hero h1{font-size:20px}
+  .hero-badges{gap:5px}
+  .hbadge{font-size:10px;padding:3px 8px;gap:4px}
+  .infobar{font-size:10px;gap:4px;padding:6px 10px}
+  .ibisep{display:none}
+  .config-grid{grid-template-columns:1fr}
+  .parc-pills{grid-template-columns:repeat(3,1fr)}
+  .card-img{height:170px}
+  .card-img img{height:150px}
+  .taxa-grid{grid-template-columns:repeat(3,1fr)}
+}
+.pin-desc{font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px}
+.pin-wrap{display:flex;justify-content:center;margin-bottom:10px;cursor:text;position:relative}
+.pin-wrap input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pin-dots{display:flex;gap:8px}
+.pin-dot{width:38px;height:46px;border:2px solid var(--border2);border-radius:10px;background:var(--bg2);transition:.15s;position:relative}
+.pin-dot.filled{border-color:var(--wr);background:rgba(251,79,37,.08)}
+.pin-dot.filled::after{content:'•';position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);color:var(--wr);font-size:26px;line-height:1}
+.pin-dot.active{border-color:var(--wr);box-shadow:0 0 0 3px rgba(251,79,37,.15)}
+.pin-hint{text-align:center;font-size:11px;color:var(--text2);letter-spacing:.6px;font-weight:700;text-transform:uppercase;margin-bottom:12px}
+.pin-error{text-align:center;color:#ff453a;font-size:12px;min-height:16px;margin-bottom:12px;font-weight:600}
+
+/* ── PILL PARCELAS ── */
+.parc-pills{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.parc-pill{padding:10px 4px;border:1.5px solid var(--border2);border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;background:var(--bg2);color:var(--text2);transition:.15s;font-family:inherit;letter-spacing:-.3px;line-height:1;text-align:center}
+.parc-pill:hover{border-color:var(--wr);color:var(--wr);background:rgba(251,79,37,.06)}
+.parc-pill.active{background:var(--wr);color:#fff;border-color:var(--wr);box-shadow:0 0 0 3px rgba(251,79,37,.18)}
+.parc-pill-more{font-size:18px;letter-spacing:0;color:var(--text2)}
+/* ── INPUT PREFIX ── */
+.finput-wrap{position:relative;margin-bottom:12px}
+.finput-wrap .finput{padding-left:40px;margin-bottom:0}
+.finput-pfx{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:700;color:var(--text2);pointer-events:none}
+/* ── FINPUT FOCUS GLOW ── */
+.finput:focus,.fselect:focus{border-color:var(--wr)!important;box-shadow:0 0 0 3px rgba(251,79,37,.1)!important}
+.finput::placeholder{color:var(--text2);opacity:.45}
+/* ── RESULT HERO ── */
+.rresult-hero{text-align:center;padding:14px 0 10px}
+.rresult-hero-lbl{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:8px;opacity:.8}
+.rresult-hero-val{font-size:44px;font-weight:900;color:var(--wr);letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums}
+.rresult-hero-info{font-size:11px;color:var(--text2);margin-top:7px}
+.rresult-hero-info b{color:var(--text);font-weight:700}
+.rresult-sep{height:1px;background:linear-gradient(90deg,transparent,rgba(251,79,37,.25),transparent);margin:10px 0}
+.rresult-pix{display:flex;justify-content:space-between;align-items:center;padding:5px 0 3px}
+.rresult-pix-lbl{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px}
+.rresult-pix-val{font-size:16px;font-weight:900;color:var(--pix)}
+/* ── ANIMATIONS ── */
+@keyframes valup{from{opacity:.15;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes boxfadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-box.on{animation:boxfadein .22s ease}
+.rval-anim{animation:valup .2s ease}
+/* ── NO SPINNERS ── */
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+/* ── CLEAR BTN ── */
+.btn-clear-calc{background:none;border:none;font-size:11px;font-weight:700;color:var(--text2);cursor:pointer;padding:4px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px;transition:.15s;font-family:inherit}
+.btn-clear-calc:hover{color:var(--wr);background:rgba(251,79,37,.08)}
+/* ── MODAL SCROLLBAR ── */
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-track{background:transparent}
+.modal::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+/* ── CHEVRON ARROW ── */
+.calc-sec-arrow{font-size:0!important;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text2);opacity:.65}
+.calc-sec-arrow svg{transition:transform .22s}
+.calc-sec-arrow.open svg{transform:rotate(90deg)}
+/* ── TOAST VARIANTS ── */
+.toast.ok{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.3);color:#22c55e}
+.toast.err{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.3);color:#f87171}
+/* ── CARD PRICE BOOST ── */
+.vparcela{font-size:19px!important}
+/* ── RESULT BOX GLOW ── */
+.result-box.on{box-shadow:0 0 0 1px rgba(251,79,37,.2),0 8px 32px rgba(251,79,37,.06)}
+/* ── VARIANT MICRO ── */
+.variant{border-radius:10px!important}
+.variant:hover{transform:translateX(2px)}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- CALCULATOR MODAL -->
+<div class="overlay" id="calcModal" onclick="if(event.target===this)closeCalc()">
+<div class="modal" style="max-width:460px;max-height:88vh;overflow-y:auto;scrollbar-width:thin">
+  <div class="modal-head">
+    <span class="modal-title"><svg width="15" height="15" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="1.5" width="10" height="11" rx="2"/><rect x="3.5" y="3.5" width="7" height="2" rx="0.5" fill="currentColor" stroke="none"/><rect x="3.5" y="7.5" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="6.25" y="7.5" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="9" y="7.5" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="3.5" y="10" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="6.25" y="10" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="9" y="10" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/></svg> Calculadora</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn-clear-calc" onclick="clearCalc()">Limpar</button>
+      <button class="modal-close" onclick="closeCalc()">✕</button>
+    </div>
+  </div>
+
+  <label class="flabel">Descrição do produto <span style="color:var(--text2);font-weight:400;text-transform:none;letter-spacing:0;font-size:10px">(opcional)</span></label>
+  <input class="finput" id="cDesc" type="text" placeholder="Ex: iPhone 15 Pro Max 256GB Natural Titanium" style="margin-bottom:14px">
+  <label class="flabel">Valor À Vista</label>
+  <div class="finput-wrap">
+    <span class="finput-pfx">R$</span>
+    <input class="finput" id="cV" type="number" placeholder="0" oninput="doCalc()">
+  </div>
+  <label class="flabel">Parcelas no cartão</label>
+  <div class="parc-pills" id="parcPills">
+    <button type="button" class="parc-pill" data-v="3" onclick="setParcela(3)">3×</button>
+    <button type="button" class="parc-pill" data-v="6" onclick="setParcela(6)">6×</button>
+    <button type="button" class="parc-pill" data-v="10" onclick="setParcela(10)">10×</button>
+    <button type="button" class="parc-pill" data-v="12" onclick="setParcela(12)">12×</button>
+    <button type="button" class="parc-pill" data-v="18" onclick="setParcela(18)">18×</button>
+    <button type="button" class="parc-pill parc-pill-more" id="parcMoreBtn" onclick="toggleParcMore()">···</button>
+  </div>
+  <select class="fselect" id="cP" style="display:none;margin-bottom:14px" onchange="setParcela(parseInt(this.value)||0)">
+    <option value="">Outro...</option>
+    <option>1</option>
+    <option>2</option>
+    <option>3</option>
+    <option>4</option>
+    <option>5</option>
+    <option>6</option>
+    <option>7</option>
+    <option>8</option>
+    <option>9</option>
+    <option>10</option>
+    <option>11</option>
+    <option>12</option>
+    <option>13</option>
+    <option>14</option>
+    <option>15</option>
+    <option>16</option>
+    <option>17</option>
+    <option>18</option>
+  </select>
+
+  <!-- Entrada opcional -->
+  <div class="calc-sec-hdr" onclick="toggleCalcSec('entSec','entArrow')">
+    <span><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3.5" width="12" height="7" rx="1.5"/><circle cx="7" cy="7" r="1.5"/><path d="M4 7h.01M10 7h.01"/></svg> Entrada <span class="opt-badge">opcional</span></span>
+    <span class="calc-sec-arrow" id="entArrow"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 1.5l3 2.5-3 2.5"/></svg></span>
+  </div>
+  <div class="calc-sec-body" id="entSec">
+    <label class="flabel" style="margin-top:10px">Valor de entrada (Pix / dinheiro)</label>
+    <input class="finput" id="cEntrada" type="number" placeholder="2000" oninput="doCalc()">
+  </div>
+
+
+  <!-- Upgrade opcional -->
+  <div class="calc-sec-hdr" onclick="toggleCalcSec('upgSec','upgArrow')">
+    <span><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1" width="8" height="12" rx="1.5"/><path d="M5.5 3.5h3"/><circle cx="7" cy="11" r=".8" fill="currentColor" stroke="none"/></svg> Upgrade iPhone <span class="opt-badge">opcional</span></span>
+    <span class="calc-sec-arrow" id="upgArrow"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 1.5l3 2.5-3 2.5"/></svg></span>
+  </div>
+  <div class="calc-sec-body" id="upgSec">
+    <label class="flabel" style="margin-top:10px">Modelo do iPhone de entrada</label>
+    <select class="fselect" id="cUpgMod" onchange="onUpgSelect()">
+    <option value="">Selecionar modelo...</option>
+    <optgroup label="iPhone 11">
+      <option value="iPhone 11 64GB" data-val="500">iPhone 11 64GB — R$ 500</option>
+      <option value="iPhone 11 128GB" data-val="700">iPhone 11 128GB — R$ 700</option>
+      <option value="iPhone 11 Pro 64GB" data-val="800">iPhone 11 Pro 64GB — R$ 800</option>
+      <option value="iPhone 11 Pro 256GB" data-val="900">iPhone 11 Pro 256GB — R$ 900</option>
+      <option value="iPhone 11 Pro Max 64GB" data-val="850">iPhone 11 Pro Max 64GB — R$ 850</option>
+      <option value="iPhone 11 Pro Max 256GB" data-val="1000">iPhone 11 Pro Max 256GB — R$ 1.000</option>
+    </optgroup>
+    <optgroup label="iPhone 12">
+      <option value="iPhone 12 64GB" data-val="1000">iPhone 12 64GB — R$ 1.000</option>
+      <option value="iPhone 12 128GB" data-val="1100">iPhone 12 128GB — R$ 1.100</option>
+      <option value="iPhone 12 Pro 128GB" data-val="1400">iPhone 12 Pro 128GB — R$ 1.400</option>
+      <option value="iPhone 12 Pro 256GB" data-val="1600">iPhone 12 Pro 256GB — R$ 1.600</option>
+      <option value="iPhone 12 Pro Max 128GB" data-val="1700">iPhone 12 Pro Max 128GB — R$ 1.700</option>
+      <option value="iPhone 12 Pro Max 256GB" data-val="2000">iPhone 12 Pro Max 256GB — R$ 2.000</option>
+    </optgroup>
+    <optgroup label="iPhone 13">
+      <option value="iPhone 13 128GB" data-val="1500">iPhone 13 128GB — R$ 1.500</option>
+      <option value="iPhone 13 256GB" data-val="1800">iPhone 13 256GB — R$ 1.800</option>
+      <option value="iPhone 13 Pro 128GB" data-val="2200">iPhone 13 Pro 128GB — R$ 2.200</option>
+      <option value="iPhone 13 Pro 256GB" data-val="2400">iPhone 13 Pro 256GB — R$ 2.400</option>
+      <option value="iPhone 13 Pro Max 128GB" data-val="2500">iPhone 13 Pro Max 128GB — R$ 2.500</option>
+      <option value="iPhone 13 Pro Max 256GB" data-val="2700">iPhone 13 Pro Max 256GB — R$ 2.700</option>
+    </optgroup>
+    <optgroup label="iPhone 14">
+      <option value="iPhone 14 128GB" data-val="1900">iPhone 14 128GB — R$ 1.900</option>
+      <option value="iPhone 14 256GB" data-val="2200">iPhone 14 256GB — R$ 2.200</option>
+      <option value="iPhone 14 Pro 128GB" data-val="2400">iPhone 14 Pro 128GB — R$ 2.400</option>
+      <option value="iPhone 14 Pro 256GB" data-val="2700">iPhone 14 Pro 256GB — R$ 2.700</option>
+      <option value="iPhone 14 Pro Max 128GB" data-val="2800">iPhone 14 Pro Max 128GB — R$ 2.800</option>
+      <option value="iPhone 14 Pro Max 256GB" data-val="3000">iPhone 14 Pro Max 256GB — R$ 3.000</option>
+    </optgroup>
+    <optgroup label="iPhone 15">
+      <option value="iPhone 15 128GB" data-val="2300">iPhone 15 128GB — R$ 2.300</option>
+      <option value="iPhone 15 256GB" data-val="2600">iPhone 15 256GB — R$ 2.600</option>
+      <option value="iPhone 15 Pro 128GB" data-val="2800">iPhone 15 Pro 128GB — R$ 2.800</option>
+      <option value="iPhone 15 Pro 256GB" data-val="3000">iPhone 15 Pro 256GB — R$ 3.000</option>
+      <option value="iPhone 15 Pro Max 256GB" data-val="3800">iPhone 15 Pro Max 256GB — R$ 3.800</option>
+      <option value="iPhone 15 Pro Max 512GB" data-val="4000">iPhone 15 Pro Max 512GB — R$ 4.000</option>
+    </optgroup>
+    <optgroup label="iPhone 16">
+      <option value="iPhone 16 128GB" data-val="3200">iPhone 16 128GB — R$ 3.200</option>
+      <option value="iPhone 16 256GB" data-val="3500">iPhone 16 256GB — R$ 3.500</option>
+      <option value="iPhone 16 Pro 128GB" data-val="3900">iPhone 16 Pro 128GB — R$ 3.900</option>
+      <option value="iPhone 16 Pro 256GB" data-val="4200">iPhone 16 Pro 256GB — R$ 4.200</option>
+      <option value="iPhone 16 Pro Max 256GB" data-val="5000">iPhone 16 Pro Max 256GB — R$ 5.000</option>
+      <option value="iPhone 16 Pro Max 512GB" data-val="5500">iPhone 16 Pro Max 512GB — R$ 5.500</option>
+    </optgroup>
+    </select>
+    <div id="upgDetails" style="display:none">
+      <div class="upg-fipe-box">
+        <span class="upg-fipe-lbl"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4.5" width="10" height="5" rx="1.2"/><path d="M12 6.5v1"/><path d="M3.5 7h3"/></svg> Valor FIPE (original, bat &gt; 87%)</span>
+        <span class="upg-fipe-val" id="upgFipeVal">—</span>
+      </div>
+      <label class="flabel">Deduções por defeitos</label>
+      <div class="deduct-list" id="deductList"></div>
+      <div class="upg-net-box" id="upgNetBox">
+        <span class="upg-net-lbl"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1" width="8" height="12" rx="1.5"/><path d="M5.5 3.5h3"/><path d="M7 9.5V7m-1.2 1.5L7 7l1.2 1.5"/></svg> Valor líquido do upgrade</span>
+        <span class="upg-net-val" id="upgNetVal">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div class="result-box" id="cResult">
+    <div class="rresult-hero">
+      <div class="rresult-hero-lbl"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="11" height="10" rx="1.5"/><path d="M1.5 6.5h11"/><path d="M4.5 1.5v2M9.5 1.5v2"/><path d="M4.5 9h1M7 9h1M9.5 9h1"/></svg> Por parcela</div>
+      <div class="rresult-hero-val rval-anim" id="rMensal">—</div>
+      <div class="rresult-hero-info" id="rMensalInfo">—</div>
+    </div>
+    <div class="rresult-sep"></div>
+    <div class="rresult-pix">
+      <span class="rresult-pix-lbl"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1L4 7.5h5.5L5.5 13"/></svg> À vista (Pix)</span>
+      <span class="rresult-pix-val" id="rPix">—</span>
+    </div>
+    <div id="rBreakWrap" style="display:none">
+      <div class="rresult-sep" style="margin:8px 0 4px"></div>
+      <div class="rrow"><span class="rlabel"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5L12.5 4.5v5L7 12.5l-5.5-3v-5z"/><path d="M7 12.5V7"/><path d="M1.5 4.5L7 7.5l5.5-3"/></svg> Produto</span><span class="rval" id="rBase">—</span></div>
+      <div id="rUpgWrap" style="display:none"><div class="rrow rrow-upg"><span class="rlabel"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1" width="8" height="12" rx="1.5"/><path d="M5.5 3.5h3"/><circle cx="7" cy="11" r=".8" fill="currentColor" stroke="none"/></svg><span id="rUpgLabel">Upgrade iPhone</span></span><span class="rval rval-minus" id="rUpg">—</span></div></div>
+      <div id="rEntWrap" style="display:none"><div class="rrow rrow-ent"><span class="rlabel"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3.5" width="12" height="7" rx="1.5"/><circle cx="7" cy="7" r="1.5"/><path d="M4 7h.01M10 7h.01"/></svg> Entrada</span><span class="rval rval-minus" id="rEnt">—</span></div></div>
+      <div class="rrow rrow-saldo"><span class="rlabel"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h10a1 1 0 0 1 1 1V11a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M10.5 4.5V4a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v.5"/><circle cx="10.5" cy="8" r=".8" fill="currentColor" stroke="none"/></svg> Saldo</span><span class="rval rval-saldo" id="rSaldo">—</span></div>
+    </div>
+    <button class="btn-copy-result" id="btnCopyCalc" onclick="copyCalcResult()"><svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><path d="M4 4V3a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.5"/></svg> Copiar resumo</button>
+  </div>
+</div>
+</div>
+
+<!-- PIX MODAL -->
+<div class="overlay" id="pixModal" onclick="if(event.target===this)closePix()">
+<div class="modal pix-modal">
+  <div class="pix-modal-head">
+    <span class="pix-modal-title">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M23.2 8.8L19.2 5L16 8.2 12.8 5 8.8 8.8 12 12l-3.2 3.2 4 4L16 16l3.2 3.2 4-4L20 12l3.2-3.2z" fill="#32bcad"/></svg>
+      Pagamento Pix
+    </span>
+    <button class="modal-close" onclick="closePix()">✕</button>
+  </div>
+  <div class="pix-product-info">
+    <div class="pix-product-name" id="pixProdNome">—</div>
+    <div class="pix-product-price" id="pixProdPreco">—</div>
+  </div>
+  <div class="pix-qr-wrap"><img id="pixQR" src="" alt="QR Code Pix"></div>
+  <div class="pix-key-row">
+    <div style="flex:1"><div class="pix-key-label">Chave Pix</div><div class="pix-key-val" id="pixKeyDisp">—</div></div>
+    <button class="btn-copy-pix" onclick="cpPix('key')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><path d="M4 4V3a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.5"/></svg> Copiar</button>
+  </div>
+  <div class="pix-key-row">
+    <div style="flex:1"><div class="pix-key-label">Valor</div><div class="pix-key-val" id="pixValorDisp">—</div></div>
+    <button class="btn-copy-pix" onclick="cpPix('valor')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><path d="M4 4V3a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.5"/></svg> Copiar</button>
+  </div>
+  <p class="pix-instructions">Após realizar o pagamento, envie o comprovante:</p>
+  <a id="waSendBtn" href="#" class="btn-wa-receipt" target="_blank">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    Enviar Comprovante no WhatsApp
+  </a>
+</div>
+</div>
+
+
+<!-- ORDER MODAL -->
+<div class="overlay" id="orderModal" onclick="if(event.target===this)closeOrder()">
+<div class="modal" style="max-width:440px">
+  <div class="modal-head">
+    <span class="modal-title"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="1" width="11" height="14" rx="1.5"/><line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="11" y2="8"/><line x1="5" y1="11" x2="8.5" y2="11"/></svg> Dados do Cliente</span>
+    <button class="modal-close" onclick="closeOrder()">✕</button>
+  </div>
+  <div class="pix-product-info" style="margin-bottom:18px">
+    <div class="pix-product-name" id="orderProdNome">—</div>
+    <div class="pix-product-price" id="orderProdPreco">—</div>
+  </div>
+  <label class="flabel">Nome completo *</label>
+  <input class="finput" id="orderNome" placeholder="Ex: João da Silva" autocomplete="name" onkeydown="if(event.key==='Enter')document.getElementById('orderWa').focus()">
+  <label class="flabel">WhatsApp *</label>
+  <input class="finput" id="orderWa" placeholder="(98) 99999-0000" inputmode="tel" autocomplete="tel" onkeydown="if(event.key==='Enter')document.getElementById('orderEmail').focus()">
+  <label class="flabel">E-mail</label>
+  <input class="finput" id="orderEmail" placeholder="opcional" type="email" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('orderObs').focus()">
+  <label class="flabel">Observações</label>
+  <input class="finput" id="orderObs" placeholder="cor, capacidade, condição..." style="margin-bottom:6px" onkeydown="if(event.key==='Enter')submitOrder()">
+  <button class="btn-save" style="width:100%;justify-content:center;margin-top:8px;padding:12px;" onclick="submitOrder()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> Gerar Ordem & Ver Pix</button>
+</div>
+</div>
+
+<!-- PWD MODAL -->
+<div class="overlay" id="pwdModal" onclick="if(event.target===this)closePwd()">
+<div class="modal" style="max-width:340px">
+  <div class="modal-head">
+    <span class="modal-title"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="9" height="7" rx="1.5"/><path d="M5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> Acesso Restrito</span>
+    <button class="modal-close" onclick="closePwd()">✕</button>
+  </div>
+  <p class="pin-desc">Digite a senha para editar configurações</p>
+  <div class="pin-wrap" onclick="document.getElementById('pinHidden').focus()">
+    <div class="pin-dots" id="pinDots"></div>
+    <input type="password" id="pinHidden" maxlength="8" autocomplete="off" inputmode="numeric" oninput="updatePinDots()" onkeydown="if(event.key==='Enter')submitPwd()">
+  </div>
+  <p class="pin-hint">8 caracteres</p>
+  <p class="pin-error" id="pinError"></p>
+  <button class="btn-save" onclick="submitPwd()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><polyline points="2 7 5.5 10.5 12 3.5"/></svg> Confirmar</button>
+</div>
+</div>
+
+<input type="file" id="galImgInput" accept="image/*" multiple style="display:none" onchange="handleGalImgs(this)">
+<!-- EDIT MODAL -->
+<div class="overlay" id="editModal" onclick="if(event.target===this)closeEdit()">
+<div class="modal" style="max-width:420px">
+  <div class="modal-head">
+    <span class="modal-title"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 9L8.5 2a1.4 1.4 0 0 1 2 2L3.5 11l-2.5.5Z"/></svg> Editar Produto</span>
+    <button class="modal-close" onclick="closeEdit()">✕</button>
+  </div>
+  <label class="flabel">Nome</label>
+  <input class="finput" id="editNome" type="text" placeholder="Nome do produto" style="margin-bottom:10px">
+  <label class="flabel">Descrição</label>
+  <input class="finput" id="editDesc" type="text" placeholder="Especificações, compatibilidade..." style="margin-bottom:14px">
+  <label class="flabel">Foto do Produto</label>
+  <div id="editImgPreview" onclick="document.getElementById('editImgFile').click()" style="width:100%;height:120px;background:var(--bg2);border-radius:10px;border:1.5px dashed var(--border2);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:6px;cursor:pointer;transition:.2s" onmouseover="this.style.borderColor='var(--wr)'" onmouseout="this.style.borderColor='var(--border2)'">
+    <img id="editImgThumb" src="" style="max-height:100%;max-width:100%;object-fit:contain;display:none">
+    <div id="editImgPh" style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text2);pointer-events:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span style="font-size:11px;font-weight:600">Clique para selecionar imagem</span></div>
+  </div>
+  <input type="file" id="editImgFile" accept="image/*" style="display:none" onchange="previewEditImg(this)">
+  <button id="editImgClear" type="button" onclick="clearEditImg()" style="display:none;font-size:11px;color:var(--text2);background:none;border:none;cursor:pointer;padding:2px 0;margin-bottom:14px;text-decoration:underline">✕ Remover foto personalizada</button>
+  <div style="margin-bottom:14px" id="editImgClearSpacer"></div>
+  <p class="flabel" style="margin-bottom:8px">Preços à vista</p>
+  <div id="editVars" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px"></div>
+  <button class="btn-save" onclick="saveEdit()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 1.5H10L12.5 4V11.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1Z"/><rect x="4" y="1.5" width="4" height="3.5" rx="0.5"/><rect x="3" y="7" width="8" height="4.5" rx="0.5"/></svg> Salvar</button>
+</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 113.37"><defs><style>.wbp{fill:#fb4f25}</style></defs><g><g><path class="wbp" d="M74.38,110.65h0c-9.95,5.6-22.7,2.28-28.45-7.42L2.79,30.43C-2.96,20.72,.46,8.33,10.41,2.72h0C20.36-2.88,33.11,.46,38.86,10.15l43.14,72.8c5.75,9.71,2.33,22.1-7.62,27.7Z"/><path class="wbp" d="M137.82,110.45h0c-9.95,5.6-22.7,2.28-28.45-7.42L66.35,30.43c-5.75-9.71-2.33-22.1,7.62-27.7h0c9.95-5.6,22.7-2.28,28.45,7.42l43.03,72.58c5.75,9.71,2.33,22.1-7.62,27.7v.02Z"/><path class="wbp" d="M135.62,20.49c.18-11.64,10.15-20.96,22.27-20.46,10.96,.45,20,9.29,20.43,19.96,.48,11.87-9.27,21.63-21.34,21.63h-19.01c-1.31,0-2.36-1.03-2.36-2.3V20.47h.02v.02Z"/></g></g><g><path class="wbp" d="M244.65,33.84h5.42l-9.67,32.32h-5.9l-7.92-24.23-7.87,24.23h-6.18l-9.77-32.32h6.05l7.29,24.57,7.84-24.57h5.69l7.82,24.57,7.21-24.57Z"/><path class="wbp" d="M255.07,52.59c.58,2.89,1.93,5.14,4.08,6.72,2.15,1.6,4.79,2.38,7.93,2.38,4.38,0,7.57-1.57,9.55-4.72l4.91,2.72c-3.22,4.87-8.1,7.3-14.6,7.3-5.27,0-9.55-1.6-12.84-4.82-3.29-3.22-4.94-7.27-4.94-12.19s1.62-8.92,4.84-12.16c3.22-3.24,7.41-4.85,12.55-4.85,4.86,0,8.84,1.67,11.92,5s4.61,7.35,4.61,12.06c0,.82-.07,1.67-.2,2.52h-27.8l-.02,.03Zm11.49-14.29c-3.09,0-5.67,.85-7.7,2.55-2.03,1.7-3.29,3.97-3.79,6.82h22.17c-.48-3.07-1.72-5.39-3.72-6.99-1.98-1.6-4.31-2.38-6.98-2.38h.02Z"/><path class="wbp" d="M300.31,33.84v-6.47l5.77-1.5v7.97h8.83v5.44h-8.83v17.51c0,1.6,.31,2.72,.96,3.39,.64,.67,1.62,1.02,2.96,1.03,1.32,.02,2.96,0,4.91-.1v5.04c-5.04,.65-8.74,.25-11.09-1.2-2.35-1.45-3.52-4.17-3.52-8.17v-22.95l.02,.02Z"/><path class="wbp" d="M336.94,33.01c3.9,0,7.01,1.2,9.36,3.59s3.52,5.64,3.52,9.72v19.85h-5.77v-19.53c0-2.64-.73-4.67-2.2-6.1-1.45-1.45-3.47-2.17-6.03-2.17-2.88,0-5.21,.87-6.98,2.62s-2.66,4.44-2.66,8.06v17.13h-5.77V22.37l5.77-1.45v17.58c2.35-3.67,5.93-5.49,10.76-5.49Z"/><path class="wbp" d="M360.94,39.28c1.9-4,5.36-6,10.35-6v5.89c-2.83-.13-5.27,.6-7.31,2.2s-3.06,4.15-3.06,7.69v17.13h-5.77V33.84h5.77v5.44h.02Z"/><path class="wbp" d="M377.67,52.59c.58,2.89,1.93,5.14,4.08,6.72,2.15,1.6,4.79,2.38,7.93,2.38,4.38,0,7.57-1.57,9.55-4.72l4.91,2.72c-3.22,4.87-8.1,7.3-14.6,7.3-5.27,0-9.55-1.6-12.84-4.82s-4.94-7.27-4.94-12.19,1.62-8.92,4.84-12.16c3.22-3.24,7.41-4.85,12.55-4.85,4.86,0,8.84,1.67,11.92,5s4.61,7.35,4.61,12.06c0,.82-.07,1.67-.2,2.52h-27.8l-.02,.03Zm11.49-14.29c-3.09,0-5.67,.85-7.7,2.55-2.03,1.7-3.29,3.97-3.79,6.82h22.17c-.48-3.07-1.72-5.39-3.72-6.99-1.98-1.6-4.31-2.38-6.98-2.38h.02Z"/><path class="wbp" d="M414.35,52.59c.58,2.89,1.93,5.14,4.08,6.72,2.15,1.6,4.79,2.38,7.93,2.38,4.38,0,7.57-1.57,9.55-4.72l4.91,2.72c-3.22,4.87-8.1,7.3-14.6,7.3-5.27,0-9.55-1.6-12.84-4.82-3.29-3.22-4.94-7.27-4.94-12.19s1.62-8.92,4.84-12.16c3.22-3.24,7.41-4.85,12.55-4.85,4.86,0,8.84,1.67,11.92,5s4.61,7.35,4.61,12.06c0,.82-.07,1.67-.2,2.52h-27.8l-.02,.03Zm11.49-14.29c-3.09,0-5.67,.85-7.7,2.55s-3.29,3.97-3.79,6.82h22.17c-.48-3.07-1.72-5.39-3.72-6.99-1.98-1.6-4.31-2.38-6.98-2.38h.02Z"/></g></svg>
+    </a>
+    <nav class="header-nav">
+      <a href="iphones-novos.html" class="nav-link"><svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><path d="M6.5 1L7.9 4.7H11.8L8.7 7.1L9.9 10.8L6.5 8.6L3.1 10.8L4.3 7.1L1.2 4.7H5.1Z"/></svg><span class="nav-txt"> Novos</span></a>
+      <a href="iphones-seminovos.html" class="nav-link"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6A4.5 4.5 0 1 1 8 2.2"/><path d="M8 1V3.5H10.5"/></svg><span class="nav-txt"> Seminovos</span></a>
+      <a href="pecas.html" class="nav-link active"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11L8 5M9.5 1.5c-2 1.5-2 3.5-.5 5L4.5 11c-1.5-1-3.5-1-5 .5 1 2 3 2 4.5.5L8.5 7.5c1.5 1 3.5 1 5-.5C12 5 11 3 9.5 1.5z"/></svg><span class="nav-txt"> Peças</span></a>
+      <button class="btn-calc" onclick="openCalc()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="1.5" width="10" height="11" rx="2"/><rect x="3.5" y="3.5" width="7" height="2" rx="0.5" fill="currentColor" stroke="none"/><rect x="3.5" y="7.5" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="6.25" y="7.5" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="9" y="7.5" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="3.5" y="10" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="6.25" y="10" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/><rect x="9" y="10" width="1.5" height="1.5" rx="0.3" fill="currentColor" stroke="none"/></svg><span class="nav-txt"> Calculadora</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="infobar">
+  <span class="ibi"><svg width="11" height="14" viewBox="0 0 11 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="1" width="9" height="12" rx="2"/><line x1="3.5" y1="11.5" x2="7.5" y2="11.5"/></svg> Telas Originais e Premium</span>
+  <span class="ibisep">•</span>
+  <span class="ibi"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x=".75" y=".75" width="10.5" height="6.5" rx="1.5"/><line x1="13" y1="3" x2="13" y2="5"/></svg> Baterias Certificadas</span>
+  <span class="ibisep">•</span>
+  <span class="ibi"><svg width="9" height="11" viewBox="0 0 9 11" fill="currentColor"><path d="M5.5 0.5L1 5.5H4.5L3.5 10.5L8 5.5H4.5Z"/></svg> Pix sem taxas</span>
+  <span class="ibisep">•</span>
+  <span class="ibi"><svg width="13" height="10" viewBox="0 0 13 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="1" width="11" height="8" rx="1.5"/><line x1="1" y1="3.5" x2="12" y2="3.5" stroke-width="2"/></svg> Parcelado inclui taxa da maquininha</span>
+</div>
+
+<div class="hero">
+  <h1>Peças <span>iPhone</span></h1>
+  <p>Telas e baterias originais e premium para todos os modelos</p>
+  <div class="hero-badges">
+    <span class="hbadge"><svg width="11" height="14" viewBox="0 0 11 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="1" width="9" height="12" rx="2"/><line x1="3.5" y1="11.5" x2="7.5" y2="11.5"/></svg> Telas</span>
+    <span class="hbadge"><svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x=".75" y=".75" width="10.5" height="6.5" rx="1.5"/><line x1="13" y1="3" x2="13" y2="5"/></svg> Baterias</span>
+    <span class="hbadge"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="5.5"/><polyline points="4 6.5 6 8.5 9.5 5"/></svg> Original</span>
+    <span class="hbadge"><svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><path d="M6.5 1L7.9 4.7H11.8L8.7 7.1L9.9 10.8L6.5 8.6L3.1 10.8L4.3 7.1L1.2 4.7H5.1Z"/></svg> Premium</span>
+    <span class="hbadge" id="gcSyncBadge" style="display:none;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#22c55e"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2A5 5 0 1 1 6 1"/><polyline points="10.5 1 10.5 3.5 8 3.5"/></svg> —</span>
+  </div>
+</div>
+
+<div class="filters-wrap">
+  <div class="search-wrap">
+    <svg class="search-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
+    <input type="text" class="search-input" id="searchInput" placeholder="Buscar peça ou modelo... ex: tela 16 pro, bateria 15" oninput="doSearch(this.value)" autocomplete="off">
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<!-- CONFIG PIX + WA -->
+<div class="config-section">
+  <div class="config-box">
+    <div class="config-head" onclick="toggleCfg('pix')">
+      <span class="config-head-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 7L13 15l-4-4-6 6" stroke="#32bcad" stroke-width="2" stroke-linecap="round"/></svg> Configurar Pix &amp; WhatsApp</span>
+      <span class="config-arrow" id="pixArrow">▼</span>
+    </div>
+    <div class="config-body" id="pixBody">
+      <p class="config-desc">Configure sua chave Pix e número do WhatsApp para receber comprovantes. Salvo no navegador.</p>
+      <div class="config-grid">
+        <div class="config-field"><label class="config-label">Chave Pix</label><input class="config-input" id="cfgPixKey" placeholder="email, CPF, telefone..."></div>
+        <div class="config-field"><label class="config-label">Nome da Loja (max 25)</label><input class="config-input" id="cfgNome" placeholder="WeFix Store" maxlength="25"></div>
+        <div class="config-field"><label class="config-label">Cidade</label><input class="config-input" id="cfgCidade" placeholder="SAO PAULO" maxlength="15"></div>
+        <div class="config-field"><label class="config-label">WhatsApp (sem +55)</label><input class="config-input" id="cfgWA" placeholder="11999999999"></div>
+      </div>
+      <button class="btn-save" onclick="saveCfg()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 1.5H10L12.5 4V11.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1Z"/><rect x="4" y="1.5" width="4" height="3.5" rx="0.5"/><rect x="3" y="7" width="8" height="4.5" rx="0.5"/></svg> Salvar Configurações</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG TAXAS -->
+<div class="config-section">
+  <div class="config-box">
+    <div class="config-head" onclick="toggleCfg('taxa')">
+      <span class="config-head-label"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="2.2"/><path d="M7 1v1.5M7 11.5V13M13 7h-1.5M2.5 7H1M11.1 2.9l-1.1 1.1M4 10l-1.1 1.1M11.1 11.1l-1.1-1.1M4 4l-1.1-1.1"/></svg> Taxas de Parcelamento</span>
+      <span class="config-arrow" id="taxaArrow">▼</span>
+    </div>
+    <div class="config-body" id="taxaBody">
+      <p class="config-desc">Taxas cobradas pela sua maquininha. Os preços parcelados são recalculados automaticamente.</p>
+      <div class="taxa-grid" id="taxaGrid"></div>
+      <button class="btn-save" onclick="saveTaxas()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 1.5H10L12.5 4V11.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1Z"/><rect x="4" y="1.5" width="4" height="3.5" rx="0.5"/><rect x="3" y="7" width="8" height="4.5" rx="0.5"/></svg> Salvar e Recalcular</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-logo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 113.37"><defs><style>.wfp{fill:#fb4f25}</style></defs><g><g><path class="wfp" d="M74.38,110.65h0c-9.95,5.6-22.7,2.28-28.45-7.42L2.79,30.43C-2.96,20.72,.46,8.33,10.41,2.72h0C20.36-2.88,33.11,.46,38.86,10.15l43.14,72.8c5.75,9.71,2.33,22.1-7.62,27.7Z"/><path class="wfp" d="M137.82,110.45h0c-9.95,5.6-22.7,2.28-28.45-7.42L66.35,30.43c-5.75-9.71-2.33-22.1,7.62-27.7h0c9.95-5.6,22.7-2.28,28.45,7.42l43.03,72.58c5.75,9.71,2.33,22.1-7.62,27.7v.02Z"/><path class="wfp" d="M135.62,20.49c.18-11.64,10.15-20.96,22.27-20.46,10.96,.45,20,9.29,20.43,19.96,.48,11.87-9.27,21.63-21.34,21.63h-19.01c-1.31,0-2.36-1.03-2.36-2.3V20.47h.02v.02Z"/></g></g><g><path class="wfp" d="M244.65,33.84h5.42l-9.67,32.32h-5.9l-7.92-24.23-7.87,24.23h-6.18l-9.77-32.32h6.05l7.29,24.57,7.84-24.57h5.69l7.82,24.57,7.21-24.57Z"/><path class="wfp" d="M255.07,52.59c.58,2.89,1.93,5.14,4.08,6.72,2.15,1.6,4.79,2.38,7.93,2.38,4.38,0,7.57-1.57,9.55-4.72l4.91,2.72c-3.22,4.87-8.1,7.3-14.6,7.3-5.27,0-9.55-1.6-12.84-4.82-3.29-3.22-4.94-7.27-4.94-12.19s1.62-8.92,4.84-12.16c3.22-3.24,7.41-4.85,12.55-4.85,4.86,0,8.84,1.67,11.92,5s4.61,7.35,4.61,12.06c0,.82-.07,1.67-.2,2.52h-27.8l-.02,.03Zm11.49-14.29c-3.09,0-5.67,.85-7.7,2.55-2.03,1.7-3.29,3.97-3.79,6.82h22.17c-.48-3.07-1.72-5.39-3.72-6.99-1.98-1.6-4.31-2.38-6.98-2.38h.02Z"/><path class="wfp" d="M300.31,33.84v-6.47l5.77-1.5v7.97h8.83v5.44h-8.83v17.51c0,1.6,.31,2.72,.96,3.39,.64,.67,1.62,1.02,2.96,1.03,1.32,.02,2.96,0,4.91-.1v5.04c-5.04,.65-8.74,.25-11.09-1.2-2.35-1.45-3.52-4.17-3.52-8.17v-22.95l.02,.02Z"/><path class="wfp" d="M336.94,33.01c3.9,0,7.01,1.2,9.36,3.59s3.52,5.64,3.52,9.72v19.85h-5.77v-19.53c0-2.64-.73-4.67-2.2-6.1-1.45-1.45-3.47-2.17-6.03-2.17-2.88,0-5.21,.87-6.98,2.62s-2.66,4.44-2.66,8.06v17.13h-5.77V22.37l5.77-1.45v17.58c2.35-3.67,5.93-5.49,10.76-5.49Z"/><path class="wfp" d="M360.94,39.28c1.9-4,5.36-6,10.35-6v5.89c-2.83-.13-5.27,.6-7.31,2.2s-3.06,4.15-3.06,7.69v17.13h-5.77V33.84h5.77v5.44h.02Z"/><path class="wfp" d="M377.67,52.59c.58,2.89,1.93,5.14,4.08,6.72,2.15,1.6,4.79,2.38,7.93,2.38,4.38,0,7.57-1.57,9.55-4.72l4.91,2.72c-3.22,4.87-8.1,7.3-14.6,7.3-5.27,0-9.55-1.6-12.84-4.82s-4.94-7.27-4.94-12.19,1.62-8.92,4.84-12.16c3.22-3.24,7.41-4.85,12.55-4.85,4.86,0,8.84,1.67,11.92,5s4.61,7.35,4.61,12.06c0,.82-.07,1.67-.2,2.52h-27.8l-.02,.03Zm11.49-14.29c-3.09,0-5.67,.85-7.7,2.55-2.03,1.7-3.29,3.97-3.79,6.82h22.17c-.48-3.07-1.72-5.39-3.72-6.99-1.98-1.6-4.31-2.38-6.98-2.38h.02Z"/><path class="wfp" d="M414.35,52.59c.58,2.89,1.93,5.14,4.08,6.72,2.15,1.6,4.79,2.38,7.93,2.38,4.38,0,7.57-1.57,9.55-4.72l4.91,2.72c-3.22,4.87-8.1,7.3-14.6,7.3-5.27,0-9.55-1.6-12.84-4.82-3.29-3.22-4.94-7.27-4.94-12.19s1.62-8.92,4.84-12.16c3.22-3.24,7.41-4.85,12.55-4.85,4.86,0,8.84,1.67,11.92,5s4.61,7.35,4.61,12.06c0,.82-.07,1.67-.2,2.52h-27.8l-.02,.03Zm11.49-14.29c-3.09,0-5.67,.85-7.7,2.55s-3.29,3.97-3.79,6.82h22.17c-.48-3.07-1.72-5.39-3.72-6.99-1.98-1.6-4.31-2.38-6.98-2.38h.02Z"/></g></svg>
+  </div>
+  <p>Peças iPhone • Telas Originais e Premium • Baterias Certificadas</p>
+  <p>Pix sem acréscimo • Parcelado no cartão com taxas inclusas</p>
+</footer>
+
+<script>
+const FIPE={'iPhone 11 64GB':500,'iPhone 11 128GB':700,'iPhone 11 Pro 64GB':800,'iPhone 11 Pro 256GB':900,'iPhone 11 Pro Max 64GB':850,'iPhone 11 Pro Max 256GB':1000,'iPhone 12 64GB':1000,'iPhone 12 128GB':1100,'iPhone 12 Pro 128GB':1400,'iPhone 12 Pro 256GB':1600,'iPhone 12 Pro Max 128GB':1700,'iPhone 12 Pro Max 256GB':2000,'iPhone 13 128GB':1500,'iPhone 13 256GB':1800,'iPhone 13 Pro 128GB':2200,'iPhone 13 Pro 256GB':2400,'iPhone 13 Pro Max 128GB':2500,'iPhone 13 Pro Max 256GB':2700,'iPhone 14 128GB':1900,'iPhone 14 256GB':2200,'iPhone 14 Pro 128GB':2400,'iPhone 14 Pro 256GB':2700,'iPhone 14 Pro Max 128GB':2800,'iPhone 14 Pro Max 256GB':3000,'iPhone 15 128GB':2300,'iPhone 15 256GB':2600,'iPhone 15 Pro 128GB':2800,'iPhone 15 Pro 256GB':3000,'iPhone 15 Pro Max 256GB':3800,'iPhone 15 Pro Max 512GB':4000,'iPhone 16 128GB':3200,'iPhone 16 256GB':3500,'iPhone 16 Pro 128GB':3900,'iPhone 16 Pro 256GB':4200,'iPhone 16 Pro Max 256GB':5000,'iPhone 16 Pro Max 512GB':5500};
+const DEDUCT_ITEMS=[
+  {id:'bat',   label:'Bateria fraca (< 87%)',         val:300},
+  {id:'tela_t',label:'Tela trincada',                 val:350},
+  {id:'tela_q',label:'Tela quebrada / queimada',      val:500},
+  {id:'carcac',label:'Carcaça avariada / amassada',   val:150},
+  {id:'camera',label:'Câmera com defeito',             val:300},
+  {id:'faceid',label:'Face ID defeituoso',             val:200},
+  {id:'sem_cx',label:'Sem caixa original',             val:100},
+  {id:'outros',label:'Outros defeitos',                val:0},
+];
+const DEDUCT_SVG={
+  bat:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4.5" width="10" height="5" rx="1.2"/><path d=\"M12 6.5v1\"/><path d=\"M3.5 7h3\"/></svg>',
+  tela_t:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="1" width="9" height="12" rx="1.5"/><path d=\"M6.5 4 5 7h2.5L6 10\"/></svg>',
+  tela_q:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="1" width="9" height="12" rx="1.5"/><path d=\"M5 4l4 6M9 4l-4 6\"/></svg>',
+  carcac:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d=\"M11.5 2c-1.5 0-2.5 1.3-2 2.5L4.5 10a1 1 0 1 0 1.5 1.5L11 6c1.3.4 2.5-.6 2.5-2l-1.5.5L10.5 3l1-1z\"/></svg>',
+  camera:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d=\"M1.5 5H3l1-2h6l1 2h1.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-6a.5.5 0 0 1 .5-.5z\"/><circle cx=\"7\" cy=\"8\" r=\"1.8\"/></svg>',
+  faceid:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d=\"M1.5 5V3A1.5 1.5 0 0 1 3 1.5h2M12.5 5V3A1.5 1.5 0 0 0 11 1.5H9M1.5 9v2A1.5 1.5 0 0 0 3 12.5h2M12.5 9v2A1.5 1.5 0 0 1 11 12.5H9\"/><path d=\"M5 6v.5M9 6v.5\"/><path d=\"M4.5 9a2.5 2.5 0 0 0 5 0\"/></svg>',
+  sem_cx:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d=\"M12 4.5H2l.5 7h9L12 4.5z\"/><path d=\"M4.5 4.5V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5\"/><path d=\"M1.5 4.5h11\"/></svg>',
+  outros:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d=\"M7 2L12.5 12H1.5L7 2z\"/><path d=\"M7 6v2.5\"/><circle cx=\"7\" cy=\"10.5\" r=\".6\" fill=\"currentColor\" stroke=\"none\"/></svg>',
+};
+const _TAXAS_DEF={1:5.51,2:6.96,3:8.01,4:9.07,5:10.13,6:11.19,7:12.67,8:13.72,9:14.77,10:15.83,11:16.87,12:17.93,13:18.99,14:20.04,15:21.09,16:22.14,17:23.20,18:24.25};
+let TAXAS=Object.assign({},_TAXAS_DEF,ls('taxas')||{});
+let CFG=ls('cfg')||{pixKey:'',nome:'WeFix Store',cidade:'SAO PAULO',wa:''};
+const DP=10;
+
+const cdn=s=>`https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/${s}?wid=940&hei=1112&fmt=png-alpha`;
+const gdrive=id=>`https://lh3.googleusercontent.com/d/${id}`;
+
+const SERIES=[
+  {id:'telas',label:'Telas',tipo:'tela',produtos:[
+    {id:'tela-17pm',modelo:'Tela iPhone 17 Pro Max',compat:'OLED — 6.9"',img:gdrive('1rbLykJVuVxNy-n98mgUnoIsIl2U2r3BL'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/C1ReLD2dBcTScpTT.jpg'],vars:[{s:'Original',p:4225.86},{s:'Premium',p:2143.78}]},
+    {id:'tela-17p',modelo:'Tela iPhone 17 Pro',compat:'OLED — 6.3"',img:gdrive('1CfpWyBP4L-4dRIh8Pb2Dh1sqssy5otnu'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/INEVsX1tmbQ4RSrB.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:2143.78}]},
+    {id:'tela-17air',modelo:'Tela iPhone 17 Air',compat:'OLED — 6.6"',img:gdrive('1GBNstaqUcfi4rel2pJ3e8tjgiI8c4Oo3'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/I3LOK3ASqpZALj1O.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:2143.78}]},
+    {id:'tela-17',modelo:'Tela iPhone 17',compat:'OLED — 6.1"',img:gdrive('1oAG20tkXy-yofksQd__gwWsgDZgUDIdF'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/I3LOK3ASqpZALj1O.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:2143.78}]},
+    {id:'tela-17e',modelo:'Tela iPhone 17e',compat:'OLED — 6.1"',img:gdrive('1mps3NXvIMJrMTCsxyrB0CNLtx3q2qR3Z'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/I3LOK3ASqpZALj1O.jpg'],vars:[{s:'Original',p:600},{s:'Premium',p:300}]},
+    {id:'tela-16pm',modelo:'Tela iPhone 16 Pro Max',compat:'OLED — 6.9"',img:gdrive('186xB4oRhwOtcU1adBiun_3fH-2enH1g3'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/C1ReLD2dBcTScpTT.jpg'],vars:[{s:'Original',p:4225.86},{s:'Premium',p:2148.37}]},
+    {id:'tela-16p',modelo:'Tela iPhone 16 Pro',compat:'OLED — 6.3"',img:gdrive('1NopYt1KGUWVFsszg5kJzulsy8ZM8C1YT'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/INEVsX1tmbQ4RSrB.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:2148.37}]},
+    {id:'tela-16pl',modelo:'Tela iPhone 16 Plus',compat:'OLED — 6.7"',img:gdrive('1J4CnJQjP-W27TykwEAhbQlxMsfIFVZ7e'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/p62qQEEZNtqfAPT2_f854f63c-b272-468f-9736-2b7d003363e9.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:2090}]},
+    {id:'tela-16',modelo:'Tela iPhone 16',compat:'OLED — 6.1"',img:gdrive('1MdN534ErEEv9WxTn_EeS3cQL91xZ10IJ'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/I3LOK3ASqpZALj1O.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:2090.03}]},
+    {id:'tela-15pm',modelo:'Tela iPhone 15 Pro Max',compat:'OLED — 6.7"',img:cdn('iphone-15-pro-max-naturaltitanium-select'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/46pN5WyP2RxXbpp2_97de9e5e-0d94-45fc-8214-c9587c8f9d65.jpg'],vars:[{s:'Original',p:4225.86},{s:'Premium',p:2143.78}]},
+    {id:'tela-15p',modelo:'Tela iPhone 15 Pro',compat:'OLED — 6.1"',img:cdn('iphone-15-pro-naturaltitanium-select'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/HtHViaVNk2o2nvdQ_b88dd840-04da-432c-abd0-bbc89f6fcc6a.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:1733.94}]},
+    {id:'tela-15pl',modelo:'Tela iPhone 15 Plus',compat:'OLED — 6.7"',img:cdn('iphone-15-plus-blue-select-202309'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/HtHViaVNk2o2nvdQ_b88dd840-04da-432c-abd0-bbc89f6fcc6a.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:2200}]},
+    {id:'tela-15',modelo:'Tela iPhone 15',compat:'OLED — 6.1"',img:cdn('iphone-15-blue-select-202309'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/HtHViaVNk2o2nvdQ_b88dd840-04da-432c-abd0-bbc89f6fcc6a.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:1733.94}]},
+    {id:'tela-14pm',modelo:'Tela iPhone 14 Pro Max',compat:'OLED — 6.7"',img:gdrive('1AnkU9VxBSA3x0BFSv5PEdNlxSyE8X2GY'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/p62qQEEZNtqfAPT2_f854f63c-b272-468f-9736-2b7d003363e9.jpg'],vars:[{s:'Original',p:4225.86},{s:'Premium',p:1651.97}]},
+    {id:'tela-14p',modelo:'Tela iPhone 14 Pro',compat:'OLED — 6.1"',img:gdrive('1UpRcHRK6VyX9ieKMaGOgG1fPLyqu-hrk'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/RyPZrptKxapTCtif_6f0476c1-380b-4bbf-b8f9-0ef5ce011543.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:1651.97}]},
+    {id:'tela-14pl',modelo:'Tela iPhone 14 Plus',compat:'OLED — 6.7"',img:gdrive('1zTBNMhFz-Z1OygzZPpQl267o3gB-Roq0'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/p62qQEEZNtqfAPT2_f854f63c-b272-468f-9736-2b7d003363e9.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:955.25}]},
+    {id:'tela-14',modelo:'Tela iPhone 14',compat:'OLED — 6.1"',img:gdrive('1FIBKQCt0X3dMSMmh0rDU80oJ-ceHLHL1'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/RyPZrptKxapTCtif_6f0476c1-380b-4bbf-b8f9-0ef5ce011543.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:914.27}]},
+    {id:'tela-13pm',modelo:'Tela iPhone 13 Pro Max',compat:'OLED — 6.7"',img:gdrive('1zvruci8IbcI4yzCZ5aWR6IevFaF6tOh2'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/cOlY5R1IRT4236Hy.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:1078.2}]},
+    {id:'tela-13p',modelo:'Tela iPhone 13 Pro',compat:'OLED — 6.1"',img:gdrive('1zvruci8IbcI4yzCZ5aWR6IevFaF6tOh2'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/JvlnkUUMTXCcSToT_cb968d27-eb9a-4798-9756-bafe5ff7a97f.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:1078.2}]},
+    {id:'tela-13',modelo:'Tela iPhone 13',compat:'OLED — 6.1"',img:gdrive('1MKZQXaOijUb9qBc09KYC4M3iSZ2xZpF9'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wTDsDENigHt46AuX.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:914.27}]},
+    {id:'tela-13m',modelo:'Tela iPhone 13 Mini',compat:'OLED — 5.4"',img:gdrive('1MKZQXaOijUb9qBc09KYC4M3iSZ2xZpF9'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wTDsDENigHt46AuX.jpg'],vars:[{s:'Original',p:2607.01},{s:'Premium',p:1078.2}]},
+    {id:'tela-12pm',modelo:'Tela iPhone 12 Pro Max',compat:'OLED — 6.7"',img:gdrive('1vQZ8m8FExIne6O6LrTe-99G_kZN9JFVB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/cOlY5R1IRT4236Hy.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:1045.42}]},
+    {id:'tela-12p',modelo:'Tela iPhone 12 Pro',compat:'OLED — 6.1"',img:gdrive('1vQZ8m8FExIne6O6LrTe-99G_kZN9JFVB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/JvlnkUUMTXCcSToT_cb968d27-eb9a-4798-9756-bafe5ff7a97f.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:783.12}]},
+    {id:'tela-12',modelo:'Tela iPhone 12',compat:'OLED — 6.1"',img:gdrive('144q23qgjzeWOFHeA5vB0rApAA597cslU'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wTDsDENigHt46AuX.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:783.12}]},
+    {id:'tela-12m',modelo:'Tela iPhone 12 Mini',compat:'OLED — 5.4"',img:gdrive('144q23qgjzeWOFHeA5vB0rApAA597cslU'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wTDsDENigHt46AuX.jpg'],vars:[{s:'Original',p:2607.01},{s:'Premium',p:834.13}]},
+    {id:'tela-11pm',modelo:'Tela iPhone 11 Pro Max',compat:'OLED — 6.5"',img:gdrive('1N9t2olQPTzjJwhGDNK6Bgj79-UNOTDbB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/TVXATI3EILnB5WhC.jpg'],vars:[{s:'Original',p:3522.68},{s:'Premium',p:733.94}]},
+    {id:'tela-11p',modelo:'Tela iPhone 11 Pro',compat:'OLED — 5.8"',img:gdrive('1N9t2olQPTzjJwhGDNK6Bgj79-UNOTDbB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/TVXATI3EILnB5WhC.jpg'],vars:[{s:'Original',p:3059.19},{s:'Premium',p:602.79}]},
+    {id:'tela-11',modelo:'Tela iPhone 11',compat:'LCD — 6.1"',img:cdn('iphone-11-purple-select-2019'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/TVXATI3EILnB5WhC.jpg'],vars:[{s:'Original',p:2171.64},{s:'Premium',p:520.83}]},
+  ]},
+  {id:'baterias',label:'Baterias',tipo:'bateria',produtos:[
+    {id:'bat-17pm',modelo:'Bateria iPhone 17 Pro Max',compat:'Li-Ion — Alta Capacidade',img:gdrive('1rbLykJVuVxNy-n98mgUnoIsIl2U2r3BL'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:1098.98},{s:'Premium',p:871.64}]},
+    {id:'bat-17p',modelo:'Bateria iPhone 17 Pro',compat:'Li-Ion — Alta Capacidade',img:gdrive('1CfpWyBP4L-4dRIh8Pb2Dh1sqssy5otnu'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:1099},{s:'Premium',p:871.64}]},
+    {id:'bat-17air',modelo:'Bateria iPhone 17 Air',compat:'Li-Ion',img:gdrive('1GBNstaqUcfi4rel2pJ3e8tjgiI8c4Oo3'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:1099},{s:'Premium',p:871.64}]},
+    {id:'bat-17',modelo:'Bateria iPhone 17',compat:'Li-Ion',img:gdrive('1oAG20tkXy-yofksQd__gwWsgDZgUDIdF'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:1099},{s:'Premium',p:871.64}]},
+    {id:'bat-17e',modelo:'Bateria iPhone 17e',compat:'Li-Ion',img:gdrive('1mps3NXvIMJrMTCsxyrB0CNLtx3q2qR3Z'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:240},{s:'Premium',p:120}]},
+    {id:'bat-16pm',modelo:'Bateria iPhone 16 Pro Max',compat:'Li-Ion — Alta Capacidade',img:gdrive('186xB4oRhwOtcU1adBiun_3fH-2enH1g3'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:999},{s:'Premium',p:771.64}]},
+    {id:'bat-16p',modelo:'Bateria iPhone 16 Pro',compat:'Li-Ion — Alta Capacidade',img:gdrive('1NopYt1KGUWVFsszg5kJzulsy8ZM8C1YT'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:999},{s:'Premium',p:771.64}]},
+    {id:'bat-16pl',modelo:'Bateria iPhone 16 Plus',compat:'Li-Ion',img:gdrive('1J4CnJQjP-W27TykwEAhbQlxMsfIFVZ7e'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:771.64}]},
+    {id:'bat-16',modelo:'Bateria iPhone 16',compat:'Li-Ion',img:gdrive('1MdN534ErEEv9WxTn_EeS3cQL91xZ10IJ'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AQO6mAfyNVRRlDS1.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:771.64}]},
+    {id:'bat-15pm',modelo:'Bateria iPhone 15 Pro Max',compat:'Li-Ion — Alta Capacidade',img:cdn('iphone-15-pro-max-naturaltitanium-select'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/EmXPUEqDZKDlN3UO.jpg'],vars:[{s:'Original',p:897.56},{s:'Premium',p:671.64}]},
+    {id:'bat-15p',modelo:'Bateria iPhone 15 Pro',compat:'Li-Ion — Alta Capacidade',img:cdn('iphone-15-pro-naturaltitanium-select'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/EmXPUEqDZKDlN3UO.jpg'],vars:[{s:'Original',p:897.56},{s:'Premium',p:671.64}]},
+    {id:'bat-15pl',modelo:'Bateria iPhone 15 Plus',compat:'Li-Ion',img:cdn('iphone-15-plus-blue-select-202309'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/EmXPUEqDZKDlN3UO.jpg'],vars:[{s:'Original',p:897.56},{s:'Premium',p:671.64}]},
+    {id:'bat-15',modelo:'Bateria iPhone 15',compat:'Li-Ion',img:cdn('iphone-15-blue-select-202309'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/EmXPUEqDZKDlN3UO.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:671.64}]},
+    {id:'bat-14pm',modelo:'Bateria iPhone 14 Pro Max',compat:'Li-Ion — Alta Capacidade',img:gdrive('1AnkU9VxBSA3x0BFSv5PEdNlxSyE8X2GY'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/6tWVHsgO6fQYEubH.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:671.64}]},
+    {id:'bat-14p',modelo:'Bateria iPhone 14 Pro',compat:'Li-Ion',img:gdrive('1UpRcHRK6VyX9ieKMaGOgG1fPLyqu-hrk'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/6tWVHsgO6fQYEubH.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:671.64}]},
+    {id:'bat-14pl',modelo:'Bateria iPhone 14 Plus',compat:'Li-Ion',img:gdrive('1zTBNMhFz-Z1OygzZPpQl267o3gB-Roq0'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/6tWVHsgO6fQYEubH.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:671.64}]},
+    {id:'bat-14',modelo:'Bateria iPhone 14',compat:'Li-Ion',img:gdrive('1FIBKQCt0X3dMSMmh0rDU80oJ-ceHLHL1'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/6tWVHsgO6fQYEubH.jpg'],vars:[{s:'Original',p:857.56},{s:'Premium',p:671.64}]},
+    {id:'bat-13pm',modelo:'Bateria iPhone 13 Pro Max',compat:'Li-Ion — Alta Capacidade',img:gdrive('1zvruci8IbcI4yzCZ5aWR6IevFaF6tOh2'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wpxnlTGwMMmJZQ3C.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:571.64}]},
+    {id:'bat-13p',modelo:'Bateria iPhone 13 Pro',compat:'Li-Ion',img:gdrive('1zvruci8IbcI4yzCZ5aWR6IevFaF6tOh2'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:571.64}]},
+    {id:'bat-13',modelo:'Bateria iPhone 13',compat:'Li-Ion',img:gdrive('1MKZQXaOijUb9qBc09KYC4M3iSZ2xZpF9'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:571.2}]},
+    {id:'bat-13m',modelo:'Bateria iPhone 13 Mini',compat:'Li-Ion',img:gdrive('1MKZQXaOijUb9qBc09KYC4M3iSZ2xZpF9'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:599.01}]},
+    {id:'bat-12pm',modelo:'Bateria iPhone 12 Pro Max',compat:'Li-Ion — Alta Capacidade',img:gdrive('1vQZ8m8FExIne6O6LrTe-99G_kZN9JFVB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wpxnlTGwMMmJZQ3C.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:555.12}]},
+    {id:'bat-12p',modelo:'Bateria iPhone 12 Pro',compat:'Li-Ion',img:gdrive('1vQZ8m8FExIne6O6LrTe-99G_kZN9JFVB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:555.12}]},
+    {id:'bat-12',modelo:'Bateria iPhone 12',compat:'Li-Ion',img:gdrive('144q23qgjzeWOFHeA5vB0rApAA597cslU'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:555.12}]},
+    {id:'bat-12m',modelo:'Bateria iPhone 12 Mini',compat:'Li-Ion',img:gdrive('144q23qgjzeWOFHeA5vB0rApAA597cslU'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:555.12}]},
+    {id:'bat-11pm',modelo:'Bateria iPhone 11 Pro Max',compat:'Li-Ion — Alta Capacidade',img:gdrive('1N9t2olQPTzjJwhGDNK6Bgj79-UNOTDbB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/wpxnlTGwMMmJZQ3C.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:488.04}]},
+    {id:'bat-11p',modelo:'Bateria iPhone 11 Pro',compat:'Li-Ion',img:gdrive('1N9t2olQPTzjJwhGDNK6Bgj79-UNOTDbB'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:471.64}]},
+    {id:'bat-11',modelo:'Bateria iPhone 11',compat:'Li-Ion',img:cdn('iphone-11-purple-select-2019'),imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/BAZEBaaGgQNq2HxJ.jpg'],vars:[{s:'Original',p:808.09},{s:'Premium',p:438.86}]},
+  ]},
+  {id:'cameras',label:'Câmeras Traseiras',tipo:'camera',produtos:[
+    {id:'cam-17pm',modelo:'Câmera Traseira iPhone 17 Pro Max',compat:'Tripla — 48 MP + 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/XD1us36hxQIWhYKv.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/INBUTuPHOMdmy1pl.jpg'],vars:[{s:'Original',p:950}]},
+    {id:'cam-17p', modelo:'Câmera Traseira iPhone 17 Pro', compat:'Tripla — 48 MP + 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/CLwN4oE32cejLMPI_ed019926-bd6d-40d5-9b03-de996b9ae979.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/CAj6lRKJOCeh1AvU_b1444530-6892-4ee4-b6f1-694e94f8c0e5.jpg'],vars:[{s:'Original',p:850}]},
+    {id:'cam-17air',modelo:'Câmera Traseira iPhone 17 Air',compat:'Dupla — 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/h6ILb2jgBaLL1ZCo.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/mX1nCIa6siqjOiOL.jpg'],vars:[{s:'Original',p:620}]},
+    {id:'cam-17',  modelo:'Câmera Traseira iPhone 17',    compat:'Dupla — 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/h6ILb2jgBaLL1ZCo.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/mX1nCIa6siqjOiOL.jpg'],vars:[{s:'Original',p:600}]},
+    {id:'cam-16pm',modelo:'Câmera Traseira iPhone 16 Pro Max',compat:'Tripla — 48 MP + 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/XD1us36hxQIWhYKv.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/INBUTuPHOMdmy1pl.jpg'],vars:[{s:'Original',p:850}]},
+    {id:'cam-16p', modelo:'Câmera Traseira iPhone 16 Pro', compat:'Tripla — 48 MP + 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/CLwN4oE32cejLMPI_ed019926-bd6d-40d5-9b03-de996b9ae979.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/CAj6lRKJOCeh1AvU_b1444530-6892-4ee4-b6f1-694e94f8c0e5.jpg'],vars:[{s:'Original',p:750}]},
+    {id:'cam-16pl',modelo:'Câmera Traseira iPhone 16 Plus',compat:'Dupla — 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/eV1YxRlBrsGVfeZy.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/liZSxxpqJBKWFYKW.jpg'],vars:[{s:'Original',p:550}]},
+    {id:'cam-16',  modelo:'Câmera Traseira iPhone 16',    compat:'Dupla — 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/h6ILb2jgBaLL1ZCo.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/mX1nCIa6siqjOiOL.jpg'],vars:[{s:'Original',p:520}]},
+    {id:'cam-15pm',modelo:'Câmera Traseira iPhone 15 Pro Max',compat:'Tripla — 48 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/XD1us36hxQIWhYKv.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/INBUTuPHOMdmy1pl.jpg'],vars:[{s:'Original',p:700}]},
+    {id:'cam-15p', modelo:'Câmera Traseira iPhone 15 Pro', compat:'Tripla — 48 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/CLwN4oE32cejLMPI_ed019926-bd6d-40d5-9b03-de996b9ae979.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/CAj6lRKJOCeh1AvU_b1444530-6892-4ee4-b6f1-694e94f8c0e5.jpg'],vars:[{s:'Original',p:630}]},
+    {id:'cam-15pl',modelo:'Câmera Traseira iPhone 15 Plus',compat:'Dupla — 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/eV1YxRlBrsGVfeZy.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/liZSxxpqJBKWFYKW.jpg'],vars:[{s:'Original',p:460}]},
+    {id:'cam-15',  modelo:'Câmera Traseira iPhone 15',    compat:'Dupla — 48 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/h6ILb2jgBaLL1ZCo.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/mX1nCIa6siqjOiOL.jpg'],vars:[{s:'Original',p:430}]},
+    {id:'cam-14pm',modelo:'Câmera Traseira iPhone 14 Pro Max',compat:'Tripla — 48 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/Zr4pgZrJ2jLyHhVY_43d45e8c-64e5-457b-80cc-49437824f124.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/OOZvixEHDnas6ndX_03ba4186-8afa-4882-93ea-8dacb9666030.jpg'],vars:[{s:'Original',p:600}]},
+    {id:'cam-14p', modelo:'Câmera Traseira iPhone 14 Pro', compat:'Tripla — 48 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/fbEjuNP5kFEhNg2N.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/6sVIuKqYYC2rCOrW.jpg'],vars:[{s:'Original',p:540}]},
+    {id:'cam-14pl',modelo:'Câmera Traseira iPhone 14 Plus',compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/f5dWLMHIGLXgVfIG.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/rp3YpVnTAMB1mLkw.jpg'],vars:[{s:'Original',p:390}]},
+    {id:'cam-14',  modelo:'Câmera Traseira iPhone 14',    compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/rGiEpDP5SQsmteAE.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/yVlRlWDLVYoxrtCv.jpg'],vars:[{s:'Original',p:360}]},
+    {id:'cam-13pm',modelo:'Câmera Traseira iPhone 13 Pro Max',compat:'Tripla — 12 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/mNs4EqrhPmhchUw1.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/3So5qJnK3K4OHD6n.jpg'],vars:[{s:'Original',p:480}]},
+    {id:'cam-13p', modelo:'Câmera Traseira iPhone 13 Pro', compat:'Tripla — 12 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/mNs4EqrhPmhchUw1.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/3So5qJnK3K4OHD6n.jpg'],vars:[{s:'Original',p:430}]},
+    {id:'cam-13',  modelo:'Câmera Traseira iPhone 13',    compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/YnyohqDVTCqLUCQ3.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/H65ckrtivCpGtOhY.jpg'],vars:[{s:'Original',p:300}]},
+    {id:'cam-13m', modelo:'Câmera Traseira iPhone 13 Mini',compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/products/YnyohqDVTCqLUCQ3.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/products/H65ckrtivCpGtOhY.jpg'],vars:[{s:'Original',p:280}]},
+    {id:'cam-12pm',modelo:'Câmera Traseira iPhone 12 Pro Max',compat:'Tripla — 12 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/nhIlE1BVWLsDOXVF.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/Jqd3GUNohV1OXKdB.jpg'],vars:[{s:'Original',p:400}]},
+    {id:'cam-12p', modelo:'Câmera Traseira iPhone 12 Pro', compat:'Tripla — 12 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/nhIlE1BVWLsDOXVF.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/Jqd3GUNohV1OXKdB.jpg'],vars:[{s:'Original',p:360}]},
+    {id:'cam-12',  modelo:'Câmera Traseira iPhone 12',    compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/nhIlE1BVWLsDOXVF.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/Jqd3GUNohV1OXKdB.jpg'],vars:[{s:'Original',p:260}]},
+    {id:'cam-12m', modelo:'Câmera Traseira iPhone 12 Mini',compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/nhIlE1BVWLsDOXVF.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/Jqd3GUNohV1OXKdB.jpg'],vars:[{s:'Original',p:240}]},
+    {id:'cam-11pm',modelo:'Câmera Traseira iPhone 11 Pro Max',compat:'Tripla — 12 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/IsfsAfQXQLqULwBo.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AmAEHQJAoDJlTuIT.jpg'],vars:[{s:'Original',p:350}]},
+    {id:'cam-11p', modelo:'Câmera Traseira iPhone 11 Pro', compat:'Tripla — 12 MP + 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/IsfsAfQXQLqULwBo.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/AmAEHQJAoDJlTuIT.jpg'],vars:[{s:'Original',p:320}]},
+    {id:'cam-11',  modelo:'Câmera Traseira iPhone 11',    compat:'Dupla — 12 MP + 12 MP',imgs:['https://cdn.shopify.com/s/files/1/0045/4092/4007/files/NHkPiNUAQNVYXBRi.jpg','https://cdn.shopify.com/s/files/1/0045/4092/4007/files/gaXc1rZLYVnAd2Dt.jpg'],vars:[{s:'Original',p:230}]},
+  ]},
+];
+
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const calcTotal=(p,n)=>p/(1-(TAXAS[n]||0)/100);
+const calcMensal=(p,n)=>calcTotal(p,n)/n;
+
+function ls(k){try{const v=localStorage.getItem('wfp_'+k);return v?JSON.parse(v):null}catch{return null}}
+function lsSave(k,v){try{localStorage.setItem('wfp_'+k,JSON.stringify(v))}catch{}}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+
+function gerarPixEMV(chave,nome,cidade,valor){
+  const f=(id,v)=>{const s=String(v);return `${id}${String(s.length).padStart(2,'0')}${s}`;};
+  const clean=s=>s.replace(/[^A-Za-z0-9 .@\-_]/g,'');
+  const ma=f('00','br.gov.bcb.pix')+f('01',chave.trim());
+  let p=f('00','01')+f('26',ma)+f('52','0000')+f('53','986');
+  if(valor>0)p+=f('54',Number(valor).toFixed(2));
+  p+=f('58','BR')+f('59',clean(nome||'WeFix Store').slice(0,25))+f('60',clean(cidade||'SAO PAULO').slice(0,15));
+  p+=f('62',f('05','***'))+'6304';
+  let crc=0xFFFF;
+  for(let i=0;i<p.length;i++){crc^=p.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF;}
+  return p+crc.toString(16).toUpperCase().padStart(4,'0');
+}
+
+function loadSavedPrices(){
+  const s=ls('precos');if(!s)return;
+  SERIES.forEach(sr=>sr.produtos.forEach(p=>{
+    // Telas e baterias têm preços autoritativos da API/GC — nunca sobrescrever com localStorage
+    if(p.id.startsWith('tela-')||p.id.startsWith('bat-'))return;
+    if(s[p.id])p.vars.forEach(v=>{if(s[p.id][v.s]!==undefined)v.p=s[p.id][v.s];});
+  }));
+}
+async function loadAPIPrices(){
+  try{
+    const r=await fetch('precos-gc.json?_='+Date.now());
+    if(!r.ok)return;
+    const d=await r.json();
+    if(!d||!d.prices)return;
+    // API do Gestão Click tem prioridade máxima — sobrescreve hardcoded e localStorage
+    SERIES.forEach(sr=>sr.produtos.forEach(p=>{
+      const ps=d.prices[p.id];if(!ps)return;
+      p.vars.forEach(v=>{if(ps[v.s]!==undefined)v.p=ps[v.s];});
+    }));
+    // localStorage só se aplica a produtos SEM preço na API (ex: câmeras)
+    const apiIds=new Set(Object.keys(d.prices));
+    const s=ls('precos');if(s){
+      SERIES.forEach(sr=>sr.produtos.forEach(p=>{
+        if(apiIds.has(p.id))return;// coberto pela API → ignora localStorage
+        if(s[p.id])p.vars.forEach(v=>{if(s[p.id][v.s]!==undefined)v.p=s[p.id][v.s];});
+      }));
+    }
+    render();
+    // Atualiza badge de sincronização se existir
+    const el=document.getElementById('gcSyncBadge');
+    if(el&&d.updated_at){
+      const dt=new Date(d.updated_at);
+      el.textContent='Preços: Gestão Click · '+dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      el.style.display='inline-flex';
+    }
+  }catch(e){/* precos-gc.json ausente — usa valores padrão */}
+}
+function savePrice(pid,storage,preco){let s=ls('precos')||{};if(!s[pid])s[pid]={};s[pid][storage]=preco;lsSave('precos',s);}
+function editPrice(pid,storage){
+  checkAuth(()=>{
+    let prod;SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(p.id===pid)prod=p;}));
+    const v=prod&&prod.vars.find(x=>x.s===storage);if(!v)return;
+    const novo=prompt(`Preço à vista – ${prod.modelo} (${storage}):`,v.p);
+    const num=parseFloat(novo);
+    if(novo!==null&&!isNaN(num)&&num>0){v.p=num;savePrice(pid,storage,num);render();toast('Preço atualizado!');}
+  });
+}
+
+function openCalc(){
+  renderDeductList();
+  document.getElementById('calcModal').classList.add('open');
+  const curP=parseInt(document.getElementById('cP').value)||0;
+  document.querySelectorAll('.parc-pill[data-v]').forEach(p=>p.classList.toggle('active',parseInt(p.dataset.v)===curP));
+  setTimeout(()=>document.getElementById('cV').focus(),100);
+}
+function closeCalc(){document.getElementById('calcModal').classList.remove('open')}
+function toggleCalcSec(bodyId,arrowId){
+  const b=document.getElementById(bodyId),a=document.getElementById(arrowId);
+  b.classList.toggle('open');
+  a.classList.toggle('open');
+  doCalc();
+}
+function renderDeductList(){
+  const list=document.getElementById('deductList');
+  if(!list)return;
+  list.innerHTML=DEDUCT_ITEMS.map(d=>`<div class="deduct-row" id="drow_${d.id}"><label class="deduct-chk-label"><input type="checkbox" id="chk_${d.id}" onchange="onDeductChange('${d.id}')">${DEDUCT_SVG[d.id]||''}${d.label}</label><input class="deduct-val-inp" id="dval_${d.id}" type="number" value="${d.val}" min="0" oninput="updateUpgNet();doCalc()" placeholder="R$"></div>`).join('');
+}
+function onUpgSelect(){
+  const sel=document.getElementById('cUpgMod');
+  const fipe=sel.value?(parseFloat(sel.options[sel.selectedIndex].getAttribute('data-val'))||0):0;
+  const det=document.getElementById('upgDetails');
+  det.style.display=fipe>0?'':'none';
+  if(fipe>0){document.getElementById('upgFipeVal').textContent=brl(fipe);updateUpgNet();}
+  doCalc();
+}
+function onDeductChange(id){
+  document.getElementById('drow_'+id).classList.toggle('active',document.getElementById('chk_'+id).checked);
+  updateUpgNet();doCalc();
+}
+function getUpgFipe(){
+  const sel=document.getElementById('cUpgMod');
+  if(!sel||!sel.value)return 0;
+  return parseFloat(sel.options[sel.selectedIndex].getAttribute('data-val'))||0;
+}
+function getDeductTotal(){
+  return DEDUCT_ITEMS.reduce((s,d)=>{
+    const c=document.getElementById('chk_'+d.id);
+    return s+(c&&c.checked?(parseFloat(document.getElementById('dval_'+d.id).value)||0):0);
+  },0);
+}
+function getUpgNet(){return Math.max(0,getUpgFipe()-getDeductTotal());}
+function updateUpgNet(){
+  const el=document.getElementById('upgNetVal');
+  if(el)el.textContent=brl(getUpgNet());
+}
+function doCalc(){
+  const base=parseFloat(document.getElementById('cV').value)||0;
+  const par=parseInt(document.getElementById('cP').value)||0;
+  const box=document.getElementById('cResult');
+  if(!base||!par){box.classList.remove('on');return;}
+  const entrada=parseFloat(document.getElementById('cEntrada').value)||0;
+  const upgVal=getUpgNet();
+  const upgMod=document.getElementById('cUpgMod').value;
+  const saldo=Math.max(0,base-entrada-upgVal);
+  const t=TAXAS[par]||0;
+  const totalCartao=saldo>0?saldo/(1-t/100):0;
+  const mensal=par>0?totalCartao/par:0;
+  const elM=document.getElementById('rMensal');
+  elM.textContent=brl(mensal);
+  elM.classList.remove('rval-anim');void elM.offsetWidth;elM.classList.add('rval-anim');
+  document.getElementById('rMensalInfo').textContent=par+'× · total '+brl(totalCartao);
+  document.getElementById('rPix').textContent=brl(saldo);
+  const hasBreak=upgVal>0||entrada>0;
+  document.getElementById('rBreakWrap').style.display=hasBreak?'':'none';
+  document.getElementById('rBase').textContent=brl(base);
+  const upgWrap=document.getElementById('rUpgWrap');
+  if(upgVal>0){
+    upgWrap.style.display='';
+    document.getElementById('rUpgLabel').textContent=upgMod?'Upgrade: '+upgMod:'Upgrade iPhone';
+    document.getElementById('rUpg').textContent='- '+brl(upgVal);
+  }else{upgWrap.style.display='none';}
+  const entWrap=document.getElementById('rEntWrap');
+  if(entrada>0){entWrap.style.display='';document.getElementById('rEnt').textContent='- '+brl(entrada);}else{entWrap.style.display='none';}
+  document.getElementById('rSaldo').textContent=brl(saldo);
+  box.classList.add('on');
+}
+function copyCalcResult(){
+  const base=parseFloat(document.getElementById('cV').value)||0;
+  const par=parseInt(document.getElementById('cP').value)||0;
+  const entrada=parseFloat(document.getElementById('cEntrada').value)||0;
+  const upgVal=getUpgNet();
+  const upgMod=document.getElementById('cUpgMod').value;
+  const desc=document.getElementById('cDesc')?document.getElementById('cDesc').value.trim():'';
+  const saldo=Math.max(0,base-entrada-upgVal);
+  const t=TAXAS[par]||0;
+  const totalCartao=saldo>0?saldo/(1-t/100):0;
+  const mensal=par>0?totalCartao/par:0;
+  const temDesc=entrada>0||upgVal>0;
+  const deducoesAtivas=DEDUCT_ITEMS.filter(d=>{const c=document.getElementById('chk_'+d.id);return c&&c.checked;});
+  const linhas=[
+    '*Simulacao WeFix*',
+    desc?'Produto: *'+desc+'*':null,
+    '',
+    'Valor a vista: *'+brl(base)+'*',
+    upgMod?'Upgrade '+upgMod+' (FIPE): *'+brl(getUpgFipe())+'*':null,
+    ...deducoesAtivas.map(d=>'  (-) '+d.label+': *- '+brl(parseFloat(document.getElementById('dval_'+d.id).value)||0)+'*'),
+    upgVal>0&&deducoesAtivas.length?'  = Upgrade liquido: *'+brl(upgVal)+'*':null,
+    entrada>0?'Entrada: *- '+brl(entrada)+'*':null,
+    temDesc?'─────────────────':null,
+    temDesc?'Saldo: *'+brl(saldo)+'*':null,
+    '',
+    'A vista (Pix): *'+brl(saldo)+'*',
+    'Cartao: *'+par+'x de '+brl(mensal)+'* (total '+brl(totalCartao)+')',
+    '','_WeFix Store_'
+  ].filter(l=>l!==null).join('\n');
+  const btn=document.getElementById('btnCopyCalc');
+  const box=document.getElementById('cResult');
+  const SVG_CHECK='<svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1.5 6 4.5 9 10.5 3"/></svg>';
+  const SVG_COPY='<svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><path d="M4 4V3a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.5"/></svg>';
+  function setBtn(ok){
+    if(ok){btn.classList.add('copied');btn.innerHTML=SVG_CHECK+' Copiado!';}
+    else{btn.classList.remove('copied');btn.innerHTML=SVG_COPY+' Copiar resumo';}
+  }
+  function textCopy(){
+    navigator.clipboard.writeText(linhas).then(()=>{setBtn(true);setTimeout(()=>setBtn(false),2500);}).catch(()=>toast('Copiado!'));
+  }
+  function loadH2C(cb){
+    if(window.html2canvas)return cb(false);
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    s.onload=()=>cb(false);s.onerror=()=>cb(true);
+    document.head.appendChild(s);
+  }
+  loadH2C(err=>{
+    if(err||!window.html2canvas)return textCopy();
+    html2canvas(box,{backgroundColor:'#141414',scale:2,useCORS:true,logging:false,ignoreElements:el=>el.id==='btnCopyCalc'}).then(canvas=>{
+      canvas.toBlob(blob=>{
+        if(!blob)return textCopy();
+        try{
+          navigator.clipboard.write([new ClipboardItem({'image/png':blob,'text/plain':new Blob([linhas],{type:'text/plain'})})]).then(()=>{setBtn(true);setTimeout(()=>setBtn(false),2500);}).catch(()=>textCopy());
+        }catch(e){textCopy();}
+      },'image/png');
+    }).catch(()=>textCopy());
+  });
+}
+function setParcela(n){
+  document.getElementById('cP').value=n||'';
+  document.querySelectorAll('.parc-pill[data-v]').forEach(p=>p.classList.toggle('active',parseInt(p.dataset.v)===n));
+  doCalc();
+}
+function toggleParcMore(){
+  const s=document.getElementById('cP');
+  s.style.display=s.style.display==='none'?'block':'none';
+  if(s.style.display!=='none')s.focus();
+}
+function clearCalc(){
+  ['cV','cDesc','cEntrada'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
+  const upg=document.getElementById('cUpgMod');if(upg)upg.value='';
+  const upgD=document.getElementById('upgDetails');if(upgD)upgD.style.display='none';
+  document.getElementById('cP').value='';
+  document.getElementById('cP').style.display='none';
+  document.querySelectorAll('.parc-pill').forEach(p=>p.classList.remove('active'));
+  const entSec=document.getElementById('entSec');if(entSec){entSec.classList.remove('open');const a=document.getElementById('entArrow');if(a)a.classList.remove('open');}
+  const upgSec=document.getElementById('upgSec');if(upgSec){upgSec.classList.remove('open');const a=document.getElementById('upgArrow');if(a)a.classList.remove('open');}
+  document.getElementById('cResult').classList.remove('on');
+  doCalc();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCalc();closePix();closePwd();closeEdit();}});
+
+let _auth=false,_pendingCb=null;
+const _PWD='20062019';
+function checkAuth(cb){
+  if(_auth){cb();return;}
+  _pendingCb=cb;
+  document.getElementById('pinHidden').value='';
+  updatePinDots();
+  document.getElementById('pinError').textContent='';
+  document.getElementById('pwdModal').classList.add('open');
+  setTimeout(()=>document.getElementById('pinHidden').focus(),120);
+}
+function closePwd(){document.getElementById('pwdModal').classList.remove('open');_pendingCb=null;}
+function updatePinDots(){
+  const val=document.getElementById('pinHidden').value,len=val.length;
+  document.getElementById('pinDots').innerHTML=Array.from({length:8},(_,i)=>`<span class="pin-dot${i<len?' filled':''}${i===len&&len<8?' active':''}"></span>`).join('');
+}
+function submitPwd(){
+  const val=document.getElementById('pinHidden').value;
+  if(val===_PWD){
+    _auth=true;document.getElementById('pwdModal').classList.remove('open');
+    if(_pendingCb){_pendingCb();_pendingCb=null;}
+  } else {
+    document.getElementById('pinError').textContent='Senha incorreta. Tente novamente.';
+    document.getElementById('pinHidden').value='';updatePinDots();
+    setTimeout(()=>document.getElementById('pinHidden').focus(),50);
+  }
+}
+
+let _pixKey='',_pixValor=0,_orderCtx=null;
+function openPix(pid,storage,preco,modelo){
+  _orderCtx={pid,storage,preco,modelo};
+  const last=ls('lastBuyer')||{};
+  document.getElementById('orderNome').value=last.nome||'';
+  document.getElementById('orderWa').value=last.wa||'';
+  document.getElementById('orderEmail').value=last.email||'';
+  document.getElementById('orderObs').value='';
+  document.getElementById('orderProdNome').textContent=modelo+' — '+storage;
+  document.getElementById('orderProdPreco').textContent=brl(preco);
+  document.getElementById('orderModal').classList.add('open');
+  setTimeout(()=>document.getElementById('orderNome').focus(),120);
+}
+function closeOrder(){document.getElementById('orderModal').classList.remove('open')}
+function submitOrder(){
+  const nome=document.getElementById('orderNome').value.trim();
+  const wa=document.getElementById('orderWa').value.trim();
+  if(!nome){toast('Preencha o nome do cliente');document.getElementById('orderNome').focus();return;}
+  if(!wa){toast('Preencha o WhatsApp');document.getElementById('orderWa').focus();return;}
+  lsSave('lastBuyer',{nome,wa,email:document.getElementById('orderEmail').value.trim()});
+  const {storage,preco,modelo}=_orderCtx;
+  const email=document.getElementById('orderEmail').value.trim();
+  const obs=document.getElementById('orderObs').value.trim();
+  const d=new Date();
+  const osNum='OS-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(Math.floor(Math.random()*9000)+1000);
+  const waMsg=[
+    '🛍️ *ORDEM DE COMPRA — WeFix Store*',
+    '📋 '+osNum,
+    '',
+    '*Peça:* '+modelo,
+    '*Variante:* '+storage,
+    '*Valor à vista (Pix):* '+brl(preco),
+    '',
+    '*Dados do Cliente:*',
+    '👤 '+nome,
+    '📱 '+wa,
+    email?'📧 '+email:null,
+    obs?'📝 Obs: '+obs:null,
+    '',
+    '_Enviando QR Code Pix em seguida..._'
+  ].filter(l=>l!==null).join('\n');
+  const waNum=CFG.wa?'55'+CFG.wa.replace(/\D/g,''):'';
+  const waUrl=waNum?`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`:`https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+  closeOrder();
+  window.open(waUrl,'_blank');
+  showPixModal(storage,preco,modelo,nome,wa);
+}
+function showPixModal(storage,preco,modelo,clienteNome,clienteWa){
+  _pixKey=CFG.pixKey||'';_pixValor=preco;
+  document.getElementById('pixProdNome').textContent=modelo+' — '+storage;
+  document.getElementById('pixProdPreco').textContent=brl(preco);
+  document.getElementById('pixKeyDisp').textContent=_pixKey||'Configure sua chave Pix abaixo ↓';
+  document.getElementById('pixValorDisp').textContent=brl(preco);
+  if(_pixKey){
+    const payload=gerarPixEMV(_pixKey,CFG.nome,CFG.cidade,preco);
+    document.getElementById('pixQR').src=`https://api.qrserver.com/v1/create-qr-code/?size=200x200&qzone=2&data=${encodeURIComponent(payload)}`;
+  } else {
+    document.getElementById('pixQR').src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&qzone=2&data=Configure+sua+chave+Pix';
+  }
+  const waNum=CFG.wa?'55'+CFG.wa.replace(/\D/g,''):'';
+  const waMsg='Olá! Segue o comprovante de pagamento.\n*'+modelo+' — '+storage+'*\nValor: *'+brl(preco)+'*';
+  const waUrl=waNum?`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`:`https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+  document.getElementById('waSendBtn').href=waUrl;
+  document.getElementById('pixModal').classList.add('open');
+}
+function closePix(){document.getElementById('pixModal').classList.remove('open')}
+function cpPix(tipo){
+  navigator.clipboard.writeText(tipo==='key'?_pixKey:String(_pixValor.toFixed(2))).then(()=>toast('Copiado!')).catch(()=>toast('Copiado!'));
+}
+
+function toggleCfg(id){
+  checkAuth(()=>{
+    const b=document.getElementById(id+'Body'),a=document.getElementById(id+'Arrow');
+    b.classList.toggle('on');a.textContent=b.classList.contains('on')?'▲':'▼';
+  });
+}
+function saveCfg(){
+  CFG={pixKey:document.getElementById('cfgPixKey').value.trim(),nome:document.getElementById('cfgNome').value.trim()||'WeFix Store',cidade:document.getElementById('cfgCidade').value.trim()||'SAO PAULO',wa:document.getElementById('cfgWA').value.trim()};
+  lsSave('cfg',CFG);toast('Configurações salvas!');
+}
+function loadCfgInputs(){
+  document.getElementById('cfgPixKey').value=CFG.pixKey||'';
+  document.getElementById('cfgNome').value=CFG.nome||'WeFix Store';
+  document.getElementById('cfgCidade').value=CFG.cidade||'SAO PAULO';
+  document.getElementById('cfgWA').value=CFG.wa||'';
+}
+function renderTaxas(){
+  const g=document.getElementById('taxaGrid');g.innerHTML='';
+  for(let i=1;i<=18;i++)g.innerHTML+=`<div class="taxa-item"><span class="taxa-lbl">${i}x</span><input class="taxa-inp" id="tx${i}" type="number" step="0.01" min="0" max="50" value="${TAXAS[i]||0}"><span class="taxa-pct">%</span></div>`;
+}
+function saveTaxas(){
+  for(let i=1;i<=18;i++){const el=document.getElementById('tx'+i);if(el)TAXAS[i]=parseFloat(el.value)||0;}
+  lsSave('taxas',TAXAS);render();toast('Taxas salvas! Preços recalculados.');
+}
+
+let searchQuery='';
+function doSearch(val){searchQuery=val.toLowerCase().trim();render();}
+
+function render(){
+  const main=document.getElementById('main');
+  let series=SERIES;
+  if(searchQuery){
+    series=SERIES.map(sr=>{
+      const prods=sr.produtos.filter(p=>
+        p.modelo.toLowerCase().includes(searchQuery)||
+        sr.label.toLowerCase().includes(searchQuery)||
+        (p.compat&&p.compat.toLowerCase().includes(searchQuery))
+      );
+      return prods.length?{...sr,produtos:prods}:null;
+    }).filter(Boolean);
+  }
+  if(!series.length){
+    main.innerHTML=`<div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Nenhuma peça encontrada</p><span>Tente buscar por "tela 16", "bateria pro max", "11 pro"...</span></div>`;
+    return;
+  }
+  main.innerHTML=series.map(renderSerie).join('');
+}
+
+function renderSerie(sr){
+  const isTela=sr.id==='telas';
+  const isCam=sr.id==='cameras';
+  const badgeCls=isTela?'serie-badge-tela':isCam?'serie-badge-cam':'serie-badge-bat';
+  const svgIcon=isTela
+    ?`<svg width="11" height="14" viewBox="0 0 11 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="1" width="9" height="12" rx="2"/><line x1="3.5" y1="11.5" x2="7.5" y2="11.5"/></svg>`
+    :isCam
+    ?`<svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x=".75" y="2.75" width="12.5" height="7.5" rx="1.5"/><circle cx="7" cy="6.5" r="2"/><path d="M4.5 2.75l1-2h3l1 2"/></svg>`
+    :`<svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x=".75" y=".75" width="10.5" height="6.5" rx="1.5"/><line x1="13" y1="3" x2="13" y2="5"/></svg>`;
+  const badgeText=isTela?'TELA':isCam?'CÂMERA':'BATERIA';
+  return `<div class="serie-section">
+    <div class="serie-header">
+      <span class="serie-label">${sr.label}</span>
+      <span class="${badgeCls}">${svgIcon} ${badgeText}</span>
+      <span class="serie-year">iPhone 11 ao 17</span>
+    </div>
+    <div class="grid">${sr.produtos.map(renderCard).join('')}</div>
+  </div>`;
+}
+
+function renderCard(p){
+  const isTela=p.id.startsWith('tela');
+  const isCam=p.id.startsWith('cam');
+  const bc=isTela?'cbadge-tela':isCam?'cbadge-cam':'cbadge-bat';
+  const bt=isTela?'TELA':isCam?'CÂMERA':'BATERIA';
+  const vars=p.vars.map(v=>{
+    const monthly=calcMensal(v.p,DP);
+    const cpText=`${p.modelo} (${v.s}): ${DP}x de ${brl(monthly)} ou ${brl(v.p)} à vista (Pix) | WeFix Store`;
+    const waText=encodeURIComponent(`*${p.modelo} — ${v.s}*\nParcelado: ${DP}x de ${brl(monthly)}\nou *${brl(v.p)} a vista no Pix*\n\n_WeFix Store_`);
+    return `<div class="variant">
+      <span class="vstg">${v.s}</span>
+      <div class="vprices">
+        <span class="vparcela">${DP}x de ${brl(monthly)}</span>
+        <span class="vcash">ou ${brl(v.p)} <span class="pix-tag"><svg width="7" height="9" viewBox="0 0 9 11" fill="currentColor"><path d="M5.5 0.5L1 5.5H4.5L3.5 10.5L8 5.5H4.5Z"/></svg> Pix</span></span>
+      </div>
+      <div class="vactions">
+        <button class="btn-icon btn-pix" title="Pagar via Pix" onclick="openPix('${p.id}','${v.s}',${v.p},'${p.modelo.replace(/'/g,"\\'")}')">Pix</button>
+        <button class="btn-icon btn-cp" title="Copiar" onclick="cp('${cpText.replace(/'/g,"\\'")}')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><path d="M4 4V3a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.5"/></svg></button>
+        <a class="btn-icon btn-wa" href="https://wa.me/?text=${waText}" target="_blank" title="WhatsApp"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+      </div>
+    </div>`;
+  }).join('');
+  const isTela2=p.id.startsWith('tela');
+  const isCam2=p.id.startsWith('cam');
+  const bcBadge=isTela2?'cbadge-tela':isCam2?'cbadge-cam':'cbadge-bat';
+  const btBadge=isTela2?'TELA':isCam2?'CÂMERA':'BATERIA';
+  const customPhotos=p._gallery||[];
+  const defaultPhotos=p.imgs||[];
+  const photos=customPhotos.length?customPhotos:defaultPhotos;
+  const isDefault=!customPhotos.length;
+  return `<div class="card">
+    ${buildGallery(p.id, photos, bcBadge, btBadge, isDefault)}
+    <div class="card-body">
+      <div class="card-title">${p.modelo}<button class="btn-rename" title="Editar nome" onclick="editName('${p.id}')"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 9L8.5 2a1.4 1.4 0 0 1 2 2L3.5 11l-2.5.5Z"/></svg></button></div>
+      ${p.compat?`<div class="card-spec">${p.compat}</div>`:''}
+      <div class="variants">${vars}</div>
+    </div>
+  </div>`;
+}
+
+function imgErr(img){
+  const fb=img.dataset.fb;
+  if(fb&&img.src!==fb){img.src=fb;}
+  else{img.style.display='none';const n=img.nextElementSibling;if(n)n.style.display='flex';}
+}
+function cp(text){navigator.clipboard.writeText(text).then(()=>toast('Copiado!')).catch(()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Copiado!');});}
+
+let _editPid=null,_editImgData=null;
+function editName(pid){
+  checkAuth(()=>{
+    let prod;SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(p.id===pid)prod=p;}));
+    if(!prod)return;
+    _editPid=pid;
+    _editImgData=null;
+    document.getElementById('editNome').value=prod.modelo;
+    document.getElementById('editDesc').value=_getDesc(prod);
+    const thumb=document.getElementById('editImgThumb');
+    const ph=document.getElementById('editImgPh');
+    const clr=document.getElementById('editImgClear');
+    const sp=document.getElementById('editImgClearSpacer');
+    const savedImgs=ls('imgs')||{};
+    if(savedImgs[pid]){
+      thumb.src=savedImgs[pid];thumb.style.display='';
+      ph.style.display='none';clr.style.display='';sp.style.display='none';
+    } else {
+      thumb.src='';thumb.style.display='none';
+      ph.style.display='flex';clr.style.display='none';sp.style.display='';
+    }
+    document.getElementById('editImgFile').value='';
+    const wrap=document.getElementById('editVars');
+    wrap.innerHTML=prod.vars.map(v=>
+      `<div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:13px;font-weight:800;min-width:70px;color:var(--text);flex-shrink:0">${v.s}</span>
+        <input type="number" min="0" id="ep_${v.s.replace(/[^a-zA-Z0-9]/g,'_')}" value="${v.p}"
+          style="flex:1;padding:8px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-weight:700;outline:none;background:var(--bg2);color:var(--text)"
+          onfocus="this.style.borderColor='var(--wr)'" onblur="this.style.borderColor='var(--border2)'">
+      </div>`
+    ).join('');
+    document.getElementById('editModal').classList.add('open');
+  });
+}
+function closeEdit(){document.getElementById('editModal').classList.remove('open');_editPid=null;_editImgData=null;}
+function saveEdit(){
+  if(!_editPid)return;
+  let prod;SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(p.id===_editPid)prod=p;}));
+  if(!prod)return;
+  const nome=document.getElementById('editNome').value.trim();
+  const desc=document.getElementById('editDesc').value.trim();
+  if(nome){prod.modelo=nome;saveName(_editPid,nome);}
+  _setDesc(prod,desc);saveDesc(_editPid,desc);
+  if(_editImgData!==null){
+    let imgs=ls('imgs')||{};
+    if(_editImgData===''){delete imgs[_editPid];prod._customImg=undefined;}
+    else{imgs[_editPid]=_editImgData;prod._customImg=_editImgData;}
+    lsSave('imgs',imgs);
+  }
+  prod.vars.forEach(v=>{
+    const el=document.getElementById('ep_'+v.s.replace(/[^a-zA-Z0-9]/g,'_'));
+    if(el){const n=parseFloat(el.value);if(!isNaN(n)&&n>=0){v.p=n;savePrice(_editPid,v.s,n);}}
+  });
+  closeEdit();render();toast('Atualizado!');
+}
+function previewEditImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const im=new Image();
+    im.onload=()=>{
+      const canvas=document.createElement('canvas');
+      const MAX=800;let w=im.width,h=im.height;
+      if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(im,0,0,w,h);
+      _editImgData=canvas.toDataURL('image/jpeg',0.82);
+      const thumb=document.getElementById('editImgThumb');
+      const clr=document.getElementById('editImgClear');
+      const sp=document.getElementById('editImgClearSpacer');
+      thumb.src=_editImgData;thumb.style.display='';
+      document.getElementById('editImgPh').style.display='none';
+      clr.style.display='';sp.style.display='none';
+    };
+    im.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearEditImg(){
+  _editImgData='';
+  document.getElementById('editImgThumb').style.display='none';
+  document.getElementById('editImgPh').style.display='flex';
+  document.getElementById('editImgClear').style.display='none';
+  document.getElementById('editImgClearSpacer').style.display='';
+  document.getElementById('editImgFile').value='';
+}
+function _getDesc(p){return p.compat!==undefined?p.compat:(p.desc||'');}
+function _setDesc(p,v){if(p.compat!==undefined)p.compat=v;else p.desc=v;}
+function saveDesc(pid,d){let s=ls('descs')||{};s[pid]=d;lsSave('descs',s);}
+function loadSavedDescs(){
+  const s=ls('descs');if(!s)return;
+  SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(s[p.id]!==undefined)_setDesc(p,s[p.id]);}));
+}
+function saveName(pid,nome){let s=ls('nomes')||{};s[pid]=nome;lsSave('nomes',s);}
+function loadSavedNames(){
+  const s=ls('nomes');if(!s)return;
+  SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(s[p.id])p.modelo=s[p.id];}));
+}
+function loadSavedImgs(){
+  const s=ls('imgs');if(!s)return;
+  SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(s[p.id])p._customImg=s[p.id];}));
+}
+
+/* ════ GALLERY ════ */
+const _galIdx={};
+function buildGallery(pid,photos,bcBadge,btBadge,isDefault){
+  const badge=`<span class="cbadge ${bcBadge||''} gal-badge">${btBadge||''}</span>`;
+  if(!photos||!photos.length){
+    return `<div class="card-gallery gal-empty" id="gal-${pid}">
+      ${badge}
+      <button class="gal-add-empty" onclick="addGalPhoto('${pid}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Adicionar fotos
+      </button>
+    </div>`;
+  }
+  const idx=Math.min(_galIdx[pid]||0,photos.length-1);
+  const imgs=photos.map((src,i)=>`<img src="${src}" class="gal-img" alt="Foto ${i+1}" loading="lazy">`).join('');
+  const arrows=photos.length>1?`<button class="gal-prev" onclick="galNav('${pid}',-1)">&#8249;</button><button class="gal-next" onclick="galNav('${pid}',1)">&#8250;</button>`:'';
+  const nav=photos.length>1?(photos.length<=10
+    ?`<div class="gal-dots" id="galdots-${pid}">${photos.map((_,i)=>`<span class="gal-dot${i===idx?' act':''}"></span>`).join('')}</div>`
+    :`<div class="gal-counter" id="galdots-${pid}">${idx+1}/${photos.length}</div>`
+  ):'';
+  const rmBtn=isDefault?'':`<button class="gal-btn-rm" title="Remover esta foto" onclick="rmGalPhoto('${pid}')">✕</button>`;
+  return `<div class="card-gallery" id="gal-${pid}">
+    <div class="gal-track" id="galt-${pid}" style="transform:translateX(-${idx*100}%)">${imgs}</div>
+    ${arrows}${nav}
+    ${badge}
+    <button class="gal-btn-add" title="Adicionar foto" onclick="addGalPhoto('${pid}')">+</button>
+    ${rmBtn}
+  </div>`;
+}
+function refreshGal(pid){
+  const el=document.getElementById('gal-'+pid);
+  if(!el)return;
+  let prod;SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(p.id===pid)prod=p;}));
+  const isTela=pid.startsWith('tela');
+  const isCam=pid.startsWith('cam');
+  const bc=isTela?'cbadge-tela':isCam?'cbadge-cam':'cbadge-bat';
+  const bt=isTela?'TELA':isCam?'CÂMERA':'BATERIA';
+  const tmp=document.createElement('div');
+  const customPhotos=prod?prod._gallery||[]:[];
+  const defaultPhotos=prod?prod.imgs||[]:[];
+  const photos=customPhotos.length?customPhotos:defaultPhotos;
+  const isDefault=!customPhotos.length;
+  tmp.innerHTML=buildGallery(pid,photos,bc,bt,isDefault);
+  el.replaceWith(tmp.firstChild);
+}
+function galNav(pid,dir){
+  const pg=ls('pgallery')||{};
+  const photos=pg[pid]||[];
+  if(!photos.length)return;
+  _galIdx[pid]=((_galIdx[pid]||0)+dir+photos.length)%photos.length;
+  const track=document.getElementById('galt-'+pid);
+  if(track)track.style.transform=`translateX(-${_galIdx[pid]*100}%)`;
+  const dotsEl=document.getElementById('galdots-'+pid);
+  if(dotsEl){
+    if(dotsEl.classList.contains('gal-dots'))
+      dotsEl.querySelectorAll('.gal-dot').forEach((d,i)=>d.classList.toggle('act',i===_galIdx[pid]));
+    else dotsEl.textContent=`${_galIdx[pid]+1}/${photos.length}`;
+  }
+}
+let _galAddPid=null;
+function addGalPhoto(pid){
+  checkAuth(()=>{_galAddPid=pid;document.getElementById('galImgInput').click();});
+}
+function handleGalImgs(input){
+  const files=Array.from(input.files);if(!files.length)return;
+  let done=0;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const im=new Image();
+      im.onload=()=>{
+        const canvas=document.createElement('canvas');
+        const MAX=800;let w=im.width,h=im.height;
+        if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+        canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(im,0,0,w,h);
+        const dataUrl=canvas.toDataURL('image/jpeg',0.82);
+        let pg=ls('pgallery')||{};
+        if(!pg[_galAddPid])pg[_galAddPid]=[];
+        pg[_galAddPid].push(dataUrl);
+        lsSave('pgallery',pg);
+        let prod;SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(p.id===_galAddPid)prod=p;}));
+        if(prod)prod._gallery=pg[_galAddPid];
+        _galIdx[_galAddPid]=(pg[_galAddPid].length-1);
+        done++;
+        if(done===files.length){
+          refreshGal(_galAddPid);
+          input.value='';
+          toast(done===1?'Foto adicionada!':done+' fotos adicionadas!');
+        }
+      };
+      im.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function rmGalPhoto(pid){
+  checkAuth(()=>{
+    let pg=ls('pgallery')||{};
+    const photos=pg[pid];
+    if(!photos||!photos.length)return;
+    const cur=_galIdx[pid]||0;
+    photos.splice(cur,1);
+    if(!photos.length)delete pg[pid];
+    lsSave('pgallery',pg);
+    let prod;SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(p.id===pid)prod=p;}));
+    if(prod)prod._gallery=photos.length?photos:[];
+    _galIdx[pid]=Math.max(0,cur-1);
+    refreshGal(pid);
+    toast('Foto removida!');
+  });
+}
+function loadSavedGallery(){
+  const s=ls('pgallery');if(!s)return;
+  SERIES.forEach(sr=>sr.produtos.forEach(p=>{if(s[p.id])p._gallery=s[p.id];}));
+}
+
+// Migração: apaga todos os preços salvos manualmente e usa os preços do Gestão Click
+if(ls('gc_price_reset')!=='v2'){lsSave('precos',null);lsSave('gc_price_reset','v2');}
+loadSavedPrices();loadSavedNames();loadSavedDescs();loadSavedImgs();loadSavedGallery();renderTaxas();loadCfgInputs();render();updatePinDots();loadAPIPrices();
+</script>
+</body>
+</html>

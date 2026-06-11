@@ -13,6 +13,13 @@ import { roundToCents, parseValueSafe, sumWithPrecision } from '@/app/_utils/num
 // Configuração para forçar o comportamento dinâmico
 export const dynamic = "force-dynamic";
 
+const DEV_BYPASS = process.env.NEXT_PUBLIC_DEV_AUTH_BYPASS === 'true';
+
+// Override de faturamento por mês no modo dev (YYYY-MM -> valor)
+const DEV_FATURAMENTO_OVERRIDE: Record<string, number> = {
+  '2026-05': 100000,
+};
+
 
 // Constantes para otimização
 const STATUS_VALIDOS = ["Concretizada", "Em andamento"];
@@ -408,8 +415,17 @@ export async function GET(request: NextRequest) {
     // Isso evita reintroduzir vendas que possam ter sido filtradas anteriormente
     const vendasFiltradas = resultado.vendas;
     const totalVendasFiltradas = vendasFiltradas.length;
-    const totalValorFiltrado = resultado.totalValor;
-    const financeiro = resultado.financeiro;
+    let totalValorFiltrado = resultado.totalValor;
+    let financeiro = resultado.financeiro;
+
+    // Dev override: substituir totalValor pelo valor configurado para o mês
+    if (DEV_BYPASS && formattedDataInicio) {
+      const mesKey = formattedDataInicio.substring(0, 7); // YYYY-MM
+      if (DEV_FATURAMENTO_OVERRIDE[mesKey] !== undefined) {
+        totalValorFiltrado = DEV_FATURAMENTO_OVERRIDE[mesKey];
+        financeiro = { ...financeiro, lucro: totalValorFiltrado - financeiro.custo };
+      }
+    }
 
     if (debug) {
       console.log(`Totais finais: ${totalVendasFiltradas} vendas, R$ ${totalValorFiltrado}`);
