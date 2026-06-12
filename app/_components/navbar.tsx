@@ -5,17 +5,19 @@ import Image from "next/image";
 import { useAuth } from "@/app/_hooks/useAuth";
 import { useUserPermissions } from "@/app/_hooks/useUserPermissions";
 import { WorkingUserButton } from "@/app/_components/WorkingUserButton";
-import { 
-  Star, 
+import {
+  Star,
   ChevronDown,
-  LayoutDashboard, 
-  ChartPie, 
+  LayoutDashboard,
+  ChartPie,
   Users,
   Target,
   Menu,
   X,
   Shield,
-  Headphones
+  Headphones,
+  Wrench,
+  CheckSquare
 } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { usePathname } from "next/navigation";
@@ -204,9 +206,39 @@ export function Navbar() {
         </Link>
       )}
       
+      {/* Ordens de Serviço - para todos autenticados */}
+      <Link
+        href="/ordens-servico"
+        className={cn(
+          "flex items-center gap-2 px-3 py-2 text-sm rounded-xl hover:bg-accent hover:text-accent-foreground transition-all duration-200 ios26-link",
+          pathname?.includes('/ordens-servico') && "bg-secondary/50 font-medium"
+        )}
+        onClick={() => { setMenuOpen(false); setMobileMenuOpen(false); }}
+      >
+        <div className="p-1.5 bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg">
+          <Wrench className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+        </div>
+        <span>Ordens de Serviço</span>
+      </Link>
+
+      {/* Tarefas - para todos autenticados */}
+      <Link
+        href="/tarefas"
+        className={cn(
+          "flex items-center gap-2 px-3 py-2 text-sm rounded-xl hover:bg-accent hover:text-accent-foreground transition-all duration-200 ios26-link",
+          pathname?.includes('/tarefas') && "bg-secondary/50 font-medium"
+        )}
+        onClick={() => { setMenuOpen(false); setMobileMenuOpen(false); }}
+      >
+        <div className="p-1.5 bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/20 dark:to-emerald-900/20 rounded-lg">
+          <CheckSquare className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+        </div>
+        <span>Tarefas</span>
+      </Link>
+
       {/* Gerenciamento de Permissões - apenas para admin */}
       {permissions.isAdmin && (
-        <Link 
+        <Link
           href="/dashboard/admin/rbac" 
           className={cn(
             "flex items-center gap-2 px-3 py-2 text-sm rounded-xl hover:bg-accent hover:text-accent-foreground transition-all duration-200 ios26-link",

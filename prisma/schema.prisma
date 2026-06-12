@@ -90,6 +90,7 @@ model User {
   sales_records         sales_records[]
   vendas                Venda[]
   vendedores            Vendedor[]
+  tasks                 Task[]
 
   @@map("users")
 }
@@ -808,4 +809,40 @@ model OsFeedbackLog {
   @@index([osId])
   @@index([sentAt])
   @@map("os_feedback_logs")
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?    @db.Text
+  status      TaskStatus @default(PENDENTE)
+  priority    TaskPriority @default(MEDIA)
+  dueDate     DateTime?
+  completedAt DateTime?
+  osCodigo    String?    // Código da OS relacionada no Gestão Click
+  osCliente   String?    // Nome do cliente da OS (desnormalizado para performance)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  userId      String
+  assignedTo  String?    // userId do responsável
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("tasks")
+}
+
+enum TaskStatus {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+enum TaskPriority {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
 }
