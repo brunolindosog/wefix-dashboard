@@ -1,0 +1,70 @@
+version: '3.9'
+
+services:
+  # ─── Banco de dados PostgreSQL ────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: wefix_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wefix}
+      POSTGRES_USER: ${POSTGRES_USER:-wefix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wefix} -d ${POSTGRES_DB:-wefix}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Aplicação Next.js ────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wefix_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wefix}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wefix}
+      DIRECT_URL: postgresql://${POSTGRES_USER:-wefix}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wefix}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      GESTAO_CLICK_ACCESS_TOKEN: ${GESTAO_CLICK_ACCESS_TOKEN}
+      GESTAO_CLICK_SECRET_ACCESS_TOKEN: ${GESTAO_CLICK_SECRET_ACCESS_TOKEN}
+      EVOLUTION_API_URL: ${EVOLUTION_API_URL}
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY}
+      EVOLUTION_API_INSTANCE: ${EVOLUTION_API_INSTANCE}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      CRON_API_KEY: ${CRON_API_KEY}
+      OS_FEEDBACK_SITUACAO_IDS: ${OS_FEEDBACK_SITUACAO_IDS}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - app_logs:/app/logs
+
+  # ─── Migrate (roda uma vez e sai) ─────────────────────────────────────────
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wefix_migrate
+    command: sh -c "npx prisma migrate deploy"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wefix}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wefix}
+      DIRECT_URL: postgresql://${POSTGRES_USER:-wefix}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wefix}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  postgres_data:
+  app_logs:
