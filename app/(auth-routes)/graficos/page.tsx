@@ -39,6 +39,7 @@ import RankingClientesChart from "@/app/_components/graficos/RankingClientesChar
 import UltimosClientesChart from "@/app/_components/graficos/UltimosClientesChart";
 import PodiumVendedoresChart from "@/app/_components/graficos/PodiumVendedoresChart";
 import PodiumTecnicosChart from "@/app/_components/graficos/PodiumTecnicosChart";
+import OsKpiSection from "@/app/_components/graficos/OsKpiSection";
 
 interface SituacaoVenda {
   id: string;
@@ -636,6 +637,11 @@ export default function GraficosPage() {
             <p className="text-gray-600 dark:text-gray-400">
               Filtre os dados de vendas e ordens de serviço do Gestão Click
             </p>
+          </div>
+
+          {/* KPIs de Ordens de Serviço */}
+          <div className="mb-8">
+            <OsKpiSection />
           </div>
 
           {/* Filtros */}
